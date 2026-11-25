@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MatchResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "match_id",
+    "eligibility",
+    "score",
+    "breakdown",
+    "missing_information"
+  ],
+  "properties": {
+    "match_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eligibility": {
+      "enum": [
+        "ELIGIBLE",
+        "PROVISIONAL",
+        "INELIGIBLE"
+      ]
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "process_compatibility",
+        "quality_compatibility",
+        "quantity_compatibility",
+        "logistics",
+        "economics",
+        "supply_consistency"
+      ],
+      "properties": {
+        "process_compatibility": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "quality_compatibility": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "quantity_compatibility": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "logistics": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "economics": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "supply_consistency": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "explanation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MaterialExtractionDraft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "material_name",
+    "category_code",
+    "source_process",
+    "quantity",
+    "unit",
+    "availability_frequency",
+    "attributes",
+    "missing_fields",
+    "provenance",
+    "requires_user_confirmation"
+  ],
+  "properties": {
+    "material_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "AGRICULTURAL_BYPRODUCT",
+        "FOOD_PROCESSING_BYPRODUCT",
+        "WOOD_PROCESSING_RESIDUE",
+        "TEXTILE_MANUFACTURING_RESIDUE",
+        "PAPER_MANUFACTURING_RESIDUE",
+        "NON_HAZARDOUS_INDUSTRIAL_RESIDUE",
+        null
+      ]
+    },
+    "source_process": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "quantity": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "KG",
+        "TONNE",
+        "LITER",
+        "CUBIC_METER",
+        "UNIT",
+        null
+      ]
+    },
+    "availability_frequency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ONE_OFF",
+        "DAILY",
+        "WEEKLY",
+        "MONTHLY",
+        "SEASONAL",
+        "CONTINUOUS",
+        null
+      ]
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "source_type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "numeric_value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "text_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_type": {
+            "const": "AI_EXTRACTED"
+          }
+        }
+      }
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "provenance": {
+      "const": "AI_EXTRACTED"
+    },
+    "requires_user_confirmation": {
+      "const": true
+    }
+  }
+}

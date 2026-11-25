@@ -1,0 +1,11 @@
+{
+  "weights": {
+    "process_compatibility": 0.3,
+    "quality_compatibility": 0.25,
+    "quantity_compatibility": 0.15,
+    "logistics": 0.1,
+    "economics": 0.15,
+    "supply_consistency": 0.05
+  },
+  "rule": "Mandatory safety and specification gates are evaluated before weighted ranking."
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "code": "AGRICULTURAL_BYPRODUCT",
+    "label": "Agricultural by-product"
+  },
+  {
+    "code": "FOOD_PROCESSING_BYPRODUCT",
+    "label": "Food-processing by-product"
+  },
+  {
+    "code": "WOOD_PROCESSING_RESIDUE",
+    "label": "Wood-processing residue"
+  },
+  {
+    "code": "TEXTILE_MANUFACTURING_RESIDUE",
+    "label": "Textile manufacturing residue"
+  },
+  {
+    "code": "PAPER_MANUFACTURING_RESIDUE",
+    "label": "Paper manufacturing residue"
+  },
+  {
+    "code": "NON_HAZARDOUS_INDUSTRIAL_RESIDUE",
+    "label": "Non-hazardous industrial residue"
+  }
+]

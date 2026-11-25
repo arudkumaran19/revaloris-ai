@@ -1,0 +1,42 @@
+[
+  {
+    "id": "APP-RH-001",
+    "category_code": "AGRICULTURAL_BYPRODUCT",
+    "material": "Rice husk",
+    "application": "Biomass energy",
+    "required_properties": [
+      "moisture_content",
+      "ash_content",
+      "calorific_value"
+    ],
+    "processing_requirements": [
+      "Pending curated source specification (e.g., drying/sizing requirements)"
+    ],
+    "limitations": [
+      "Pending curated source verification: not eligible for grounded AI application recommendations until verified source_ids are added to knowledge/sources.json"
+    ],
+    "source_date": null,
+    "validation_status": "PENDING_SOURCE_VERIFICATION",
+    "source_ids": []
+  },
+  {
+    "id": "APP-PP-001",
+    "category_code": "FOOD_PROCESSING_BYPRODUCT",
+    "material": "Pineapple peels",
+    "application": "Composting",
+    "required_properties": [
+      "moisture_content",
+      "contamination",
+      "storage_condition"
+    ],
+    "processing_requirements": [
+      "Pending curated source specification (e.g., moisture/bulking balance)"
+    ],
+    "limitations": [
+      "Pending curated source verification: not eligible for grounded AI application recommendations until verified source_ids are added to knowledge/sources.json"
+    ],
+    "source_date": null,
+    "validation_status": "PENDING_SOURCE_VERIFICATION",
+    "source_ids": []
+  }
+]
