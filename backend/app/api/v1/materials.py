@@ -1,4 +1,3 @@
-
 """Material Passport API endpoints."""
 
 from typing import Annotated

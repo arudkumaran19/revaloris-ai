@@ -47,9 +47,7 @@ async def http_exception_handler(
     else:
         code = get_error_code(exc.status_code)
         message = (
-            exc.detail
-            if isinstance(exc.detail, str)
-            else "The request could not be completed."
+            exc.detail if isinstance(exc.detail, str) else "The request could not be completed."
         )
 
     response = ApiErrorResponse(

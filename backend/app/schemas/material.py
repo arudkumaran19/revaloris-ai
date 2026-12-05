@@ -1,4 +1,3 @@
-
 """Pydantic schemas for Material Passport API operations."""
 
 from datetime import datetime
@@ -27,20 +26,16 @@ class MaterialAttributeCreate(BaseModel):
     numeric_value: Decimal | None = None
     text_value: str | None = Field(default=None, max_length=2000)
     unit: AttributeUnit | None = None
-    source_type: Literal[
+    source_type: Literal[ProvenanceSourceType.SUPPLIER_DECLARED] = (
         ProvenanceSourceType.SUPPLIER_DECLARED
-    ] = ProvenanceSourceType.SUPPLIER_DECLARED
+    )
 
     @model_validator(mode="after")
     def validate_attribute_value(self):
         if self.numeric_value is None and self.text_value is None:
-            raise ValueError(
-                "An attribute must have a numeric_value or text_value"
-            )
+            raise ValueError("An attribute must have a numeric_value or text_value")
         if self.numeric_value is not None and self.text_value is not None:
-            raise ValueError(
-                "An attribute cannot have both numeric_value and text_value"
-            )
+            raise ValueError("An attribute cannot have both numeric_value and text_value")
         return self
 
 
@@ -48,7 +43,6 @@ class MaterialCreateRequest(BaseModel):
     """Request body for creating a Material Passport draft."""
 
     model_config = ConfigDict(extra="forbid")
-
 
     material_name: str = Field(min_length=2, max_length=255)
     category_code: str = Field(min_length=2, max_length=100)
@@ -62,21 +56,15 @@ class MaterialCreateRequest(BaseModel):
     storage_conditions: str | None = Field(default=None, max_length=2000)
     contamination_notes: str | None = Field(default=None, max_length=2000)
     unit_price: Decimal | None = Field(default=None, ge=0)
-    price_currency: str | None = Field(
-        default=None, pattern=r"^[A-Z]{3}$"
-    )
+    price_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
     attributes: list[MaterialAttributeCreate] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_price_currency(self):
         if self.unit_price is not None and self.price_currency is None:
-            raise ValueError(
-                "price_currency is required when unit_price is provided"
-            )
+            raise ValueError("price_currency is required when unit_price is provided")
         if self.unit_price is None and self.price_currency is not None:
-            raise ValueError(
-                "price_currency cannot be provided without unit_price"
-            )
+            raise ValueError("price_currency cannot be provided without unit_price")
         return self
 
 

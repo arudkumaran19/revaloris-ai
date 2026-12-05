@@ -1,4 +1,3 @@
-
 """PostgreSQL integration tests for Material Passport operations."""
 
 from decimal import Decimal
@@ -70,9 +69,7 @@ def material_test_data():
         contact_email=f"business-{unique_id}@example.com",
         contact_number="+94112345678",
         representative_name="Test Representative",
-        verification_status=(
-            BusinessVerificationStatus.PENDING_VERIFICATION.value
-        ),
+        verification_status=(BusinessVerificationStatus.PENDING_VERIFICATION.value),
     )
 
     category = MaterialCategory(
@@ -110,15 +107,9 @@ def material_test_data():
         db.rollback()
 
         db.execute(
-            delete(MaterialPassport).where(
-                MaterialPassport.supplier_business_id == business.id
-            )
+            delete(MaterialPassport).where(MaterialPassport.supplier_business_id == business.id)
         )
-        db.execute(
-            delete(BusinessMember).where(
-                BusinessMember.business_id == business.id
-            )
-        )
+        db.execute(delete(BusinessMember).where(BusinessMember.business_id == business.id))
 
         db.delete(business)
         db.delete(category)
@@ -127,7 +118,6 @@ def material_test_data():
         db.delete(admin)
         db.commit()
         db.close()
-
 
 
 def make_material_request(data) -> MaterialCreateRequest:
@@ -186,7 +176,6 @@ def test_material_creation_respects_business_verification(
         assert exc_info.value.status_code == 403
 
 
-
 def test_material_creation_requires_selection_when_user_has_multiple_supplier_businesses(
     material_test_data,
 ):
@@ -209,9 +198,7 @@ def test_material_creation_requires_selection_when_user_has_multiple_supplier_bu
         contact_email=f"second-business-{unique_id}@example.com",
         contact_number="+94112345678",
         representative_name="Second Test Representative",
-        verification_status=(
-            BusinessVerificationStatus.PENDING_VERIFICATION.value
-        ),
+        verification_status=(BusinessVerificationStatus.PENDING_VERIFICATION.value),
     )
 
     db.add(second_business)
@@ -238,14 +225,9 @@ def test_material_creation_requires_selection_when_user_has_multiple_supplier_bu
         assert exc_info.value.status_code == 409
 
     finally:
-        db.execute(
-            delete(BusinessMember).where(
-                BusinessMember.business_id == second_business.id
-            )
-        )
+        db.execute(delete(BusinessMember).where(BusinessMember.business_id == second_business.id))
         db.delete(second_business)
         db.commit()
-
 
 
 def test_material_detail_is_restricted_to_owner_or_admin(
@@ -343,9 +325,7 @@ def test_active_business_can_publish_material(material_test_data):
     data = material_test_data
     db = data["db"]
 
-    data["business"].verification_status = (
-        BusinessVerificationStatus.ACTIVE.value
-    )
+    data["business"].verification_status = BusinessVerificationStatus.ACTIVE.value
     db.commit()
 
     passport = create_material(

@@ -8,11 +8,12 @@ approved business policy.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
@@ -247,8 +248,8 @@ def _resolve_unavailable_dimension(
 def calculate_weighted_score(breakdown: Mapping[str, Decimal]) -> Decimal:
     """Calculate the six-dimension score using Decimal arithmetic."""
     weighted_score = sum(
-        breakdown[key] * weight
-        for key, weight in WEIGHTS.items()
+        (breakdown[key] * weight for key, weight in WEIGHTS.items()),
+        start=Decimal("0"),
     )
     return _quantize_score(weighted_score)
 
@@ -326,9 +327,7 @@ def score_quantity_compatibility(
 
     if supplier_amount is None:
         if material.availability_frequency == "CONTINUOUS":
-            message = (
-                "A documented 30-day continuous supply capacity is required."
-            )
+            message = "A documented 30-day continuous supply capacity is required."
         elif material.availability_frequency == "SEASONAL":
             message = "Season dates are required to assess seasonal supply."
         else:
@@ -463,11 +462,7 @@ def score_supply_consistency(
     }
     supplier_rank = recurring_rank.get(supplier_frequency)
     buyer_rank = recurring_rank.get(buyer_frequency)
-    if (
-        supplier_rank is not None
-        and buyer_rank is not None
-        and supplier_rank > buyer_rank
-    ):
+    if supplier_rank is not None and buyer_rank is not None and supplier_rank > buyer_rank:
         return DimensionResult(score=Decimal("100"))
 
     if supplier_frequency == "ONE_OFF" and buyer_frequency in {
@@ -533,9 +528,7 @@ def _best_attribute(
     attribute_name: str,
 ) -> AttributeFact | None:
     matching = [
-        item
-        for item in attributes
-        if _normalise_text(item.name) == _normalise_text(attribute_name)
+        item for item in attributes if _normalise_text(item.name) == _normalise_text(attribute_name)
     ]
     if not matching:
         return None
@@ -653,9 +646,8 @@ def score_quality(
             scores.append(Decimal("30"))
             continue
 
-        within_bounds = (
-            (minimum is None or converted_value >= minimum)
-            and (maximum is None or converted_value <= maximum)
+        within_bounds = (minimum is None or converted_value >= minimum) and (
+            maximum is None or converted_value <= maximum
         )
         required_verification = requirement.get(
             "required_verification_status",
@@ -671,12 +663,9 @@ def score_quality(
         if invalid_verification:
             missing.append(f"Required verification status for '{name}' is invalid.")
             provisional = True
-        verification_missing = (
-            invalid_verification
-            or (
-                isinstance(required_verification, str)
-                and effective_authority < _verification_level(required_verification)
-            )
+        verification_missing = invalid_verification or (
+            isinstance(required_verification, str)
+            and effective_authority < _verification_level(required_verification)
         )
 
         if not within_bounds:
@@ -735,13 +724,10 @@ def score_contamination(
     conflicts: list[str] = []
     for constraint in constraints:
         if isinstance(constraint, str):
-            name = constraint
-            missing.append(
-                f"Numeric contamination bounds for '{constraint}' are not specified."
-            )
+            missing.append(f"Numeric contamination bounds for '{constraint}' are not specified.")
             continue
         elif isinstance(constraint, Mapping):
-            name = constraint.get("name")
+            name: object = constraint.get("name")
             minimum = _decimal(constraint.get("min"))
             maximum = _decimal(constraint.get("max"))
         else:
@@ -751,32 +737,23 @@ def score_contamination(
         if not isinstance(name, str) or not name.strip():
             missing.append("A contamination constraint has no valid attribute name.")
             continue
-        if (
-            not isinstance(constraint, Mapping)
-            or (constraint.get("min") is None and constraint.get("max") is None)
+        if not isinstance(constraint, Mapping) or (
+            constraint.get("min") is None and constraint.get("max") is None
         ):
-            missing.append(
-                f"Numeric contamination bounds for '{name}' are not specified."
-            )
+            missing.append(f"Numeric contamination bounds for '{name}' are not specified.")
             continue
 
         attribute = _best_attribute(material.attributes, name)
         if attribute is None:
-            missing.append(
-                f"Critical contamination information for '{name}' is missing."
-            )
+            missing.append(f"Critical contamination information for '{name}' is missing.")
             continue
 
         if attribute.numeric_value is None or attribute.unit is None:
-            missing.append(
-                f"Contamination measurement and unit for '{name}' are unavailable."
-            )
+            missing.append(f"Contamination measurement and unit for '{name}' are unavailable.")
             continue
 
         expected_unit = (
-            constraint.get("unit")
-            if isinstance(constraint, Mapping)
-            else attribute.unit
+            constraint.get("unit") if isinstance(constraint, Mapping) else attribute.unit
         )
         if not isinstance(expected_unit, str):
             missing.append(f"Comparable units for contamination '{name}' are unavailable.")
@@ -797,9 +774,8 @@ def score_contamination(
             if constraint.get("max") is not None and maximum is None:
                 missing.append(f"Maximum contamination bound for '{name}' is invalid.")
                 continue
-        outside = (
-            (minimum is not None and value < minimum)
-            or (maximum is not None and value > maximum)
+        outside = (minimum is not None and value < minimum) or (
+            maximum is not None and value > maximum
         )
         authority = _attribute_authority(attribute)
         if outside and authority > 0:
@@ -807,9 +783,7 @@ def score_contamination(
                 f"Known contamination value for '{name}' violates the buyer constraint."
             )
         elif outside or authority < 3:
-            missing.append(
-                f"Laboratory verification for contamination '{name}' is unavailable."
-            )
+            missing.append(f"Laboratory verification for contamination '{name}' is unavailable.")
 
     return DimensionResult(
         score=Decimal("100"),
@@ -833,17 +807,19 @@ def evaluate_required_evidence(
 
     missing: list[str] = []
     for requirement in required_evidence:
+        evidence_type_value: object
+        required_verification: object | None
         if isinstance(requirement, str):
-            evidence_type = requirement
+            evidence_type_value = requirement
             required_verification = None
         elif isinstance(requirement, Mapping):
-            evidence_type = requirement.get("type")
+            evidence_type_value = requirement.get("type")
             required_verification = requirement.get("required_verification_status")
         else:
             missing.append("A required evidence specification is malformed.")
             continue
 
-        if not isinstance(evidence_type, str) or not evidence_type:
+        if not isinstance(evidence_type_value, str) or not evidence_type_value:
             missing.append("A required evidence specification has no valid type.")
             continue
         valid_verification_statuses = {
@@ -854,26 +830,23 @@ def evaluate_required_evidence(
             and required_verification not in valid_verification_statuses
         ):
             missing.append(
-                f"Required verification status for evidence '{evidence_type}' is invalid."
+                f"Required verification status for evidence '{evidence_type_value}' is invalid."
             )
             continue
-        if evidence_type not in material.evidence_types:
-            missing.append(f"Required evidence '{evidence_type}' is missing.")
+        if evidence_type_value not in material.evidence_types:
+            missing.append(f"Required evidence '{evidence_type_value}' is missing.")
             continue
-        verification_needed = (
-            max(
-                _verification_level(required_verification)
-                if isinstance(required_verification, str)
-                else 0,
-                _verification_level(VerificationStatus.LAB_VERIFIED.value)
-                if evidence_type == "LAB_CERTIFICATE"
-                else 0,
-            )
-            > _verification_level(VerificationStatus.EVIDENCE_ATTACHED.value)
-        )
+        verification_needed = max(
+            _verification_level(required_verification)
+            if isinstance(required_verification, str)
+            else 0,
+            _verification_level(VerificationStatus.LAB_VERIFIED.value)
+            if evidence_type_value == "LAB_CERTIFICATE"
+            else 0,
+        ) > _verification_level(VerificationStatus.EVIDENCE_ATTACHED.value)
         if verification_needed:
             missing.append(
-                f"Attached '{evidence_type}' evidence does not establish the "
+                f"Attached '{evidence_type_value}' evidence does not establish the "
                 "required verification status."
             )
 
@@ -903,9 +876,7 @@ def _find_application_profile(
         _normalise_text(requirement.intended_application),
     )
     matching_profiles = [
-        profile
-        for profile in knowledge.profiles
-        if _profile_key(profile) == matching_key
+        profile for profile in knowledge.profiles if _profile_key(profile) == matching_key
     ]
 
     if not matching_profiles:
@@ -940,8 +911,7 @@ def _find_application_profile(
     established = [
         profile
         for profile in source_valid
-        if profile.validation_status
-        == ApplicationValidationStatus.ESTABLISHED_REFERENCE.value
+        if profile.validation_status == ApplicationValidationStatus.ESTABLISHED_REFERENCE.value
     ]
     if established:
         profile = established[0]
@@ -965,9 +935,7 @@ def _find_application_profile(
                     "the supplier process."
                 )
             if profile.limitations:
-                missing.append(
-                    "Curated application limitations require review for this material."
-                )
+                missing.append("Curated application limitations require review for this material.")
             missing.extend(knowledge.missing_information)
             return DimensionResult(
                 score=Decimal("60"),
@@ -983,8 +951,7 @@ def _find_application_profile(
     candidate = [
         profile
         for profile in source_valid
-        if profile.validation_status
-        == ApplicationValidationStatus.CANDIDATE_WITH_SOURCES.value
+        if profile.validation_status == ApplicationValidationStatus.CANDIDATE_WITH_SOURCES.value
     ]
     if candidate:
         return DimensionResult(
@@ -1082,9 +1049,7 @@ def load_curated_application_knowledge(
         ):
             raise ValueError("A curated application profile has invalid required fields.")
         validation_status = record.get("validation_status")
-        if validation_status not in {
-            member.value for member in ApplicationValidationStatus
-        }:
+        if validation_status not in {member.value for member in ApplicationValidationStatus}:
             raise ValueError("A curated application profile has an invalid validation status.")
         profiles.append(
             ApplicationProfileFact(
@@ -1100,23 +1065,21 @@ def load_curated_application_knowledge(
             )
         )
 
-    source_ids: set[str] = set()
+    curated_source_ids: set[str] = set()
     for source in sources_payload:
         if not isinstance(source, Mapping) or not isinstance(source.get("id"), str):
             raise ValueError("Each curated source must contain a string id.")
-        source_ids.add(source["id"])
+        curated_source_ids.add(source["id"])
 
     return ApplicationKnowledge(
         profiles=tuple(profiles),
-        source_ids=frozenset(source_ids),
+        source_ids=frozenset(curated_source_ids),
         missing_information=tuple(missing),
     )
 
 
 def _database_application_profiles(db: Session) -> tuple[ApplicationProfileFact, ...]:
-    statement = select(ApplicationProfile).options(
-        selectinload(ApplicationProfile.category)
-    )
+    statement = select(ApplicationProfile).options(selectinload(ApplicationProfile.category))
     records = db.scalars(statement).all()
     return tuple(
         ApplicationProfileFact(
@@ -1140,9 +1103,7 @@ def combine_application_profiles(
 ) -> ApplicationKnowledge:
     database_keys = {_profile_key(profile) for profile in database_profiles}
     profiles = [
-        profile
-        for profile in knowledge.profiles
-        if _profile_key(profile) not in database_keys
+        profile for profile in knowledge.profiles if _profile_key(profile) not in database_keys
     ]
     profiles.extend(database_profiles)
     return ApplicationKnowledge(
@@ -1280,9 +1241,7 @@ def evaluate_match(
         )
 
     eligibility = (
-        MatchEligibilityStatus.PROVISIONAL
-        if provisional
-        else MatchEligibilityStatus.ELIGIBLE
+        MatchEligibilityStatus.PROVISIONAL if provisional else MatchEligibilityStatus.ELIGIBLE
     )
     return MatchEvaluation(
         eligibility=eligibility,
@@ -1423,10 +1382,7 @@ def calculate_and_store_matches(
             _requirement_fact(requirement),
             knowledge,
         )
-        breakdown = {
-            key: float(value)
-            for key, value in evaluation.breakdown.items()
-        }
+        breakdown = {key: float(value) for key, value in evaluation.breakdown.items()}
         rows.append(
             Match(
                 matching_run_id=run_id,

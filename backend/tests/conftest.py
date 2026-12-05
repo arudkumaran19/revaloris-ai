@@ -1,10 +1,9 @@
 import os
 from pathlib import Path
 
+from database_safety import validate_test_database_url
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
-
-from database_safety import validate_test_database_url
 
 database_url = os.environ.get("TEST_DATABASE_URL")
 database_name = os.environ.get("TEST_DATABASE_NAME")

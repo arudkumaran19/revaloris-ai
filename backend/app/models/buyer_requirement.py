@@ -1,4 +1,3 @@
-
 """Buyer requirements for sourcing reusable and circular materials."""
 
 from __future__ import annotations

@@ -1,4 +1,3 @@
-
 """HTTP-level tests for the buyer requirements API."""
 
 from decimal import Decimal
@@ -110,9 +109,7 @@ def test_list_requirements_returns_requirement_items() -> None:
         assert len(items) == 1
         assert items[0]["requirement_id"] == str(requirement.id)
         assert items[0]["category_code"] == "AGRICULTURAL_WASTE"
-        assert items[0]["intended_application"] == (
-            "Organic fertilizer production"
-        )
+        assert items[0]["intended_application"] == ("Organic fertilizer production")
         assert items[0]["required_quantity"] == "500"
         assert items[0]["quantity_unit"] == "KG"
         assert items[0]["status"] == "DRAFT"

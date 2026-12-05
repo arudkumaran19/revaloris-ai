@@ -1,4 +1,3 @@
-
 """create_buyer_requirements
 
 Revision ID: d402aae586ba
@@ -58,9 +57,7 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "availability_frequency IN "
             "('ONE_OFF', 'DAILY', 'WEEKLY', 'MONTHLY', 'SEASONAL', 'CONTINUOUS')",
-            name=op.f(
-                "ck_buyer_requirements_availability_frequency_availabilityfrequency"
-            ),
+            name=op.f("ck_buyer_requirements_availability_frequency_availabilityfrequency"),
         ),
         sa.CheckConstraint(
             "quantity_unit IN ('KG', 'TONNE', 'LITER', 'CUBIC_METER', 'UNIT')",
@@ -72,21 +69,15 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint(
             "budget_per_unit IS NULL OR budget_per_unit >= 0",
-            name=op.f(
-                "ck_buyer_requirements_ck_buyer_requirements_budget_nonnegative"
-            ),
+            name=op.f("ck_buyer_requirements_ck_buyer_requirements_budget_nonnegative"),
         ),
         sa.CheckConstraint(
             "conventional_unit_cost IS NULL OR conventional_unit_cost >= 0",
-            name=op.f(
-                "ck_buyer_requirements_ck_buyer_requirements_conventional_cost_nonnegative"
-            ),
+            name=op.f("ck_buyer_requirements_ck_buyer_requirements_conventional_cost_nonnegative"),
         ),
         sa.CheckConstraint(
             "required_quantity > 0",
-            name=op.f(
-                "ck_buyer_requirements_ck_buyer_requirements_quantity_positive"
-            ),
+            name=op.f("ck_buyer_requirements_ck_buyer_requirements_quantity_positive"),
         ),
         sa.ForeignKeyConstraint(
             ["buyer_business_id"],

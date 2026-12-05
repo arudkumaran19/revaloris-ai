@@ -28,10 +28,7 @@ DatabaseSession = Annotated[Session, Depends(get_db)]
 
 def _match_response(match: Match) -> MatchResponse:
     """Serialize a persisted match without changing its public contract."""
-    breakdown = {
-        key: value
-        for key, value in match.breakdown.items()
-    }
+    breakdown = {key: value for key, value in match.breakdown.items()}
     return MatchResponse(
         match_id=match.id,
         eligibility=match.eligibility_status,

@@ -1,4 +1,3 @@
-
 """PostgreSQL integration tests for business membership authorization."""
 
 from uuid import uuid4
@@ -91,9 +90,7 @@ def test_database_enforces_active_business_membership(
                     )
 
                 assert exc_info.value.status_code == 403
-                assert exc_info.value.detail == (
-                    "Active business membership required"
-                )
+                assert exc_info.value.detail == ("Active business membership required")
 
         finally:
             # Always roll back test records.

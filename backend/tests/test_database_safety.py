@@ -1,7 +1,6 @@
 """Tests for database target safeguards used by the pytest harness."""
 
 import pytest
-
 from database_safety import validate_test_database_url
 
 

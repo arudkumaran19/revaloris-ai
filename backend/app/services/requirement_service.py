@@ -1,4 +1,3 @@
-
 """Business logic and ownership enforcement for buyer requirements."""
 
 from uuid import UUID
@@ -75,8 +74,7 @@ def create_requirement(
 
     if (
         request.status == RequirementStatus.ACTIVE
-        and business.verification_status
-        != BusinessVerificationStatus.ACTIVE.value
+        and business.verification_status != BusinessVerificationStatus.ACTIVE.value
     ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -106,9 +104,7 @@ def create_requirement(
         required_quantity=request.required_quantity,
         quantity_unit=request.quantity_unit.value,
         availability_frequency=(
-            request.availability_frequency.value
-            if request.availability_frequency
-            else None
+            request.availability_frequency.value if request.availability_frequency else None
         ),
         specifications=request.specifications,
         conventional_unit_cost=request.conventional_unit_cost,

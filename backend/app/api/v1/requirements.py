@@ -1,4 +1,3 @@
-
 """Buyer Requirement API endpoints."""
 
 from typing import Annotated
@@ -83,10 +82,7 @@ def read_requirements(
     requirements = list_requirements(db, current_user.id)
 
     result = RequirementListResponse(
-        items=[
-            _requirement_response(requirement)
-            for requirement in requirements
-        ]
+        items=[_requirement_response(requirement) for requirement in requirements]
     )
 
     return ApiSuccessResponse(data=result)

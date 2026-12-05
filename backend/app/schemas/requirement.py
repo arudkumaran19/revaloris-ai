@@ -1,4 +1,3 @@
-
 """Pydantic schemas for Buyer Requirement API operations."""
 
 from decimal import Decimal

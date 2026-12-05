@@ -1,4 +1,3 @@
-
 """Material category API endpoints."""
 
 from typing import Annotated
@@ -30,10 +29,7 @@ def read_categories(
     categories = list_active_categories(db)
 
     result = CategoryListResponse(
-        categories=[
-            CategoryResponse.model_validate(category)
-            for category in categories
-        ]
+        categories=[CategoryResponse.model_validate(category) for category in categories]
     )
 
     return ApiSuccessResponse(data=result)

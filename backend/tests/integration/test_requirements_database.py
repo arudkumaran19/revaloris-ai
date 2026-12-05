@@ -1,4 +1,3 @@
-
 """PostgreSQL integration tests for Buyer Requirement operations."""
 
 from decimal import Decimal
@@ -60,9 +59,7 @@ def requirement_test_data():
         contact_email=f"buyer-{unique_id}@example.com",
         contact_number="+94112345678",
         representative_name="Test Buyer",
-        verification_status=(
-            BusinessVerificationStatus.PENDING_VERIFICATION.value
-        ),
+        verification_status=(BusinessVerificationStatus.PENDING_VERIFICATION.value),
     )
 
     category = MaterialCategory(
@@ -99,16 +96,10 @@ def requirement_test_data():
         db.rollback()
 
         db.execute(
-            delete(BuyerRequirement).where(
-                BuyerRequirement.buyer_business_id == business.id
-            )
+            delete(BuyerRequirement).where(BuyerRequirement.buyer_business_id == business.id)
         )
 
-        db.execute(
-            delete(BusinessMember).where(
-                BusinessMember.business_id == business.id
-            )
-        )
+        db.execute(delete(BusinessMember).where(BusinessMember.business_id == business.id))
 
         db.delete(business)
         db.delete(category)
@@ -160,9 +151,7 @@ def test_active_buyer_can_create_active_requirement(requirement_test_data):
     data = requirement_test_data
     db = data["db"]
 
-    data["business"].verification_status = (
-        BusinessVerificationStatus.ACTIVE.value
-    )
+    data["business"].verification_status = BusinessVerificationStatus.ACTIVE.value
     db.commit()
 
     requirement = create_requirement(
@@ -227,9 +216,7 @@ def test_multiple_buyer_businesses_require_selection(requirement_test_data):
         contact_email=f"second-buyer-{unique_id}@example.com",
         contact_number="+94812234567",
         representative_name="Second Test Buyer",
-        verification_status=(
-            BusinessVerificationStatus.PENDING_VERIFICATION.value
-        ),
+        verification_status=(BusinessVerificationStatus.PENDING_VERIFICATION.value),
     )
 
     db.add(second_business)
@@ -257,15 +244,9 @@ def test_multiple_buyer_businesses_require_selection(requirement_test_data):
 
     finally:
         db.execute(
-            delete(BuyerRequirement).where(
-                BuyerRequirement.buyer_business_id == second_business.id
-            )
+            delete(BuyerRequirement).where(BuyerRequirement.buyer_business_id == second_business.id)
         )
-        db.execute(
-            delete(BusinessMember).where(
-                BusinessMember.business_id == second_business.id
-            )
-        )
+        db.execute(delete(BusinessMember).where(BusinessMember.business_id == second_business.id))
         db.delete(second_business)
         db.commit()
 
@@ -303,9 +284,7 @@ def test_list_requirements_returns_only_own_business_requirements(
         contact_email=f"other-buyer-{unique_id}@example.com",
         contact_number="+94912234567",
         representative_name="Other Test Buyer",
-        verification_status=(
-            BusinessVerificationStatus.PENDING_VERIFICATION.value
-        ),
+        verification_status=(BusinessVerificationStatus.PENDING_VERIFICATION.value),
     )
 
     db.add_all([other_owner, other_business])
@@ -333,22 +312,13 @@ def test_list_requirements_returns_only_own_business_requirements(
 
         assert own_requirement.id in returned_ids
         assert other_requirement.id not in returned_ids
-        assert all(
-            item.buyer_business_id == data["business"].id
-            for item in results
-        )
+        assert all(item.buyer_business_id == data["business"].id for item in results)
 
     finally:
         db.execute(
-            delete(BuyerRequirement).where(
-                BuyerRequirement.buyer_business_id == other_business.id
-            )
+            delete(BuyerRequirement).where(BuyerRequirement.buyer_business_id == other_business.id)
         )
-        db.execute(
-            delete(BusinessMember).where(
-                BusinessMember.business_id == other_business.id
-            )
-        )
+        db.execute(delete(BusinessMember).where(BusinessMember.business_id == other_business.id))
         db.delete(other_business)
         db.delete(other_owner)
         db.commit()

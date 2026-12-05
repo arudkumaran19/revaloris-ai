@@ -1,4 +1,3 @@
-
 """Security tests for business membership authorization."""
 
 from uuid import uuid4
@@ -86,9 +85,7 @@ def test_buyer_role_is_denied_supplier_access() -> None:
         dependency(membership)  # type: ignore[arg-type]
 
     assert exc_info.value.status_code == 403
-    assert exc_info.value.detail == (
-        "Your business membership does not have the required role"
-    )
+    assert exc_info.value.detail == ("Your business membership does not have the required role")
 
 
 def test_role_dependency_requires_at_least_one_role() -> None:

@@ -9,14 +9,13 @@ from fastapi import HTTPException
 from app.database.enums import MatchEligibilityStatus
 from app.schemas.match import MatchResponse
 from app.services.matching_service import (
-    _require_requirement_membership,
-    _resolve_unavailable_dimension,
     ApplicationKnowledge,
     ApplicationProfileFact,
     AttributeFact,
     DimensionResult,
     MaterialFact,
     RequirementFact,
+    _require_requirement_membership,
     _resolve_unavailable_dimension,
     calculate_weighted_score,
     evaluate_match,
@@ -25,8 +24,8 @@ from app.services.matching_service import (
     normalise_to_30_days,
     score_contamination,
     score_economics,
-    score_quantity_compatibility,
     score_quality,
+    score_quantity_compatibility,
     score_supply_consistency,
 )
 
@@ -278,11 +277,7 @@ def test_ai_extracted_critical_attribute_is_not_treated_as_verified() -> None:
 def test_missing_critical_attribute_is_provisional_not_a_pass() -> None:
     result = score_quality(
         (),
-        {
-            "required_attributes": [
-                {"name": "moisture_content", "critical": True}
-            ]
-        },
+        {"required_attributes": [{"name": "moisture_content", "critical": True}]},
     )
 
     assert result.score == Decimal("30")
@@ -323,8 +318,7 @@ def test_known_critical_attribute_conflict_is_ineligible() -> None:
     assert evaluation.eligibility == MatchEligibilityStatus.INELIGIBLE
     assert evaluation.score == Decimal("0.00")
     assert any(
-        "conflicts with the required bounds" in item
-        for item in evaluation.missing_information
+        "conflicts with the required bounds" in item for item in evaluation.missing_information
     )
 
 
@@ -339,12 +333,9 @@ def test_unprofiled_or_unknown_hazard_results_are_provisional() -> None:
     assert (
         "No approved hazard-classification reference is available; "
         "safety eligibility has not been established."
-    ) in (
-        evaluation.missing_information
-    )
+    ) in (evaluation.missing_information)
     assert any(
-        "No exact curated application profile" in item
-        for item in evaluation.missing_information
+        "No exact curated application profile" in item for item in evaluation.missing_information
     )
 
 
@@ -357,10 +348,7 @@ def test_category_mismatch_fails_gate_and_forces_zero_score() -> None:
 
     assert evaluation.eligibility == MatchEligibilityStatus.INELIGIBLE
     assert evaluation.score == Decimal("0.00")
-    assert (
-        "Material and requirement categories are incompatible."
-        in evaluation.missing_information
-    )
+    assert "Material and requirement categories are incompatible." in evaluation.missing_information
 
 
 def test_cross_family_units_fail_the_mandatory_gate() -> None:
@@ -399,9 +387,7 @@ def test_fully_supported_match_is_eligible_with_deterministic_score() -> None:
 def test_missing_contamination_and_lab_evidence_remain_provisional() -> None:
     material = _material()
     specifications = {
-        "contamination_constraints": [
-            {"name": "heavy_metals", "max": 10, "unit": "PPM"}
-        ],
+        "contamination_constraints": [{"name": "heavy_metals", "max": 10, "unit": "PPM"}],
         "required_evidence": ["LAB_CERTIFICATE"],
     }
 
@@ -417,8 +403,7 @@ def test_missing_contamination_and_lab_evidence_remain_provisional() -> None:
     assert evidence.provisional is True
     assert evaluation.eligibility == MatchEligibilityStatus.PROVISIONAL
     assert any(
-        "Critical contamination information" in item
-        for item in evaluation.missing_information
+        "Critical contamination information" in item for item in evaluation.missing_information
     )
     assert "Required evidence 'LAB_CERTIFICATE' is missing." in evaluation.missing_information
 
@@ -439,9 +424,7 @@ def test_known_contamination_conflict_fails_mandatory_gate() -> None:
         ),
         _requirement(
             specifications={
-                "contamination_constraints": [
-                    {"name": "heavy_metals", "max": 10, "unit": "PPM"}
-                ]
+                "contamination_constraints": [{"name": "heavy_metals", "max": 10, "unit": "PPM"}]
             }
         ),
         _established_knowledge(),
@@ -525,8 +508,7 @@ def test_duplicate_application_profiles_require_manual_resolution() -> None:
     assert evaluation.eligibility == MatchEligibilityStatus.PROVISIONAL
     assert evaluation.breakdown["process_compatibility"] == Decimal("60.00")
     assert any(
-        "Multiple curated application profiles" in item
-        for item in evaluation.missing_information
+        "Multiple curated application profiles" in item for item in evaluation.missing_information
     )
 
 

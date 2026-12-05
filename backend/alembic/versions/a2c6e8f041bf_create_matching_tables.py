@@ -47,9 +47,7 @@ def upgrade() -> None:
             "validation_status IN "
             "('PENDING_SOURCE_VERIFICATION', 'CANDIDATE_WITH_SOURCES', "
             "'ESTABLISHED_REFERENCE', 'REJECTED')",
-            name=op.f(
-                "ck_application_profiles_validation_status_applicationvalidationstatus"
-            ),
+            name=op.f("ck_application_profiles_validation_status_applicationvalidationstatus"),
         ),
         sa.ForeignKeyConstraint(
             ["category_id"],

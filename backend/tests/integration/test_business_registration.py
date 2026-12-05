@@ -1,4 +1,3 @@
-
 """API tests for business registration and current-user business listing."""
 
 from types import SimpleNamespace
@@ -148,13 +147,8 @@ def test_list_my_businesses_returns_one_business() -> None:
 
         assert body["success"] is True
         assert len(body["data"]["businesses"]) == 1
-        assert body["data"]["businesses"][0]["business_id"] == str(
-            business.id
-        )
-        assert (
-            body["data"]["businesses"][0]["legal_name"]
-            == business.legal_name
-        )
+        assert body["data"]["businesses"][0]["business_id"] == str(business.id)
+        assert body["data"]["businesses"][0]["legal_name"] == business.legal_name
 
     finally:
         app.dependency_overrides.clear()
@@ -185,12 +179,8 @@ def test_list_my_businesses_returns_multiple_businesses() -> None:
         returned_businesses = response.json()["data"]["businesses"]
 
         assert len(returned_businesses) == 2
-        assert returned_businesses[0]["legal_name"] == (
-            "Green Circular Solutions"
-        )
-        assert returned_businesses[1]["legal_name"] == (
-            "Eco Materials Lanka"
-        )
+        assert returned_businesses[0]["legal_name"] == ("Green Circular Solutions")
+        assert returned_businesses[1]["legal_name"] == ("Eco Materials Lanka")
 
     finally:
         app.dependency_overrides.clear()

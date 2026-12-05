@@ -32,8 +32,7 @@ def _owned_material_statement(user_id: UUID):
         select(MaterialPassport)
         .join(
             BusinessMember,
-            BusinessMember.business_id
-            == MaterialPassport.supplier_business_id,
+            BusinessMember.business_id == MaterialPassport.supplier_business_id,
         )
         .where(
             BusinessMember.user_id == user_id,
@@ -41,7 +40,6 @@ def _owned_material_statement(user_id: UUID):
             BusinessMember.status == MembershipStatus.ACTIVE.value,
         )
     )
-
 
 
 def create_material(
@@ -138,7 +136,6 @@ def create_material(
         raise
 
 
-
 def list_materials(
     db: Session,
     user_id: UUID,
@@ -157,9 +154,7 @@ def list_materials(
     if mine:
         statement = statement.where(
             MaterialPassport.id.in_(
-                _owned_material_statement(user_id).with_only_columns(
-                    MaterialPassport.id
-                )
+                _owned_material_statement(user_id).with_only_columns(MaterialPassport.id)
             )
         )
     else:
@@ -174,9 +169,7 @@ def list_materials(
         ).where(MaterialCategory.code == category_code)
 
     if district:
-        statement = statement.where(
-            func.lower(MaterialPassport.district) == district.lower()
-        )
+        statement = statement.where(func.lower(MaterialPassport.district) == district.lower())
 
     if search:
         term = f"%{search.strip()}%"
@@ -188,9 +181,7 @@ def list_materials(
             )
         )
 
-    total = db.scalar(
-        select(func.count()).select_from(statement.subquery())
-    ) or 0
+    total = db.scalar(select(func.count()).select_from(statement.subquery())) or 0
 
     statement = (
         statement.options(
@@ -376,10 +367,7 @@ def publish_material(
             detail="Invalid material listing state transition",
         )
 
-    if (
-        material.supplier_business.verification_status
-        != BusinessVerificationStatus.ACTIVE.value
-    ):
+    if material.supplier_business.verification_status != BusinessVerificationStatus.ACTIVE.value:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
