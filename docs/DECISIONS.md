@@ -31,8 +31,9 @@ Decision: Category taxonomy plus attribute records and structured JSON specifica
 Reason: Support diverse material families without one table per material.
 
 ## ADR-007: MFA Enforcement Scope for MVP vs Commercial Launch (UNRESOLVED — REQUIRES FOUNDER APPROVAL)
-Status: **Proposed / Unresolved** (2026-11-25).  
+Status: **Proposed / Unresolved; MFA is not enforced** (2026-11-25).
 Context: `docs/SECURITY_THREAT_MODEL.md` requires MFA for privileged users, `docs/RELEASE_CHECKLIST.md` lists Admin MFA, and archived `REVALORIS_MASTER_REFERENCE.md` §10.3 required MFA for both Admin and Laboratory users—yet no backend JWT `aal2` enforcement, Supabase MFA enrollment UI, or test scenario exists in the codebase.  
+Current implementation: access-token signature, issuer, audience, and required claims are checked, but no `aal2` claim is enforced for any role and the API does not emit `MFA_REQUIRED`. Do not describe MFA as active until an option is approved and implemented.
 Options:
 1. **Option A (Recommended for 15-day Hackathon MVP):** Enforce Supabase MFA (`aal2` JWT claim check in `backend/app/security/`) for `ADMIN` accounts only; document `LABORATORY` MFA enforcement and automated enforcement tests as a mandatory **pre-commercial release gate** before production onboarding.
 2. **Option B (Strict):** Enforce Supabase MFA (`aal2`) for both `ADMIN` and `LABORATORY` roles during the 15-day MVP, adding MFA enrollment UI flows and E2E test fixtures.
@@ -43,9 +44,11 @@ Affected files: `docs/SECURITY_THREAT_MODEL.md`, `docs/RELEASE_CHECKLIST.md`, `d
 Approval required: Founders 2 and 3 must record `Accepted` on the chosen option before implementing `backend/app/security/`. Do **not** claim MFA is enforced until backend `aal2` verification and tests exist.
 
 ## ADR-008: Private Storage Configuration, Malware Scanning Scope, and MVP Rate Limiting
-Status: **Proposed** (2026-11-25).  
+Status: **Proposed / Not approved or implemented** (2026-11-25).
 Context: Evidence and lab reports require private Supabase Storage access mediated by FastAPI (`SUPABASE_SERVICE_ROLE_KEY`, private bucket, MIME/size limits, signed URLs), and `API_CONTRACTS.md` specifies HTTP `429 RATE_LIMIT_EXCEEDED` without an external rate-limiting library in `backend/pyproject.toml`.  
-Decision:
+Current implementation: evidence upload and signed-download routes are not registered; storage credentials/settings are configuration placeholders only; no MIME/size enforcement or rate-limiting middleware is present. The configured request limit is unused. These remain deferred requirements, not active controls.
+
+Proposed decision:
 1. Store `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`, `MAX_UPLOAD_SIZE_BYTES`, and `SIGNED_URL_TTL_SECONDS` in backend-only settings (`backend/app/core/config.py`, `backend/.env.example`), never in `VITE_*` variables.
 2. Enforce strict server-side MIME allowlist (`application/pdf`, `image/png`, `image/jpeg`) and size limits (`10 MB` default) in MVP; explicitly classify automated antivirus/malware scanning as a **pre-commercial launch requirement** (do not claim malware scanning is active in the MVP unless a scanner service is integrated).
 3. Implement lightweight in-memory per-IP/per-user rate-limiting middleware in FastAPI (configurable via `RATE_LIMIT_REQUESTS_PER_MINUTE`) for the single-instance MVP rather than adding Redis or an unpinned rate-limiter package. (If `slowapi` is preferred later, record a dependency ADR first.)

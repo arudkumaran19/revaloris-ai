@@ -288,6 +288,7 @@ def test_material_update_requires_ownership(material_test_data):
 
     update_request = MaterialUpdateRequest(
         material_name="Updated Rice Husk",
+        storage_conditions=None,
     )
 
     with pytest.raises(HTTPException) as exc_info:
@@ -308,6 +309,7 @@ def test_material_update_requires_ownership(material_test_data):
     )
 
     assert updated.material_name == "Updated Rice Husk"
+    assert updated.storage_conditions is None
 
 
 def test_material_publishing_requires_active_business(

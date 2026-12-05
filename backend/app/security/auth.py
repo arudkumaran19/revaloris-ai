@@ -10,6 +10,7 @@ from app.core.config import settings
 bearer_scheme = HTTPBearer(auto_error=False)
 
 jwks_client = PyJWKClient(settings.supabase_jwks_url) if settings.supabase_jwks_url else None
+SUPPORTED_SIGNING_ALGORITHMS = frozenset({"ES256", "RS256"})
 
 
 def get_current_token_payload(
@@ -34,6 +35,8 @@ def get_current_token_payload(
 
     try:
         signing_key = jwks_client.get_signing_key_from_jwt(credentials.credentials)
+        if signing_key.algorithm_name not in SUPPORTED_SIGNING_ALGORITHMS:
+            raise InvalidTokenError("Unsupported signing algorithm")
 
         payload = jwt.decode(
             credentials.credentials,

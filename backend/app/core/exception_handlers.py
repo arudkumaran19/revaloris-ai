@@ -35,11 +35,26 @@ async def http_exception_handler(
     if not isinstance(exc, StarletteHTTPException):
         raise TypeError("Expected an HTTP exception")
 
-    message = exc.detail if isinstance(exc.detail, str) else "The request could not be completed."
+    if isinstance(exc.detail, dict):
+        code = exc.detail.get("code")
+        message = exc.detail.get("message")
+
+        if not isinstance(code, str):
+            code = get_error_code(exc.status_code)
+
+        if not isinstance(message, str):
+            message = "The request could not be completed."
+    else:
+        code = get_error_code(exc.status_code)
+        message = (
+            exc.detail
+            if isinstance(exc.detail, str)
+            else "The request could not be completed."
+        )
 
     response = ApiErrorResponse(
         error=ApiErrorDetail(
-            code=get_error_code(exc.status_code),
+            code=code,
             message=message,
         )
     )
@@ -77,7 +92,10 @@ async def unexpected_exception_handler(
     exc: Exception,
 ) -> JSONResponse:
     """Return a safe error response for unexpected server errors."""
-    logger.exception("Unhandled application exception")
+    logger.error(
+        "Unhandled application exception; exception_type=%s",
+        type(exc).__name__,
+    )
 
     response = ApiErrorResponse(
         error=ApiErrorDetail(

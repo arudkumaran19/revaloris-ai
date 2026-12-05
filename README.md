@@ -16,10 +16,10 @@ Canonical ownership is defined in `docs/TEAM-OWNERSHIP.md`:
 - Git
 
 ## First boot
-1. Copy `backend/.env.example` to `backend/.env`.
-2. Copy `frontend/.env.example` to `frontend/.env`.
-3. Add your Gemini API key and hosted development Supabase project values (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_ANON_KEY`, etc.).
-4. Start local PostgreSQL 17: `docker compose up -d db` (port `5432`; `supabase/config.toml` on port `54322` is reserved for optional local Supabase CLI testing).
+1. Copy `.env.example` to `.env` and set a unique local-only `POSTGRES_PASSWORD`.
+2. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` to use the same local-only password.
+3. Copy `frontend/.env.example` to `frontend/.env`; add hosted development Supabase values as needed.
+4. Start local PostgreSQL 17: `docker compose up -d db` (host port `5433`, bound to localhost; `supabase/config.toml` on port `54322` is reserved for optional local Supabase CLI testing).
 5. Backend (`uv`):
    ```bash
    cd backend
@@ -48,7 +48,7 @@ Canonical ownership is defined in `docs/TEAM-OWNERSHIP.md`:
 - Do not use real laboratory reports or personal/business confidential data in demo fixtures.
 
 ## Before merging
-Run backend lint/typecheck/tests (`uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy app`, `uv run pytest`) and frontend lint/typecheck/build (`npm run lint`, `npm run typecheck`, `npm run build`). Commit lockfiles (`backend/uv.lock`, `frontend/package-lock.json`). Do not commit `.env`, credentials, uploaded reports, or real customer data.
+Run backend lint/typecheck/tests (`uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy app`, `uv run pytest`) and frontend lint/typecheck/build (`npm run lint`, `npm run typecheck`, `npm run build`). Backend tests require `TEST_DATABASE_URL`, `TEST_DATABASE_NAME`, and `TEST_DATABASE_MODE`. Local tests use a dedicated PostgreSQL database on `127.0.0.1:5434` with mode `local`; GitHub Actions runner-hosted tests use the service mapped to `127.0.0.1:5432` with mode `github-runner`. Both variables must name the same `_test` database. The harness rejects the Compose database port and never falls back to `.env` or redirects a supplied test URL. Commit lockfiles (`backend/uv.lock`, `frontend/package-lock.json`). Do not commit `.env`, credentials, uploaded reports, or real customer data.
 
 ## AI coding-agent references
 Start with:

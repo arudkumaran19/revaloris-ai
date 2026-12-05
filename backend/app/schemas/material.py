@@ -3,7 +3,7 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -98,6 +98,28 @@ class MaterialUpdateRequest(BaseModel):
     contamination_notes: str | None = Field(default=None, max_length=2000)
     unit_price: Decimal | None = Field(default=None, ge=0)
     price_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_null_for_required_fields(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            required_fields = (
+                "material_name",
+                "category_code",
+                "source_process",
+                "description",
+                "quantity",
+                "unit",
+                "availability_frequency",
+                "location",
+                "district",
+            )
+
+            for field in required_fields:
+                if field in data and data[field] is None:
+                    raise ValueError(f"{field} cannot be null")
+
+        return data
 
 
 class MaterialAttributeResponse(BaseModel):
