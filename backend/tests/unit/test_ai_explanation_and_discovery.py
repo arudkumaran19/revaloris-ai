@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -52,13 +53,13 @@ def test_discover_grounded_applications_admin_include_unverified_and_filters() -
     assert len(all_records.applications) >= 1
     assert all_records.notice == UNVERIFIED_RECORDS_INCLUDED_NOTICE
 
-    wood_records = discover_grounded_applications(
-        category_code="WOOD_PROCESSING_RESIDUE",
-        material="sawdust",
+    rice_records = discover_grounded_applications(
+        category_code="AGRICULTURAL_BYPRODUCT",
+        material="rice",
         include_unverified=True,
     )
-    assert len(wood_records.applications) == 1
-    assert wood_records.applications[0].id == "APP-SD-BRIQUETTE-01"
+    assert len(rice_records.applications) == 1
+    assert rice_records.applications[0].id == "APP-RH-001"
 
 
 def test_search_application_knowledge_filters_temp_grounded_bundle(tmp_path: Path) -> None:
@@ -73,7 +74,7 @@ def test_search_application_knowledge_filters_temp_grounded_bundle(tmp_path: Pat
                     "id": "SRC-FAO-RH-01",
                     "title": "Rice Husk Silica Utilisation Reference",
                     "publisher": "Test Technical Archive",
-                    "published_date": "2024-01-15",
+                    "publication_date": "2024-01-15",
                     "citation_or_url": "https://example.org/rice-husk-silica",
                 }
             ]
@@ -131,8 +132,7 @@ def test_search_application_knowledge_filters_temp_grounded_bundle(tmp_path: Pat
     assert admin_view.notice == UNVERIFIED_RECORDS_INCLUDED_NOTICE
 
 
-@pytest.mark.asyncio
-async def test_explain_match_payload_preserves_deterministic_score_and_eligibility() -> None:
+def test_explain_match_payload_preserves_deterministic_score_and_eligibility() -> None:
     match_id = uuid4()
     payload = {
         "match_id": str(match_id),
@@ -161,7 +161,9 @@ async def test_explain_match_payload_preserves_deterministic_score_and_eligibili
         )
     )
 
-    result = await explain_match_payload(match_payload=payload, actor_id=uuid4(), runner=runner)
+    result = asyncio.run(
+        explain_match_payload(match_payload=payload, actor_id=uuid4(), runner=runner)
+    )
     assert result.match_id == match_id
     assert result.eligibility == MatchEligibilityStatus.PROVISIONAL
     assert float(result.score) == 72.5
@@ -170,8 +172,7 @@ async def test_explain_match_payload_preserves_deterministic_score_and_eligibili
     assert "<deterministic_match_data>" in (runner.last_user_message or "")
 
 
-@pytest.mark.asyncio
-async def test_explain_match_payload_rejects_extra_fields_and_invalid_json() -> None:
+def test_explain_match_payload_rejects_extra_fields_and_invalid_json() -> None:
     base_payload = {
         "match_id": str(uuid4()),
         "eligibility": "ELIGIBLE",
@@ -183,20 +184,23 @@ async def test_explain_match_payload_rejects_extra_fields_and_invalid_json() -> 
     }
 
     with pytest.raises(AIOutputValidationError):
-        await explain_match_payload(
-            match_payload=base_payload,
-            runner=_StubRunner(json.dumps({"explanation": "Good", "score": 99})),
+        asyncio.run(
+            explain_match_payload(
+                match_payload=base_payload,
+                runner=_StubRunner(json.dumps({"explanation": "Good", "score": 99})),
+            )
         )
 
     with pytest.raises(AIOutputValidationError):
-        await explain_match_payload(
-            match_payload=base_payload,
-            runner=_StubRunner("not valid json"),
+        asyncio.run(
+            explain_match_payload(
+                match_payload=base_payload,
+                runner=_StubRunner("not valid json"),
+            )
         )
 
 
-@pytest.mark.asyncio
-async def test_explain_match_payload_propagates_provider_timeout() -> None:
+def test_explain_match_payload_propagates_provider_timeout() -> None:
     base_payload = {
         "match_id": str(uuid4()),
         "eligibility": "ELIGIBLE",
@@ -207,7 +211,9 @@ async def test_explain_match_payload_propagates_provider_timeout() -> None:
         "intended_application": "Briquette feedstock",
     }
     with pytest.raises(AIProviderTimeoutError):
-        await explain_match_payload(
-            match_payload=base_payload,
-            runner=_StubRunner(AIProviderTimeoutError("Timed out")),
+        asyncio.run(
+            explain_match_payload(
+                match_payload=base_payload,
+                runner=_StubRunner(AIProviderTimeoutError("Timed out")),
+            )
         )

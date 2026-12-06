@@ -109,14 +109,14 @@ def test_list_applications_blocks_include_unverified_for_non_admin(client: TestC
 def test_list_applications_allows_include_unverified_for_admin(client: TestClient) -> None:
     app.dependency_overrides[get_current_user] = lambda: _user(role=PlatformRole.ADMIN.value)
     response = client.get(
-        "/api/v1/applications?include_unverified=true&category_code=WOOD_PROCESSING_RESIDUE"
+        "/api/v1/applications?include_unverified=true&category_code=FOOD_PROCESSING_BYPRODUCT"
     )
     assert response.status_code == 200
     body = response.json()
     assert body["success"] is True
     assert body["data"]["grounded_count"] == 0
     assert len(body["data"]["applications"]) == 1
-    assert body["data"]["applications"][0]["id"] == "APP-SD-BRIQUETTE-01"
+    assert body["data"]["applications"][0]["id"] == "APP-PP-001"
 
 
 def test_explain_match_requires_authentication(client: TestClient) -> None:
