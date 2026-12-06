@@ -1,10 +1,14 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { ErrorAlert, LoadingState } from './components/FeedbackStates'
+import { ApplicationsPage } from './features/applications/ApplicationsPage'
 import { useAuth } from './features/auth/authContextStore'
 import { AuthGate } from './features/auth/AuthGate'
 import { OnboardingPage } from './features/businesses/OnboardingPage'
 import { CategoriesPage, OverviewPage } from './features/categories/OverviewAndCategoriesPage'
+import { MaterialsPage } from './features/materials/MaterialsPage'
+import { RequirementsPage } from './features/requirements/RequirementsPage'
+import { ValueCalculatorPage } from './features/value/ValueCalculatorPage'
 
 function UpcomingSection({ title, description }: { title: string; description: string }) {
   return (
@@ -53,42 +57,10 @@ function AuthenticatedWorkspace() {
         <Route path="/" element={<OverviewPage />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
-        <Route
-          path="/applications"
-          element={
-            <UpcomingSection
-              title="Curated application knowledge"
-              description="Grounded application recommendations and source citations are wired via GET /api/v1/applications."
-            />
-          }
-        />
-        <Route
-          path="/materials"
-          element={
-            <UpcomingSection
-              title="Material passports & AI extraction"
-              description="AI draft extraction and supplier material passport management workspace."
-            />
-          }
-        />
-        <Route
-          path="/requirements"
-          element={
-            <UpcomingSection
-              title="Buyer requirements & deterministic matching"
-              description="Buyer requirement creation, match generation, and AI match explanation workspace."
-            />
-          }
-        />
-        <Route
-          path="/value"
-          element={
-            <UpcomingSection
-              title="Circular value estimate calculator"
-              description="Functional-unit cost comparison calculator returning labelled ESTIMATE projections."
-            />
-          }
-        />
+        <Route path="/applications" element={<ApplicationsPage />} />
+        <Route path="/materials" element={<MaterialsPage />} />
+        <Route path="/requirements" element={<RequirementsPage />} />
+        <Route path="/value" element={<ValueCalculatorPage />} />
         <Route
           path="/enquiries"
           element={
