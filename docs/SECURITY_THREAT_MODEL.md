@@ -14,7 +14,7 @@ Canonical security specification maintained by **Founder 3** (testing/verificati
 ## Threats and Controls
 | Threat | Control | Implementation Status / Notes |
 |---|---|---|
-| Account takeover | Managed Supabase Auth, session controls, and MFA policy per `ADR-007` | Backend validates JWKS signature, issuer, audience, expiry, and required claims. Production startup requires `SUPABASE_URL`, issuer, and JWKS to match the same hosted Supabase project. MFA/`aal2` is not enforced; ADR-007 is unresolved. |
+| Account takeover | Managed Supabase Auth, session controls, and `ADMIN` `aal2` MFA policy per `ADR-007` | Backend validates JWKS signature, issuer, audience, expiry, required claims, and `aal == "aal2"` for `ADMIN` accounts (`403 MFA_REQUIRED`). Laboratory MFA remains a pre-commercial release gate. |
 | Cross-tenant access | Organisation membership and resource ownership checks on every request in `backend/app/security/` and `services/` | Required for MVP |
 | Fake business | Admin verification (`PENDING_VERIFICATION` cannot publish listings/requirements or enquire) and registration document review | Required for MVP |
 | Fake laboratory | Admin approval of `lab_profiles`, scope validation, and clear attribution labels | Required for MVP |
@@ -22,16 +22,14 @@ Canonical security specification maintained by **Founder 3** (testing/verificati
 | Forged lab report | Restricted lab accounts, append-only `lab_test_results`, original file preservation, audit trail | Required for MVP |
 | Prompt injection | Treat descriptions/docs as untrusted data, read-only narrow ADK tools, no instruction-following from retrieved content | Required for MVP |
 | AI hallucination | Curated knowledge retrieval with verified `source_ids`, Pydantic validation (`extra="forbid"`) | Required for MVP |
-| Malicious upload | Private storage, MIME/size validation, and malware scanning | Evidence upload/download routes and storage integration are not implemented. MIME/size settings are not enforced; malware scanning is deferred (`ADR-008`). |
-| API abuse | Request rate limiting and payload size limits | No rate-limiting middleware is present; `RATE_LIMIT_REQUESTS_PER_MINUTE` is unused. ADR-008 is proposed, not approved. |
+| Malicious upload | Private storage, MIME/size/magic-byte validation, and pre-commercial malware scanning | Implemented in `evidence.py` / `evidence_service.py`: MIME allowlist (`application/pdf`, `image/png`, `image/jpeg`), magic-byte checks (`415`), 10 MB limit (`413`), and short-lived signed URLs. Malware scanning deferred (`ADR-008`). |
+| API abuse | Request rate limiting and payload size limits | Implemented via `InMemoryRateLimiter` (`backend/app/core/rate_limit.py`) using `RATE_LIMIT_REQUESTS_PER_MINUTE` on `/api/v1/*` routes (`429 RATE_LIMIT_EXCEEDED`). |
 | Secret leakage | Server-only credentials; no secrets in frontend variables or logs | Keep credentials in backend/host secret configuration. Unexpected exception text and tracebacks are not logged by the API handler. |
 | Impact fraud | Count only `COMPLETED` exchanges with supporting records and documented baselines | Required for MVP |
-| Admin misuse | Platform-role enforcement (`users.platform_role = ADMIN`), mandatory reasons, audit logs, and an approved MFA policy | Admin routes enforce platform role and record decisions; MFA remains unresolved and is not enforced (`ADR-007`). |
+| Admin misuse | Platform-role enforcement (`users.platform_role = ADMIN`), mandatory reasons, audit logs, and `aal2` MFA | Admin routes enforce platform role, `aal2` MFA claim, mandatory reasons, and audit logs (`ADR-007` Option A). |
 
-## Deferred Private Storage Requirements
-- Evidence upload and signed-download endpoints are not registered in the current FastAPI application.
-- Supabase storage settings exist but are not connected to upload, download, or access-control flows. MIME and size settings are not currently enforced.
-- When implemented, FastAPI must mediate private storage access, authorize resource ownership or lab assignment, use short-lived signed URLs, and keep evidence out of public buckets.
+## Private Storage & Pre-Commercial Scope
+- Evidence upload (`POST /api/v1/materials/{passport_id}/evidence`) and signed-download (`GET /api/v1/evidence/{evidence_id}/download-url`) routes mediate private Supabase Storage access via `SUPABASE_SERVICE_ROLE_KEY`, enforcing MIME allowlists, magic bytes, 10 MB limits, and ownership/lab authorization.
 - Malware scanning remains a pre-commercial requirement; do not claim it is active without an integrated scanner.
 
 ## Required Security Tests (`backend/tests/security/`)
@@ -40,7 +38,8 @@ Canonical security specification maintained by **Founder 3** (testing/verificati
 - Unverified (`PENDING_VERIFICATION`) or `SUSPENDED` business cannot publish listings, activate requirements, or create enquiries.
 - Unassigned lab cannot read or submit results for a verification request.
 - Non-admin user cannot call `/admin/*` routes.
-- Evidence upload/download authorization and signed-URL expiry tests are deferred until those routes exist.
+- Evidence upload/download authorization, MIME/magic-byte rejection (`415`), oversized payload rejection (`413`), and signed-URL issuance pass (`test_evidence_api.py`, `test_evidence_security.py`).
+- Rate limiting (`429 RATE_LIMIT_EXCEEDED`) and `ADMIN` `aal2` MFA enforcement (`403 MFA_REQUIRED`) pass (`test_authentication.py`, `test_rate_limit_and_mfa.py`).
 - Prompt injection cannot reveal secrets, forge `LAB_VERIFIED` status, or invoke unapproved tools.
 - Invalid quantity, unit, MIME type, oversized upload, and illegal state transitions are rejected.
 

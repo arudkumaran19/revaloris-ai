@@ -1,17 +1,17 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database.enums import UserStatus
+from app.database.enums import PlatformRole, UserStatus
 from app.database.session import get_db
 from app.models.user import User
 from app.security.auth import get_current_token_payload
 
 
 def get_current_user(
-    payload: Annotated[dict, Depends(get_current_token_payload)],
+    payload: Annotated[dict[str, Any], Depends(get_current_token_payload)],
     db: Annotated[Session, Depends(get_db)],
 ) -> User:
     """Resolve the verified Supabase identity to an active application user."""
@@ -36,6 +36,20 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User account is not active",
+        )
+
+    if (
+        getattr(user, "platform_role", None) == PlatformRole.ADMIN.value
+        and payload.get("aal") != "aal2"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "MFA_REQUIRED",
+                "message": (
+                    "Multi-factor authentication (aal2) is required for administrator access."
+                ),
+            },
         )
 
     return user

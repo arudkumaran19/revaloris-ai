@@ -177,3 +177,32 @@ def test_inactive_user_is_rejected_after_jwt_validation() -> None:
         get_current_user({"sub": "auth-user-id"}, db)
 
     assert exception.value.status_code == 403
+
+
+def test_admin_requires_aal2_mfa_claim() -> None:
+    from app.database.enums import PlatformRole, UserStatus
+
+    db = MagicMock()
+    admin = SimpleNamespace(
+        status=UserStatus.ACTIVE.value,
+        platform_role=PlatformRole.ADMIN.value,
+    )
+    db.scalar.return_value = admin
+
+    for insufficient_payload in ({"sub": "admin-uid"}, {"sub": "admin-uid", "aal": "aal1"}):
+        with pytest.raises(HTTPException) as exception:
+            get_current_user(insufficient_payload, db)
+        assert exception.value.status_code == 403
+        assert exception.value.detail["code"] == "MFA_REQUIRED"
+
+    assert get_current_user({"sub": "admin-uid", "aal": "aal2"}, db) is admin
+
+
+def test_non_admin_user_does_not_require_aal2() -> None:
+    from app.database.enums import UserStatus
+
+    db = MagicMock()
+    regular = SimpleNamespace(status=UserStatus.ACTIVE.value, platform_role=None)
+    db.scalar.return_value = regular
+
+    assert get_current_user({"sub": "user-uid", "aal": "aal1"}, db) is regular
