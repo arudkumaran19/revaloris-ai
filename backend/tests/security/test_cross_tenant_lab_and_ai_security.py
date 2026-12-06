@@ -213,26 +213,14 @@ def security_db_state() -> Iterator[dict[str, object]]:
         "vr_for_lab_a": vr_for_lab_a,
     }
 
+    biz_ids = [biz_sup_a.id, biz_sup_b.id, biz_lab_a.id, biz_lab_b.id]
+    user_ids = [supplier_a.id, supplier_b.id, lab_pending_user.id, lab_b_user.id]
     db.execute(delete(VerificationRequest).where(VerificationRequest.id == vr_for_lab_a.id))
     db.execute(delete(LabProfile).where(LabProfile.id.in_([lab_a.id, lab_b.id])))
     db.execute(delete(MaterialPassport).where(MaterialPassport.id == draft_passport_a.id))
-    db.execute(
-        delete(BusinessMember).where(
-            BusinessMember.business_id.in_(
-                [biz_sup_a.id, biz_sup_b.id, biz_lab_a.id, biz_lab_b.id]
-            )
-        )
-    )
-    db.execute(
-        delete(Business).where(
-            Business.id.in_([biz_sup_a.id, biz_sup_b.id, biz_lab_a.id, biz_lab_b.id])
-        )
-    )
-    db.execute(
-        delete(User).where(
-            User.id.in_([supplier_a.id, supplier_b.id, lab_pending_user.id, lab_b_user.id])
-        )
-    )
+    db.execute(delete(BusinessMember).where(BusinessMember.business_id.in_(biz_ids)))
+    db.execute(delete(Business).where(Business.id.in_(biz_ids)))
+    db.execute(delete(User).where(User.id.in_(user_ids)))
     db.commit()
     db.close()
 
