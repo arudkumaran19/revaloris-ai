@@ -6,7 +6,7 @@ import json
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
@@ -14,6 +14,8 @@ from fastapi import HTTPException
 
 from app.ai.exceptions import AIAuthorizationError
 from app.ai.schemas import ActorContext, ApplicationProfileRecord
+from app.ai.tools.categories import get_material_categories
+from app.ai.tools.extraction import extract_material_attributes
 from app.ai.tools.knowledge_search import (
     NO_GROUNDED_RECORD_NOTICE,
     search_application_knowledge,
@@ -25,7 +27,9 @@ from app.ai.tools.matching import (
     get_authorised_requirement,
 )
 from app.ai.tools.value_calculator import calculate_circular_value
-from app.database.enums import PlatformRole
+from app.database.enums import ApplicationValidationStatus, PlatformRole
+from app.models.application_profile import ApplicationProfile
+from app.models.material_category import MaterialCategory
 from app.schemas.value import ValueCalculationRequest
 from app.services.value_service import calculate_circular_value as service_value
 
@@ -242,3 +246,97 @@ def test_match_payload_propagates_service_authorization_error() -> None:
         get_authorised_match_payload(uuid4(), actor, db, user)  # type: ignore[arg-type]
 
     assert exc_info.value.status_code == 404
+
+
+def test_get_material_categories_prefers_db_and_falls_back_to_knowledge() -> None:
+    db = MagicMock()
+    db.scalars.return_value.all.return_value = [
+        SimpleNamespace(
+            code="PINEAPPLE_LEAF_FIBER",
+            label="Pineapple Leaf Fibre",
+            description="Cellulosic agro-fibre residue.",
+            is_active=True,
+        ),
+        SimpleNamespace(
+            code="INACTIVE_CAT",
+            label="Inactive",
+            description=None,
+            is_active=False,
+        ),
+    ]
+    db_items = get_material_categories(db=db)
+    assert [item.code for item in db_items] == ["PINEAPPLE_LEAF_FIBER"]
+
+    fallback_items = get_material_categories(db=None)
+    assert len(fallback_items) > 0
+    assert any(item.code == "RICE_HUSK" for item in fallback_items)
+
+
+def test_search_application_knowledge_merges_grounded_db_profiles_only() -> None:
+    cat = MaterialCategory(code="RICE_HUSK", label="Rice Husk", is_active=True)
+    grounded_db_profile = ApplicationProfile(
+        id=uuid4(),
+        category_id=uuid4(),
+        material="Rice Husk",
+        application_name="Biogenic Silica Insulator Brick",
+        required_properties=["SiO2 >= 80%"],
+        processing_requirements=["Calcination at 650C"],
+        limitations=["Requires ash purity control"],
+        source_references=["SRC-001"],
+        source_date=None,
+        validation_status=ApplicationValidationStatus.ESTABLISHED_REFERENCE.value,
+    )
+    grounded_db_profile.category = cat
+
+    ungrounded_db_profile = ApplicationProfile(
+        id=uuid4(),
+        category_id=uuid4(),
+        material="Rice Husk",
+        application_name="Ungrounded Hallucinated Additive",
+        required_properties=["Unknown"],
+        processing_requirements=[],
+        limitations=[],
+        source_references=["SRC-999"],
+        source_date=None,
+        validation_status=ApplicationValidationStatus.ESTABLISHED_REFERENCE.value,
+    )
+    ungrounded_db_profile.category = cat
+
+    pending_db_profile = ApplicationProfile(
+        id=uuid4(),
+        category_id=uuid4(),
+        material="Rice Husk",
+        application_name="Pending Draft Profile",
+        required_properties=["Unknown"],
+        processing_requirements=[],
+        limitations=[],
+        source_references=["SRC-001"],
+        source_date=None,
+        validation_status=ApplicationValidationStatus.PENDING_SOURCE_VERIFICATION.value,
+    )
+    pending_db_profile.category = cat
+
+    db = MagicMock()
+    db.scalars.return_value.all.return_value = [
+        grounded_db_profile,
+        ungrounded_db_profile,
+        pending_db_profile,
+    ]
+
+    result = search_application_knowledge(material="Rice Husk", category_code="RICE_HUSK", db=db)
+    names = {item.application for item in result.applications}
+    assert "Biogenic Silica Insulator Brick" in names
+    assert "Ungrounded Hallucinated Additive" not in names
+    assert "Pending Draft Profile" not in names
+
+
+@pytest.mark.asyncio
+async def test_extract_material_attributes_tool_delegates_to_extraction_agent() -> None:
+    expected = {"material_name": "Rice Husk"}
+    with patch(
+        "app.ai.tools.extraction.extract_material_draft",
+        return_value=expected,
+    ) as mocked_extract:
+        result = await extract_material_attributes("Clean rice husk batch")
+    mocked_extract.assert_awaited_once()
+    assert result == expected

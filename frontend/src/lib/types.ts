@@ -634,3 +634,20 @@ export interface AdminCategoryRecord {
   parent_id: string | null
   is_active: boolean
 }
+
+export interface DashboardAnalyticsData {
+  listings_count: number
+  active_requirements: number
+  potential_matches: number
+  open_enquiries: number
+  completed_exchanges: number
+  estimated_savings: DecimalLike
+  savings_status: 'ESTIMATE'
+}
+
+export interface ImpactAnalyticsData {
+  registered_quantity: DecimalLike
+  matched_quantity: DecimalLike
+  completed_exchange_quantity: DecimalLike
+  supported_diversion_quantity: DecimalLike
+}

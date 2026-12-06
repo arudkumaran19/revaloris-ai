@@ -1,14 +1,20 @@
 """Curated application knowledge discovery endpoints."""
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
 from app.ai.agents.application_agent import discover_grounded_applications
 from app.ai.schemas import ApplicationDiscoveryResponse
+from app.database.session import get_db
 from app.schemas.common import ApiSuccessResponse
 from app.security.authorization import require_platform_admin
 from app.security.current_user import CurrentUser
 
 router = APIRouter(prefix="/applications", tags=["applications"])
+
+DatabaseSession = Annotated[Session, Depends(get_db)]
 
 
 @router.get(
@@ -17,6 +23,7 @@ router = APIRouter(prefix="/applications", tags=["applications"])
 )
 def list_applications(
     current_user: CurrentUser,
+    db: DatabaseSession,
     category_code: str | None = None,
     material: str | None = None,
     include_unverified: bool = False,
@@ -29,5 +36,6 @@ def list_applications(
         category_code=category_code,
         material=material,
         include_unverified=include_unverified,
+        db=db,
     )
     return ApiSuccessResponse(data=result)

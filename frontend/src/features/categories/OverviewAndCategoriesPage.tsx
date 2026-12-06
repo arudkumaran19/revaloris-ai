@@ -7,6 +7,7 @@ import type { ReportResourceType } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import { fetchMaterialCategories, fetchMyBusinesses } from '../businesses/businessApi'
 import { submitModerationReport } from '../moderation/moderationApi'
+import { fetchDashboardAnalytics, fetchImpactAnalytics } from './analyticsApi'
 
 export function OverviewPage() {
   const { accessToken, profile } = useAuth()
@@ -19,6 +20,18 @@ export function OverviewPage() {
   const businessesQuery = useQuery({
     queryKey: ['businesses', 'me', accessToken],
     queryFn: () => fetchMyBusinesses(accessToken!),
+    enabled: Boolean(accessToken),
+  })
+
+  const dashboardQuery = useQuery({
+    queryKey: ['analytics', 'dashboard', accessToken],
+    queryFn: () => fetchDashboardAnalytics(accessToken!),
+    enabled: Boolean(accessToken),
+  })
+
+  const impactQuery = useQuery({
+    queryKey: ['analytics', 'impact', accessToken],
+    queryFn: () => fetchImpactAnalytics(accessToken!),
     enabled: Boolean(accessToken),
   })
 
@@ -89,6 +102,117 @@ export function OverviewPage() {
           <TrustBadge variant="IMPACT_SUPPORTED" />
         </div>
       </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section
+          aria-labelledby="dashboard-analytics-heading"
+          className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="dashboard-analytics-heading" className="text-base font-semibold text-[#132a22]">
+                Operational metrics
+              </h2>
+              <p className="text-xs text-[#4a6258]">
+                Role-scoped pipeline totals; estimated savings exclude uncompleted enquiries.
+              </p>
+            </div>
+            <TrustBadge variant={dashboardQuery.data?.savings_status ?? 'ESTIMATE'} />
+          </div>
+
+          {dashboardQuery.isLoading && <LoadingState label="Loading operational metrics..." />}
+          {dashboardQuery.isError && <ErrorAlert error={dashboardQuery.error} />}
+          {dashboardQuery.data && (
+            <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Listings</dt>
+                <dd className="mt-1 text-lg font-bold text-[#132a22]">
+                  {dashboardQuery.data.listings_count}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Requirements</dt>
+                <dd className="mt-1 text-lg font-bold text-[#132a22]">
+                  {dashboardQuery.data.active_requirements}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Eligible &amp; Provisional</dt>
+                <dd className="mt-1 text-lg font-bold text-[#132a22]">
+                  {dashboardQuery.data.potential_matches}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Open Enquiries</dt>
+                <dd className="mt-1 text-lg font-bold text-[#132a22]">
+                  {dashboardQuery.data.open_enquiries}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Completed Exchanges</dt>
+                <dd className="mt-1 text-lg font-bold text-[#132a22]">
+                  {dashboardQuery.data.completed_exchanges}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Est. Savings (LKR)</dt>
+                <dd className="mt-1 text-lg font-bold text-[#185a3f]">
+                  {Number(dashboardQuery.data.estimated_savings).toLocaleString()}
+                </dd>
+              </div>
+            </dl>
+          )}
+        </section>
+
+        <section
+          aria-labelledby="impact-analytics-heading"
+          className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="impact-analytics-heading" className="text-base font-semibold text-[#132a22]">
+                Circular volume separation
+              </h2>
+              <p className="text-xs text-[#4a6258]">
+                Distinguishes registered supply, matches, completed exchanges, and baseline-supported
+                diversion.
+              </p>
+            </div>
+            <TrustBadge variant="EXCHANGE_RECORDED" />
+          </div>
+
+          {impactQuery.isLoading && <LoadingState label="Loading circular impact totals..." />}
+          {impactQuery.isError && <ErrorAlert error={impactQuery.error} />}
+          {impactQuery.data && (
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Registered Supply</dt>
+                <dd className="mt-1 text-lg font-bold text-[#132a22]">
+                  {Number(impactQuery.data.registered_quantity).toLocaleString()}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Matched Volume</dt>
+                <dd className="mt-1 text-lg font-bold text-[#132a22]">
+                  {Number(impactQuery.data.matched_quantity).toLocaleString()}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Completed Exchanges</dt>
+                <dd className="mt-1 text-lg font-bold text-[#132a22]">
+                  {Number(impactQuery.data.completed_exchange_quantity).toLocaleString()}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[#e6ece7] bg-[#f8faf7] p-3">
+                <dt className="text-xs text-[#4a6258]">Supported Diversion</dt>
+                <dd className="mt-1 text-lg font-bold text-[#185a3f]">
+                  {Number(impactQuery.data.supported_diversion_quantity).toLocaleString()}
+                </dd>
+              </div>
+            </dl>
+          )}
+        </section>
+      </div>
 
       <section className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4">
         <h2 className="text-base font-semibold text-[#132a22]">Active memberships &amp; status</h2>
