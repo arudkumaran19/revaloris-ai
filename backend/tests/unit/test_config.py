@@ -192,7 +192,10 @@ def test_nonproduction_settings_do_not_enforce_supabase_production_urls() -> Non
     validate_runtime_settings(settings)
 
 
-def test_missing_app_environment_fails_without_exposing_other_settings() -> None:
+def test_missing_app_environment_fails_without_exposing_other_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("APP_ENV", raising=False)
     secret = "db_password_not_for_logs"
     settings = Settings(
         _env_file=None,
