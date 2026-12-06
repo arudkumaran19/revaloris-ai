@@ -1,19 +1,48 @@
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { type FormEvent, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
+import type { ReportResourceType } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import { fetchMaterialCategories, fetchMyBusinesses } from '../businesses/businessApi'
+import { submitModerationReport } from '../moderation/moderationApi'
 
 export function OverviewPage() {
   const { accessToken, profile } = useAuth()
+  const [resourceType, setResourceType] = useState<ReportResourceType>('MATERIAL_PASSPORT')
+  const [resourceId, setResourceId] = useState('')
+  const [reportReason, setReportReason] = useState('')
+  const [reportDetails, setReportDetails] = useState('')
+  const [reportBanner, setReportBanner] = useState<string | null>(null)
 
   const businessesQuery = useQuery({
     queryKey: ['businesses', 'me', accessToken],
     queryFn: () => fetchMyBusinesses(accessToken!),
     enabled: Boolean(accessToken),
   })
+
+  const reportMutation = useMutation({
+    mutationFn: () =>
+      submitModerationReport(accessToken!, {
+        resource_type: resourceType,
+        resource_id: resourceId.trim(),
+        reason: reportReason.trim(),
+        details: reportDetails.trim() || null,
+      }),
+    onSuccess: (res) => {
+      setReportBanner(`Submitted report ${res.report_id} (${res.status}) for platform moderation review.`)
+      setResourceId('')
+      setReportReason('')
+      setReportDetails('')
+    },
+  })
+
+  function handleReportSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setReportBanner(null)
+    reportMutation.mutate()
+  }
 
   return (
     <div className="space-y-6">
@@ -97,6 +126,99 @@ export function OverviewPage() {
             ))}
           </div>
         )}
+      </section>
+
+      <section
+        aria-labelledby="report-concern-heading"
+        className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4"
+      >
+        <div>
+          <h2 id="report-concern-heading" className="text-base font-semibold text-[#132a22]">
+            Report suspicious listing, business, or requirement
+          </h2>
+          <p className="mt-1 text-xs text-[#4a6258]">
+            Submitted reports enter `OPEN` status for platform administrator triage and audit
+            logging (`POST /api/v1/reports`).
+          </p>
+        </div>
+
+        {reportBanner && (
+          <div
+            role="status"
+            className="rv-panel-reveal rounded-md border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950"
+          >
+            {reportBanner}
+          </div>
+        )}
+        {reportMutation.isError && <ErrorAlert error={reportMutation.error} />}
+
+        <form onSubmit={handleReportSubmit} className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="rep-type" className="block text-xs font-medium text-[#132a22]">
+              Resource type
+            </label>
+            <select
+              id="rep-type"
+              value={resourceType}
+              onChange={(e) => setResourceType(e.target.value as ReportResourceType)}
+              className="mt-1 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+            >
+              <option value="MATERIAL_PASSPORT">MATERIAL_PASSPORT</option>
+              <option value="BUSINESS">BUSINESS</option>
+              <option value="BUYER_REQUIREMENT">BUYER_REQUIREMENT</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="rep-id" className="block text-xs font-medium text-[#132a22]">
+              Resource UUID
+            </label>
+            <input
+              id="rep-id"
+              type="text"
+              required
+              spellCheck={false}
+              value={resourceId}
+              onChange={(e) => setResourceId(e.target.value)}
+              placeholder="UUID of reported item…"
+              className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="rep-reason" className="block text-xs font-medium text-[#132a22]">
+              Reason
+            </label>
+            <input
+              id="rep-reason"
+              type="text"
+              required
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              placeholder="Misleading certification claim or restricted hazardous stream"
+              className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="rep-details" className="block text-xs font-medium text-[#132a22]">
+              Supporting details (optional)
+            </label>
+            <input
+              id="rep-details"
+              type="text"
+              value={reportDetails}
+              onChange={(e) => setReportDetails(e.target.value)}
+              className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="sm:col-span-2 flex justify-end">
+            <button
+              type="submit"
+              disabled={reportMutation.isPending}
+              className="rv-btn rounded-md border border-[#c3d0c6] bg-white px-4 py-2 text-xs font-semibold text-[#132a22] hover:bg-[#f3f5f1] disabled:opacity-55"
+            >
+              {reportMutation.isPending ? 'Submitting report…' : 'Submit moderation report'}
+            </button>
+          </div>
+        </form>
       </section>
     </div>
   )
