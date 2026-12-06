@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --surface-canvas: #f3f5f1;
+  --surface-canvas: #f2f4f0;
   --surface-panel: #ffffff;
+  --surface-rail: #f7f9f6;
   --surface-subtle: #eaf0eb;
   --border-hairline: #d4ddd6;
+  --border-input: #bfccc2;
   --ink-primary: #132a22;
   --ink-muted: #4a6258;
   --accent-primary: #185a3f;
   --accent-primary-hover: #114430;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.2, 0, 0, 1);
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -16,8 +19,14 @@
   background: var(--surface-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  scrollbar-color: #9cb2a4 #f3f5f1;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: #9cb2a4 #f2f4f0;
   scrollbar-width: thin;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
 }
 
 * {
@@ -49,6 +58,36 @@ h2,
 h3 {
   text-wrap: balance;
   scroll-margin-top: 5rem;
+}
+
+h1 {
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  letter-spacing: -0.015em;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: #8ca396;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(24, 90, 63, 0.14);
 }
 
 :focus-visible {

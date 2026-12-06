@@ -154,7 +154,11 @@ export function EnquiriesPage() {
         </h1>
         <p className="mt-1.5 text-sm text-[#4a6258]">
           Progress qualified buyer-supplier matches through enquiry submission, traceable sample
-          handling, agreement recording, and attested exchange completion (`EXCHANGE_RECORDED`).
+          handling, agreement recording, and attested exchange completion (
+          <code className="rounded bg-[#ebf0ec] px-1 py-0.5 font-mono text-xs text-[#132a22]">
+            EXCHANGE_RECORDED
+          </code>
+          ).
         </p>
       </header>
 

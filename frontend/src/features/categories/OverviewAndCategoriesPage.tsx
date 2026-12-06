@@ -261,8 +261,7 @@ export function OverviewPage() {
             Report suspicious listing, business, or requirement
           </h2>
           <p className="mt-1 text-xs text-[#4a6258]">
-            Submitted reports enter `OPEN` status for platform administrator triage and audit
-            logging (`POST /api/v1/reports`).
+            Submitted reports enter <code className="rounded bg-[#ebf0ec] px-1 font-mono text-[11px]">OPEN</code> status for platform administrator triage and audit logging (<code className="rounded bg-[#ebf0ec] px-1 font-mono text-[11px]">POST /api/v1/reports</code>).
           </p>
         </div>
 

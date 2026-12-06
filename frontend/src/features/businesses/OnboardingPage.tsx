@@ -95,9 +95,13 @@ export function OnboardingPage() {
           Business onboarding &amp; verification status
         </h1>
         <p className="mt-1.5 text-sm text-[#4a6258]">
-          New organisations enter `PENDING_VERIFICATION` until reviewed by a platform administrator.
-          Pending suppliers and buyers may save drafts, while active status is required before
-          publishing listings, activating requirements, or submitting enquiries.
+          New organisations enter{' '}
+          <code className="rounded bg-[#ebf0ec] px-1 py-0.5 font-mono text-xs text-[#132a22]">
+            PENDING_VERIFICATION
+          </code>{' '}
+          until reviewed by a platform administrator. Pending suppliers and buyers may save drafts,
+          while active status is required before publishing listings, activating requirements, or
+          submitting enquiries.
         </p>
       </header>
 
