@@ -33,10 +33,16 @@ describe('AuthGate and MfaChallengeCard', () => {
     renderWithAuth({}, <AuthGate />)
 
     expect(
+      screen.getByText('Turn Resources Into Opportunities.'),
+    ).toBeInTheDocument()
+    expect(
       screen.getByText('Separation of claims, drafts, and verification'),
     ).toBeInTheDocument()
     expect(screen.getByText('AI extracted (draft)')).toBeInTheDocument()
     expect(screen.getByText('Laboratory verified')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
 
     fireEvent.click(screen.getByRole('button', { name: 'Need an account? Register here' }))
     expect(screen.getByLabelText('Full name')).toBeInTheDocument()

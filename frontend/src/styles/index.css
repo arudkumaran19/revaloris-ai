@@ -149,6 +149,15 @@ textarea:focus {
   opacity: 1;
 }
 
+.rv-bar-fill {
+  transition: transform 360ms var(--ease-out);
+  will-change: transform;
+}
+
+.rv-ring-arc {
+  transition: stroke-dashoffset 480ms var(--ease-out);
+}
+
 @keyframes rvPanelReveal {
   from {
     opacity: 0;
@@ -202,5 +211,10 @@ textarea:focus {
 
   .rv-interactive-card::after {
     transition: opacity 150ms ease;
+  }
+
+  .rv-bar-fill,
+  .rv-ring-arc {
+    transition: none;
   }
 }

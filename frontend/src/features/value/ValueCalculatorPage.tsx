@@ -259,6 +259,21 @@ export function ValueCalculatorPage() {
             </p>
           ) : (
             <div className="rv-panel-reveal space-y-4">
+              <div className="rounded-xl bg-gradient-to-br from-[#0e3425] to-[#174f39] p-5 text-white">
+                <p className="text-xs font-medium text-[#b5d6c2]">
+                  Estimated net savings per functional {res.unit}
+                </p>
+                <p className="mt-1 text-2xl font-bold tracking-tight text-white tabular-nums">
+                  {res.estimated_savings_per_functional_unit} {res.currency}
+                </p>
+                <p className="mt-1.5 text-xs text-[#cde0d4]">
+                  Break-even material price / input {res.unit}:{' '}
+                  <span className="font-semibold text-white tabular-nums">
+                    {res.break_even_material_price} {res.currency}
+                  </span>
+                </p>
+              </div>
+
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-lg border border-[#e0e8e2] bg-[#f8faf8] p-4">
                   <p className="text-xs text-[#4a6258]">Alternative cost / functional {res.unit}</p>
@@ -267,21 +282,9 @@ export function ValueCalculatorPage() {
                   </p>
                 </div>
                 <div className="rounded-lg border border-[#e0e8e2] bg-[#f8faf8] p-4">
-                  <p className="text-xs text-[#4a6258]">Estimated net savings / functional {res.unit}</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums text-[#185a3f]">
-                    {res.estimated_savings_per_functional_unit} {res.currency}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-[#e0e8e2] bg-[#f8faf8] p-4">
                   <p className="text-xs text-[#4a6258]">Conventional cost / functional {res.unit}</p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-[#132a22]">
+                  <p className="mt-1 text-xl font-bold tabular-nums text-[#132a22]">
                     {res.conventional_cost_per_functional_unit} {res.currency}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-[#e0e8e2] bg-[#f8faf8] p-4">
-                  <p className="text-xs text-[#4a6258]">Break-even material price / input {res.unit}</p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-[#132a22]">
-                    {res.break_even_material_price} {res.currency}
                   </p>
                 </div>
               </div>

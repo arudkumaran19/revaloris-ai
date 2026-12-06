@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, CheckCircle2, Download, FileText, Sparkles, UploadCloud } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { StepProgress } from '../../components/EnterprisePrimitives'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import type {
@@ -239,9 +240,9 @@ export function MaterialsPage() {
 
       <section
         aria-labelledby="ai-extract-heading"
-        className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4"
+        className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ebf0ec] pb-4">
           <div className="flex items-center gap-2">
             <Bot className="h-5 w-5 text-[#36498f]" aria-hidden="true" />
             <h2 id="ai-extract-heading" className="text-lg font-semibold text-[#132a22]">
@@ -250,6 +251,26 @@ export function MaterialsPage() {
           </div>
           <TrustBadge variant="AI_EXTRACTED" />
         </div>
+
+        <StepProgress
+          steps={[
+            {
+              number: 1,
+              label: 'Describe by-product stream',
+              state: aiDraft || createdBanner ? 'done' : 'active',
+            },
+            {
+              number: 2,
+              label: 'Review & confirm Gemini draft',
+              state: createdBanner ? 'done' : aiDraft ? 'active' : 'pending',
+            },
+            {
+              number: 3,
+              label: 'Save passport & attach evidence',
+              state: createdBanner ? 'done' : 'pending',
+            },
+          ]}
+        />
 
         <div className="flex flex-wrap gap-2">
           {DEMO_PRESETS.map((preset) => (
