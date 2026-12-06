@@ -27,7 +27,7 @@ Canonical testing plan maintained by **Founder 3** with Founders 1 and 2.
 - Malicious MIME / oversized uploads and rate-limit (`429`) checks.
 
 ## Frontend Tests (`frontend/`)
-Target coverage once a frontend test runner (`Vitest` + React Testing Library, and optionally `Playwright` for E2E) is approved in `docs/DECISIONS.md` and added to `frontend/package.json`:
+Unit and component suite powered by `Vitest` + React Testing Library (`frontend/src/test/`, approved in `docs/DECISIONS.md` `ADR-009`; `Playwright` end-to-end tests remain optional):
 - Form validation and explicit units.
 - Loading, empty, error, and `401`/`403` states.
 - Role-specific navigation and distinct UX trust labels (`docs/UX_FLOWS.md`).
