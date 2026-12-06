@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     max_upload_size_bytes: int = 10_485_760
     signed_url_ttl_seconds: int = 300
     google_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     rate_limit_requests_per_minute: int = 60
     log_level: str = "INFO"
 
