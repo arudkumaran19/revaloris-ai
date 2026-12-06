@@ -70,8 +70,9 @@ def search_grounded_profiles(
     category_code: str | None = None,
     material: str | None = None,
     material_attributes: list[str] | None = None,
+    include_unverified: bool = False,
 ) -> list[ApplicationProfileRecord]:
-    """Return only source-grounded application profiles matching optional filters."""
+    """Return curated application profiles matching optional filters and grounding policy."""
     normalized_cat = category_code.strip().upper() if category_code else None
     normalized_mat = material.strip().lower() if material else None
     normalized_attrs = {
@@ -80,7 +81,7 @@ def search_grounded_profiles(
 
     matches: list[ApplicationProfileRecord] = []
     for profile in bundle.profiles:
-        if not is_profile_grounded(profile, bundle.sources):
+        if not include_unverified and not is_profile_grounded(profile, bundle.sources):
             continue
         if normalized_cat and profile.category_code != normalized_cat:
             continue

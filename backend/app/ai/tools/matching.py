@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -116,6 +117,23 @@ def calculate_material_matches(
     )
 
 
+def build_sanitized_match_payload(match: Any) -> dict[str, Any]:
+    """Serialize a pre-authorised Match into a minimized, PII-free AI payload."""
+    sanitized_breakdown = {
+        str(key): float(value) if isinstance(value, (int, float, Decimal)) else value
+        for key, value in match.breakdown.items()
+    }
+    return {
+        "match_id": str(match.id),
+        "eligibility": match.eligibility_status,
+        "score": float(match.score),
+        "breakdown": sanitized_breakdown,
+        "missing_information": list(match.missing_information),
+        "material_name": match.passport.material_name,
+        "intended_application": match.requirement.intended_application,
+    }
+
+
 def get_authorised_match_payload(
     match_id: UUID,
     actor_context: ActorContext,
@@ -127,12 +145,4 @@ def get_authorised_match_payload(
         raise AIAuthorizationError("Actor context mismatch")
 
     match = get_authorized_match(db, match_id, user)
-    return {
-        "match_id": str(match.id),
-        "eligibility": match.eligibility_status,
-        "score": float(match.score),
-        "breakdown": dict(match.breakdown),
-        "missing_information": list(match.missing_information),
-        "material_name": match.passport.material_name,
-        "intended_application": match.requirement.intended_application,
-    }
+    return build_sanitized_match_payload(match)
