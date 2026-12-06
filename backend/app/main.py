@@ -9,6 +9,7 @@ from app.api.v1.applications import router as applications_router
 from app.api.v1.businesses import router as businesses_router
 from app.api.v1.categories import router as categories_router
 from app.api.v1.enquiries import router as enquiries_router
+from app.api.v1.evidence import router as evidence_router
 from app.api.v1.labs import router as labs_router
 from app.api.v1.matches import router as matches_router
 from app.api.v1.materials import router as materials_router
@@ -26,6 +27,10 @@ OPENAPI_TAGS = [
     {"name": "businesses", "description": "Business onboarding and membership operations."},
     {"name": "enquiries", "description": "Buyer and supplier enquiry workflows."},
     {"name": "materials", "description": "Material passport operations."},
+    {
+        "name": "evidence",
+        "description": "Private evidence upload and short-lived signed download URLs.",
+    },
     {"name": "categories", "description": "Material category discovery."},
     {"name": "applications", "description": "Curated application knowledge discovery."},
     {"name": "requirements", "description": "Buyer requirement operations."},
@@ -110,6 +115,7 @@ app.include_router(users_router, prefix=settings.api_v1_prefix)
 app.include_router(businesses_router, prefix=settings.api_v1_prefix)
 app.include_router(enquiries_router, prefix=settings.api_v1_prefix)
 app.include_router(materials_router, prefix=settings.api_v1_prefix)
+app.include_router(evidence_router, prefix=settings.api_v1_prefix)
 app.include_router(categories_router, prefix=settings.api_v1_prefix)
 app.include_router(applications_router, prefix=settings.api_v1_prefix)
 app.include_router(requirements_router, prefix=settings.api_v1_prefix)

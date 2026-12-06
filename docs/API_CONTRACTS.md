@@ -253,11 +253,8 @@ All state transitions, ownership checks, and validation rules are enforced by ba
 
 ## Runtime OpenAPI Conformance
 
-The generated `GET /openapi.json` document is built from the registered FastAPI application. The current runtime contains 43 operations: 42 authenticated `/api/v1` operations and the public `GET /health`. Each operation has a unique operation ID and a declared tag. API success responses use the standard `{success: true, data: ...}` envelope; application errors use `{success: false, error: {code, message}}`. OpenAPI represents the latter as the default response and, where request validation can produce it, as `422`. `/health` is intentionally unwrapped.
+The generated `GET /openapi.json` document (mirrored to static `contracts/openapi.json` via `backend/scripts/export_openapi.py`) is built from the registered FastAPI application. The current runtime contains 45 operations: 44 authenticated `/api/v1` operations and the public `GET /health`. Each operation has a unique operation ID and a declared tag. API success responses use the standard `{success: true, data: ...}` envelope; application errors use `{success: false, error: {code, message}}`. OpenAPI represents the latter as the default response and, where request validation can produce it, as `422`. `/health` is intentionally unwrapped.
 
-The following catalogue entries are not registered in the current FastAPI application and therefore do not appear in generated OpenAPI. They remain deferred, not implemented API contracts:
-
-- `POST /materials/{id}/evidence`
-- `GET /evidence/{id}/download-url`
+All catalogue endpoints listed above are registered in the FastAPI application and exported in `contracts/openapi.json`.
 
 `GET /materials/{id}` currently authorizes only the owning supplier membership and platform administrators. Buyer and assigned-laboratory detail access was described in earlier contract text but is not implemented; any expansion requires an approved authorization change. `GET /admin/audit-logs` is implemented and included above. These observations describe the current API implementation; they do not silently approve or remove deferred product requirements.
