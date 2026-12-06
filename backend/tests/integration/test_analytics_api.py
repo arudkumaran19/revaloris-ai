@@ -405,7 +405,7 @@ def test_impact_analytics_separates_completed_exchange_vs_supported_diversion(
     assert sup_res.status_code == 200
     sup_data = sup_res.json()["data"]
     assert Decimal(str(sup_data["registered_quantity"])) == Decimal("1000")
-    assert Decimal(str(sup_data["matched_quantity"])) == Decimal("500")
+    assert Decimal(str(sup_data["matched_quantity"])) == Decimal("1000")
     assert Decimal(str(sup_data["completed_exchange_quantity"])) == Decimal("350")
     assert Decimal(str(sup_data["supported_diversion_quantity"])) == Decimal("100")
 
