@@ -10,9 +10,9 @@ from app.ai.exceptions import (
 from app.ai.schemas import (
     ActorContext,
     ApplicationDiscoveryResponse,
+    MatchExplanationResponse,
     MaterialExtractionDraft,
     MaterialExtractionRequest,
-    MatchExplanationResponse,
 )
 
 __all__ = [
