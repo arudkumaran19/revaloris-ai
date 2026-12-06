@@ -141,13 +141,19 @@ def test_tool_permission_boundaries_block_unauthorised_actors() -> None:
     user = SimpleNamespace(id=supplier_only_actor.user_id, platform_role=None)
     with pytest.raises(AIAuthorizationError):
         calculate_material_matches(
-            uuid4(), supplier_only_actor, db, user  # type: ignore[arg-type]
+            uuid4(),
+            supplier_only_actor,
+            db,
+            user,  # type: ignore[arg-type]
         )
 
     mismatch_user = SimpleNamespace(id=uuid4(), platform_role=None)
     with pytest.raises(AIAuthorizationError):
         get_authorised_match_payload(
-            uuid4(), buyer_actor, db, mismatch_user  # type: ignore[arg-type]
+            uuid4(),
+            buyer_actor,
+            db,
+            mismatch_user,  # type: ignore[arg-type]
         )
 
 

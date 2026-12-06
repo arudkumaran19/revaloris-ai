@@ -34,20 +34,15 @@ def load_curated_knowledge(knowledge_dir: Path | None = None) -> CuratedKnowledg
     """Load and validate categories, sources, and application profiles from knowledge/."""
     base_dir = knowledge_dir or _default_knowledge_dir()
 
-    raw_categories = json.loads(
-        (base_dir / "material_categories.json").read_text(encoding="utf-8")
-    )
+    raw_categories = json.loads((base_dir / "material_categories.json").read_text(encoding="utf-8"))
     categories = tuple(ToolCategoryItem.model_validate(item) for item in raw_categories)
 
     raw_sources = json.loads((base_dir / "sources.json").read_text(encoding="utf-8"))
     sources = {
-        rec.id: rec
-        for rec in (KnowledgeSourceRecord.model_validate(item) for item in raw_sources)
+        rec.id: rec for rec in (KnowledgeSourceRecord.model_validate(item) for item in raw_sources)
     }
 
-    raw_profiles = json.loads(
-        (base_dir / "application_profiles.json").read_text(encoding="utf-8")
-    )
+    raw_profiles = json.loads((base_dir / "application_profiles.json").read_text(encoding="utf-8"))
     profiles = tuple(ApplicationProfileRecord.model_validate(item) for item in raw_profiles)
 
     return CuratedKnowledgeBundle(

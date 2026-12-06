@@ -103,9 +103,7 @@ def _parse_raw_output(
     try:
         return LLMExtractionRawOutput.model_validate(parsed)
     except ValidationError as exc:
-        raise AIOutputValidationError(
-            "AI extraction output failed schema validation"
-        ) from exc
+        raise AIOutputValidationError("AI extraction output failed schema validation") from exc
 
 
 def _normalize_quantity(raw_quantity: float | None) -> Decimal | None:

@@ -52,9 +52,7 @@ class FakeRunner:
 
 
 def _load_extraction_json_schema() -> dict:
-    schema_path = (
-        Path(__file__).resolve().parents[3] / "contracts" / "ai-extraction.schema.json"
-    )
+    schema_path = Path(__file__).resolve().parents[3] / "contracts" / "ai-extraction.schema.json"
     return json.loads(schema_path.read_text(encoding="utf-8"))
 
 

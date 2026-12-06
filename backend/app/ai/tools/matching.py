@@ -96,10 +96,7 @@ def calculate_material_matches(
     user: User,
 ) -> MatchRunResponse:
     """Delegate match scoring exclusively to the deterministic backend matching engine."""
-    if (
-        actor_context.user_id != user.id
-        or not actor_context.buyer_business_ids
-    ):
+    if actor_context.user_id != user.id or not actor_context.buyer_business_ids:
         raise AIAuthorizationError("Actor is not authorised to calculate buyer matches")
 
     _, requirement, matches = calculate_and_store_matches(db, requirement_id, user)
