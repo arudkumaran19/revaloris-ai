@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, CheckCircle2, Sparkles, UploadCloud } from 'lucide-react'
+import { Bot, CheckCircle2, Download, FileText, Sparkles, UploadCloud } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import type {
   AttributeUnit,
   AvailabilityFrequency,
+  EvidenceType,
   MaterialAttributeCreatePayload,
   MaterialExtractionDraft,
   QuantityUnit,
@@ -15,11 +16,20 @@ import { fetchMaterialCategories } from '../businesses/businessApi'
 import {
   createMaterialPassport,
   extractMaterialDraft,
+  fetchEvidenceDownloadUrl,
   fetchMaterials,
   publishMaterialPassport,
+  uploadMaterialEvidence,
 } from './materialsApi'
 
 const UNITS: QuantityUnit[] = ['KG', 'TONNE', 'LITER', 'CUBIC_METER', 'UNIT']
+const EVIDENCE_TYPES: EvidenceType[] = [
+  'LAB_CERTIFICATE',
+  'PROCESS_PHOTO',
+  'SAFETY_DATA_INFO',
+  'BUSINESS_REGISTRATION',
+  'OTHER',
+]
 const FREQUENCIES: AvailabilityFrequency[] = [
   'ONE_OFF',
   'DAILY',
@@ -73,6 +83,11 @@ export function MaterialsPage() {
   const [currency, setCurrency] = useState('LKR')
   const [moisturePercent, setMoisturePercent] = useState('')
   const [createdBanner, setCreatedBanner] = useState<string | null>(null)
+  const [uploadPassportId, setUploadPassportId] = useState<string | null>(null)
+  const [evidenceType, setEvidenceType] = useState<EvidenceType>('LAB_CERTIFICATE')
+  const [evidenceIssuer, setEvidenceIssuer] = useState('')
+  const [evidenceFile, setEvidenceFile] = useState<File | null>(null)
+  const [evidenceBanner, setEvidenceBanner] = useState<string | null>(null)
 
   const categoriesQuery = useQuery({
     queryKey: ['categories', accessToken],
@@ -176,6 +191,38 @@ export function MaterialsPage() {
     event.preventDefault()
     setCreatedBanner(null)
     createMutation.mutate()
+  }
+
+  const evidenceUploadMutation = useMutation({
+    mutationFn: ({ passportId }: { passportId: string }) =>
+      uploadMaterialEvidence(accessToken!, passportId, {
+        file: evidenceFile!,
+        evidence_type: evidenceType,
+        issuer: evidenceIssuer,
+      }),
+    onSuccess: (res) => {
+      setEvidenceBanner(
+        `Attached ${res.evidence_type} (${Math.max(1, Math.round(res.file_size_bytes / 1024))} KB) to private storage.`,
+      )
+      setUploadPassportId(null)
+      setEvidenceFile(null)
+      setEvidenceIssuer('')
+      void queryClient.invalidateQueries({ queryKey: ['materials'] })
+    },
+  })
+
+  const downloadMutation = useMutation({
+    mutationFn: (evidenceId: string) => fetchEvidenceDownloadUrl(accessToken!, evidenceId),
+    onSuccess: (res) => {
+      window.open(res.download_url, '_blank', 'noopener,noreferrer')
+    },
+  })
+
+  function handleEvidenceUploadSubmit(event: FormEvent<HTMLFormElement>, passportId: string) {
+    event.preventDefault()
+    if (!evidenceFile) return
+    setEvidenceBanner(null)
+    evidenceUploadMutation.mutate({ passportId })
   }
 
   return (
@@ -713,6 +760,135 @@ export function MaterialsPage() {
                     </div>
                   </div>
                 )}
+
+                <div className="space-y-2 border-t border-[#ebf0ec] pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#132a22]">
+                      Private Evidence Files ({item.evidence.length})
+                    </p>
+                    {scopeMine &&
+                      item.listing_status !== 'SUSPENDED' &&
+                      item.listing_status !== 'ARCHIVED' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEvidenceBanner(null)
+                            setEvidenceFile(null)
+                            setUploadPassportId(
+                              uploadPassportId === item.passport_id ? null : item.passport_id,
+                            )
+                          }}
+                          className="inline-flex items-center gap-1 rounded-md border border-[#c3d0c6] px-2.5 py-1 text-xs font-medium text-[#132a22] hover:bg-[#f3f5f1]"
+                        >
+                          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {uploadPassportId === item.passport_id
+                              ? 'Close upload'
+                              : 'Attach evidence'}
+                          </span>
+                        </button>
+                      )}
+                  </div>
+
+                  {evidenceBanner && uploadPassportId === null && (
+                    <div
+                      role="status"
+                      className="rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-950"
+                    >
+                      {evidenceBanner}
+                    </div>
+                  )}
+
+                  {downloadMutation.isError && <ErrorAlert error={downloadMutation.error} />}
+
+                  {item.evidence.length > 0 && (
+                    <div className="space-y-1.5">
+                      {item.evidence.map((ev) => (
+                        <div
+                          key={ev.evidence_id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#d4ddd6] bg-[#f8faf8] px-2.5 py-1.5 text-xs"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <TrustBadge variant="EVIDENCE_ATTACHED" />
+                            <span className="font-medium text-[#132a22]">{ev.evidence_type}</span>
+                            <span className="text-[#4a6258]">
+                              {ev.mime_type} · {Math.max(1, Math.round(ev.file_size_bytes / 1024))}{' '}
+                              KB
+                              {ev.issuer ? ` · ${ev.issuer}` : ''}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={downloadMutation.isPending}
+                            onClick={() => downloadMutation.mutate(ev.evidence_id)}
+                            className="inline-flex items-center gap-1 rounded border border-[#185a3f] px-2 py-1 text-xs font-semibold text-[#185a3f] hover:bg-emerald-50 disabled:opacity-55"
+                          >
+                            <Download className="h-3 w-3" aria-hidden="true" />
+                            <span>Signed download</span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {uploadPassportId === item.passport_id && (
+                    <form
+                      onSubmit={(e) => handleEvidenceUploadSubmit(e, item.passport_id)}
+                      className="space-y-2 rounded-lg border border-[#d4ddd6] bg-[#f8faf7] p-3 text-xs"
+                    >
+                      {evidenceUploadMutation.isError && (
+                        <ErrorAlert error={evidenceUploadMutation.error} />
+                      )}
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="font-medium text-[#132a22]">Evidence type</span>
+                          <select
+                            value={evidenceType}
+                            onChange={(e) => setEvidenceType(e.target.value as EvidenceType)}
+                            className="mt-1 w-full rounded border border-[#c3d0c6] bg-white px-2 py-1.5"
+                          >
+                            {EVIDENCE_TYPES.map((t) => (
+                              <option key={t} value={t}>
+                                {t}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="font-medium text-[#132a22]">Issuer (optional)</span>
+                          <input
+                            type="text"
+                            value={evidenceIssuer}
+                            onChange={(e) => setEvidenceIssuer(e.target.value)}
+                            placeholder="e.g. Accredited Lab"
+                            className="mt-1 w-full rounded border border-[#c3d0c6] bg-white px-2 py-1.5"
+                          />
+                        </label>
+                      </div>
+                      <label className="block">
+                        <span className="font-medium text-[#132a22]">
+                          File (PDF, PNG, or JPEG up to 10 MB)
+                        </span>
+                        <input
+                          type="file"
+                          required
+                          accept="application/pdf,image/png,image/jpeg"
+                          onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
+                          className="mt-1 block w-full text-xs"
+                        />
+                      </label>
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          disabled={!evidenceFile || evidenceUploadMutation.isPending}
+                          className="rounded-md bg-[#185a3f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
+                        >
+                          {evidenceUploadMutation.isPending ? 'Uploading...' : 'Upload evidence'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
 
                 {scopeMine && (item.listing_status === 'DRAFT' || item.listing_status === 'PAUSED') && (
                   <div className="flex justify-end border-t border-[#ebf0ec] pt-3">

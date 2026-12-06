@@ -1,11 +1,14 @@
 import { apiRequest } from '../../lib/api'
 import type {
+  EvidenceType,
   MaterialCreatePayload,
   MaterialCreateResult,
+  MaterialEvidenceRecord,
   MaterialExtractionDraft,
   MaterialExtractionRequestPayload,
   MaterialListData,
   MaterialRecord,
+  SignedDownloadUrlData,
 } from '../../lib/types'
 
 export interface MaterialQueryParams {
@@ -56,4 +59,31 @@ export function publishMaterialPassport(
     method: 'POST',
     body: JSON.stringify({}),
   })
+}
+
+export function uploadMaterialEvidence(
+  accessToken: string,
+  passportId: string,
+  params: { file: File; evidence_type: EvidenceType; issuer?: string | null },
+): Promise<MaterialEvidenceRecord> {
+  const formData = new FormData()
+  formData.append('file', params.file)
+  formData.append('evidence_type', params.evidence_type)
+  if (params.issuer && params.issuer.trim()) {
+    formData.append('issuer', params.issuer.trim())
+  }
+  return apiRequest<MaterialEvidenceRecord>(`/api/v1/materials/${passportId}/evidence`, accessToken, {
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export function fetchEvidenceDownloadUrl(
+  accessToken: string,
+  evidenceId: string,
+): Promise<SignedDownloadUrlData> {
+  return apiRequest<SignedDownloadUrlData>(
+    `/api/v1/evidence/${evidenceId}/download-url`,
+    accessToken,
+  )
 }

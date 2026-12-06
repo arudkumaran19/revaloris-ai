@@ -8,7 +8,7 @@
 - [x] Production startup validation accepts only external TLS PostgreSQL, HTTPS Supabase auth endpoints matching `SUPABASE_URL`, and HTTPS frontend origin.
 - [ ] Database backup configured.
 - [ ] MFA policy decided and implemented per `docs/DECISIONS.md` (`ADR-007`).
-- [ ] Private Supabase Storage bucket, MIME/size limits, and backend signed URLs tested (`ADR-008`).
+- [x] Private Supabase Storage bucket, MIME/size limits, and backend signed URLs tested (`ADR-008`).
 - [ ] Rate-limiting policy approved and implemented; currently deferred (`ADR-008`).
 - [x] Auth JWT issuer/audience/signature validation tested.
 - [x] Cross-tenant and role-escalation security tests pass (`backend/tests/security/`).

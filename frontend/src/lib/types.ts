@@ -226,6 +226,13 @@ export interface MaterialAttributeRecord {
   measured_at: string | null
 }
 
+export type EvidenceType =
+  | 'LAB_CERTIFICATE'
+  | 'PROCESS_PHOTO'
+  | 'SAFETY_DATA_INFO'
+  | 'BUSINESS_REGISTRATION'
+  | 'OTHER'
+
 export interface MaterialEvidenceRecord {
   evidence_id: string
   evidence_type: string
@@ -233,6 +240,15 @@ export interface MaterialEvidenceRecord {
   file_size_bytes: number
   issuer: string | null
   created_at: string
+}
+
+export interface SignedDownloadUrlData {
+  evidence_id: string
+  download_url: string
+  expires_in_seconds: number
+  expires_at: string
+  mime_type: string
+  evidence_type: EvidenceType
 }
 
 export interface MaterialRecord {

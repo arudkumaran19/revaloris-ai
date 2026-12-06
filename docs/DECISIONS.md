@@ -44,14 +44,16 @@ Affected files: `docs/SECURITY_THREAT_MODEL.md`, `docs/RELEASE_CHECKLIST.md`, `d
 Approval required: Founders 2 and 3 must record `Accepted` on the chosen option before implementing `backend/app/security/`. Do **not** claim MFA is enforced until backend `aal2` verification and tests exist.
 
 ## ADR-008: Private Storage Configuration, Malware Scanning Scope, and MVP Rate Limiting
-Status: **Proposed / Not approved or implemented** (2026-11-25).
+Status: **Partially Implemented (Private Evidence Storage Active; Malware Scanning & Rate Limiting Deferred)** (2026-12-06).
 Context: Evidence and lab reports require private Supabase Storage access mediated by FastAPI (`SUPABASE_SERVICE_ROLE_KEY`, private bucket, MIME/size limits, signed URLs), and `API_CONTRACTS.md` specifies HTTP `429 RATE_LIMIT_EXCEEDED` without an external rate-limiting library in `backend/pyproject.toml`.  
-Current implementation: evidence upload and signed-download routes are not registered; storage credentials/settings are configuration placeholders only; no MIME/size enforcement or rate-limiting middleware is present. The configured request limit is unused. These remain deferred requirements, not active controls.
+Current implementation:
+- `POST /api/v1/materials/{passport_id}/evidence` and `GET /api/v1/evidence/{evidence_id}/download-url` are implemented (`backend/app/api/v1/evidence.py`, `backend/app/services/evidence_service.py`, `backend/app/services/storage_service.py`), enforcing backend-only `SUPABASE_SERVICE_ROLE_KEY`, strict server-side MIME allowlist (`application/pdf`, `image/png`, `image/jpeg`), magic-byte content verification, `10 MB` upload size cap (`HTTP 413`), and short-lived (`300s`) role-authorized signed URLs.
+- Automated malware scanning and HTTP rate-limiting middleware remain deferred / pre-commercial launch requirements.
 
-Proposed decision:
+Decision:
 1. Store `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`, `MAX_UPLOAD_SIZE_BYTES`, and `SIGNED_URL_TTL_SECONDS` in backend-only settings (`backend/app/core/config.py`, `backend/.env.example`), never in `VITE_*` variables.
-2. Enforce strict server-side MIME allowlist (`application/pdf`, `image/png`, `image/jpeg`) and size limits (`10 MB` default) in MVP; explicitly classify automated antivirus/malware scanning as a **pre-commercial launch requirement** (do not claim malware scanning is active in the MVP unless a scanner service is integrated).
-3. Implement lightweight in-memory per-IP/per-user rate-limiting middleware in FastAPI (configurable via `RATE_LIMIT_REQUESTS_PER_MINUTE`) for the single-instance MVP rather than adding Redis or an unpinned rate-limiter package. (If `slowapi` is preferred later, record a dependency ADR first.)
+2. Enforce strict server-side MIME allowlist (`application/pdf`, `image/png`, `image/jpeg`), magic-byte inspection, and size limits (`10 MB` default) in MVP; explicitly classify automated antivirus/malware scanning as a **pre-commercial launch requirement** (do not claim malware scanning is active in the MVP unless a scanner service is integrated).
+3. Keep lightweight in-memory per-IP/per-user rate-limiting middleware (`RATE_LIMIT_REQUESTS_PER_MINUTE`) deferred to the pre-commercial hardening milestone (do not claim active rate limiting until middleware is registered and tested).
 
 ## Change Process
 New decisions must include context, options, decision, consequences, owner, and date. Dependency additions or version upgrades require a reason recorded here and a successful lock/test run.

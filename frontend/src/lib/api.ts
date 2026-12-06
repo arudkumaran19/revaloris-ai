@@ -21,11 +21,17 @@ export async function apiRequest<T>(
   init: RequestInit = {},
 ): Promise<T> {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
+  const defaultHeaders: Record<string, string> = isFormData
+    ? { Authorization: `Bearer ${accessToken}` }
+    : {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      }
   const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
+      ...defaultHeaders,
       ...init.headers,
     },
   })
