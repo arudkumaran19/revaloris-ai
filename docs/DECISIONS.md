@@ -49,5 +49,11 @@ Decision:
 2. Enforce strict server-side MIME allowlist (`application/pdf`, `image/png`, `image/jpeg`), magic-byte inspection, and size limits (`10 MB` default) in MVP; explicitly classify automated antivirus/malware scanning as a **pre-commercial launch requirement** (do not claim malware scanning is active in the MVP unless a scanner service is integrated).
 3. Use `InMemoryRateLimiter` in FastAPI (`RATE_LIMIT_REQUESTS_PER_MINUTE`) for the single-instance MVP rather than adding Redis or an unpinned rate-limiter dependency.
 
+## ADR-009: Frontend Unit & Component Test Runner (Vitest + React Testing Library)
+Status: **Accepted & Implemented** (2026-12-06).
+Context: `docs/TESTING_STRATEGY.md` targets automated frontend unit/component tests, and `.github/workflows/frontend-ci.yml` executes `npm test --if-present` on every frontend pull request.  
+Decision: Add `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, and `jsdom` to `frontend/package.json` (`devDependencies` only) and configure `"test": "vitest run"` with `frontend/vitest.config.ts` and `frontend/src/test/*.test.*`.  
+Consequences: Frontend CI runs deterministic component, API-envelope, trust-badge, and MFA/auth UI tests without bundling test packages into production artifacts.
+
 ## Change Process
 New decisions must include context, options, decision, consequences, owner, and date. Dependency additions or version upgrades require a reason recorded here and a successful lock/test run.
