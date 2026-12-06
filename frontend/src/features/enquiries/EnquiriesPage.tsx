@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Handshake, PackageCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import type { EnquiryStatus, ExchangeCompletionResult, QuantityUnit } from '../../lib/types'
@@ -20,9 +21,10 @@ const UNITS: QuantityUnit[] = ['KG', 'TONNE', 'LITER', 'CUBIC_METER', 'UNIT']
 export function EnquiriesPage() {
   const { accessToken, profile } = useAuth()
   const queryClient = useQueryClient()
+  const [searchParams] = useSearchParams()
   const myBusinessIds = new Set(profile?.memberships.map((m) => m.business_id) ?? [])
 
-  const [matchId, setMatchId] = useState('')
+  const [matchId, setMatchId] = useState(() => searchParams.get('matchId') ?? '')
   const [requestedQuantity, setRequestedQuantity] = useState('500')
   const [quantityUnit, setQuantityUnit] = useState<QuantityUnit>('KG')
   const [proposedPrice, setProposedPrice] = useState('12.5')
@@ -167,7 +169,7 @@ export function EnquiriesPage() {
       )}
 
       {lastCompletion && (
-        <section className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-5 space-y-2">
+        <section className="rv-panel-reveal rounded-xl border border-emerald-300 bg-emerald-50/70 p-5 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-emerald-950">Latest recorded exchange</h2>
             <TrustBadge variant="EXCHANGE_RECORDED" />
@@ -196,6 +198,7 @@ export function EnquiriesPage() {
                 id="enq-match-id"
                 type="text"
                 required
+                spellCheck={false}
                 value={matchId}
                 onChange={(e) => setMatchId(e.target.value)}
                 placeholder="Paste match_id from Requirements & Matching"

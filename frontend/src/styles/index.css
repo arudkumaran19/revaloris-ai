@@ -9,11 +9,15 @@
   --ink-muted: #4a6258;
   --accent-primary: #185a3f;
   --accent-primary-hover: #114430;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--ink-primary);
   background: var(--surface-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  scrollbar-color: #9cb2a4 #f3f5f1;
+  scrollbar-width: thin;
 }
 
 * {
@@ -28,11 +32,23 @@ body {
   color: var(--ink-primary);
 }
 
+::selection {
+  background-color: #d3eadd;
+  color: #0e241c;
+}
+
 button,
 input,
 textarea,
 select {
   font: inherit;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  scroll-margin-top: 5rem;
 }
 
 :focus-visible {
@@ -59,4 +75,93 @@ select {
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
+}
+
+.rv-btn {
+  transition:
+    transform 120ms var(--ease-press),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.rv-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.rv-interactive-card {
+  position: relative;
+}
+
+.rv-interactive-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 10px 24px -10px rgba(19, 42, 34, 0.14);
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+  pointer-events: none;
+}
+
+.rv-interactive-card:hover::after,
+.rv-interactive-card:focus-within::after {
+  opacity: 1;
+}
+
+@keyframes rvPanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rvDrawerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rv-panel-reveal {
+  animation: rvPanelReveal 220ms var(--ease-out) both;
+}
+
+.rv-drawer-enter {
+  transform-origin: top center;
+  animation: rvDrawerEnter 180ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rv-btn:active:not(:disabled) {
+    transform: none;
+  }
+
+  .rv-panel-reveal,
+  .rv-drawer-enter {
+    animation: none;
+    transition: opacity 150ms ease;
+  }
+
+  .rv-interactive-card::after {
+    transition: opacity 150ms ease;
+  }
 }

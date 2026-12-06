@@ -2,7 +2,7 @@ import { AlertCircle, Inbox, Loader2, ShieldOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ApiClientError } from '../lib/api'
 
-export function LoadingState({ label = 'Loading workspace data...' }: { label?: string }) {
+export function LoadingState({ label = 'Loading workspace data…' }: { label?: string }) {
   return (
     <div
       role="status"
@@ -37,7 +37,7 @@ export function ErrorAlert({
   return (
     <div
       role="alert"
-      className="rounded-lg border border-rose-300 bg-rose-50 px-5 py-4 text-sm text-rose-950"
+      className="rv-panel-reveal rounded-lg border border-rose-300 bg-rose-50 px-5 py-4 text-sm text-rose-950"
     >
       <div className="flex items-start gap-3">
         {isForbidden || isAuthError ? (

@@ -256,13 +256,13 @@ export function MaterialsPage() {
               className="inline-flex items-center gap-2 rounded-md bg-[#36498f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2a3972] disabled:opacity-55"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>{extractMutation.isPending ? 'Extracting draft...' : 'Generate AI draft'}</span>
+              <span>{extractMutation.isPending ? 'Extracting draft…' : 'Generate AI draft'}</span>
             </button>
           </div>
         </form>
 
         {aiDraft && (
-          <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
+          <div className="rv-panel-reveal rounded-lg border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <TrustBadge variant="AI_EXTRACTED" />
@@ -647,7 +647,7 @@ export function MaterialsPage() {
             {materialsQuery.data.items.map((item) => (
               <article
                 key={item.passport_id}
-                className="rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
+                className="rv-interactive-card rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
