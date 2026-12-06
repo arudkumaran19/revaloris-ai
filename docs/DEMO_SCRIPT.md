@@ -2,6 +2,12 @@
 
 Use synthetic demo data and clearly label it as simulated.
 
+To populate the idempotent synthetic database fixture matching this walkthrough after running migrations:
+
+```bash
+cd backend && uv run python scripts/seed_demo.py
+```
+
 ## Scenario
 Supplier: fictional rice mill in Anuradhapura.
 Material: rice husk, 500 kg/week, supplier-declared properties.
