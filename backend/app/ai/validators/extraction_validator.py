@@ -73,7 +73,8 @@ _FREQ_ALIASES: dict[str, AvailabilityFrequency] = {
 }
 
 
-def _strip_json_fences(raw_text: str) -> str:
+def strip_json_fences(raw_text: str) -> str:
+    """Remove optional markdown ```json fences around structured model responses."""
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
         lines = cleaned.splitlines()
@@ -92,7 +93,7 @@ def _parse_raw_output(
         return raw_output
     if isinstance(raw_output, str):
         try:
-            parsed: Any = json.loads(_strip_json_fences(raw_output))
+            parsed: Any = json.loads(strip_json_fences(raw_output))
         except json.JSONDecodeError as exc:
             raise AIOutputValidationError("AI extraction output was not valid JSON") from exc
     elif isinstance(raw_output, dict):

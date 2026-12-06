@@ -187,6 +187,25 @@ class ApplicationDiscoveryResponse(BaseModel):
     notice: str | None = None
 
 
+class LLMApplicationSummaryRaw(BaseModel):
+    """Raw structured application summary returned by Gemini from curated records."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    summary: str = Field(min_length=1, max_length=2500)
+    cited_source_ids: list[str] = Field(default_factory=list)
+
+
+class GroundedApplicationExplanation(BaseModel):
+    """Validated grounded application discovery response with cited source IDs."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    discovery: ApplicationDiscoveryResponse
+    summary: str = Field(min_length=1, max_length=2500)
+    cited_source_ids: list[str] = Field(default_factory=list)
+
+
 class LLMMatchExplanationRaw(BaseModel):
     """Raw structured explanation returned by Gemini for an existing match."""
 

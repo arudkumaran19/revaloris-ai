@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "id": "SRC-IRRI-RH-01",
+    "title": "Rice husk - IRRI Rice Knowledge Bank",
+    "publisher": "International Rice Research Institute (IRRI)",
+    "publication_date": null,
+    "citation_or_url": "http://www.knowledgebank.irri.org/step-by-step-production/postharvest/rice-by-products/rice-husk"
+  },
+  {
+    "id": "SRC-AGRIS-RHA-01",
+    "title": "Sustainable utilization of rice husk ash from power plants: A review",
+    "publisher": "FAO AGRIS",
+    "publication_date": null,
+    "citation_or_url": "https://agris.fao.org/search/en/providers/122535/records/65dea5677c7033e84beb343f"
+  },
+  {
+    "id": "SRC-PM-35810730",
+    "title": "Optimization of subcritical water pre-treatment for biogas enhancement on co-digestion of pineapple waste and cow dung using the response surface methodology.",
+    "publisher": "Waste management (New York, N.Y.)",
+    "publication_date": "2022-08-01",
+    "citation_or_url": "https://pubmed.ncbi.nlm.nih.gov/35810730/"
+  },
+  {
+    "id": "SRC-PM-42586691",
+    "title": "Ultralight, multifunctional and recyclable bacterial cellulose/coir fiber composite foam for oil-water separation and thermal insulation.",
+    "publisher": "Carbohydrate polymers",
+    "publication_date": "2026-10-01",
+    "citation_or_url": "https://pubmed.ncbi.nlm.nih.gov/42586691/"
+  },
+  {
+    "id": "SRC-PM-41515785",
+    "title": "Studies on the Influence of Compaction Parameters on the Mechanical Properties of Oak Sawdust Briquettes.",
+    "publisher": "Materials (Basel, Switzerland)",
+    "publication_date": "2025-12-29",
+    "citation_or_url": "https://pubmed.ncbi.nlm.nih.gov/41515785/"
+  }
+]

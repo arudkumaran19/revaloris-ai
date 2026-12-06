@@ -38,15 +38,22 @@ def test_repo_knowledge_profiles_match_schema_and_block_unverified_records() -> 
     for item in profiles:
         ApplicationProfileRecord.model_validate(item)
 
-    # Because current repo profiles are PENDING_SOURCE_VERIFICATION with empty source_ids,
-    # grounded search must return 0 records and the explicit notice.
-    result = search_application_knowledge(
-        category_code="AGRICULTURAL_BYPRODUCT",
+    # Repo knowledge contains curated grounded records plus unverified drafts (APP-PP-001).
+    # Default search must never surface PENDING_SOURCE_VERIFICATION records.
+    food_result = search_application_knowledge(
+        category_code="FOOD_PROCESSING_BYPRODUCT",
         knowledge_dir=repo_knowledge,
     )
-    assert result.grounded_count == 0
-    assert result.applications == []
-    assert result.notice == NO_GROUNDED_RECORD_NOTICE
+    assert food_result.grounded_count == 1
+    assert [item.id for item in food_result.applications] == ["APP-PP-002"]
+
+    textile_result = search_application_knowledge(
+        category_code="TEXTILE_MANUFACTURING_RESIDUE",
+        knowledge_dir=repo_knowledge,
+    )
+    assert textile_result.grounded_count == 0
+    assert textile_result.applications == []
+    assert textile_result.notice == NO_GROUNDED_RECORD_NOTICE
 
 
 def test_grounded_search_returns_only_profiles_with_resolving_sources(tmp_path: Path) -> None:
