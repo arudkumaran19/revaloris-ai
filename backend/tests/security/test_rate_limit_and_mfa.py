@@ -90,7 +90,13 @@ def mfa_test_users():
         db.close()
 
 
-def test_rate_limiter_enforces_429_and_exempts_health(client: TestClient) -> None:
+def test_rate_limiter_enforces_429_and_exempts_health(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(auth, "jwks_client", _StaticSigningKeyClient(private_key.public_key()))
+    monkeypatch.setattr(auth.settings, "supabase_issuer", ISSUER)
     limiter = app.state.rate_limiter
     prev_limit = limiter.requests_per_minute
     prev_enabled = limiter.enabled
