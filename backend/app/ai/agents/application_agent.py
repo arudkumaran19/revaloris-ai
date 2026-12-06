@@ -8,6 +8,7 @@ from uuid import UUID
 
 from google.adk.agents import LlmAgent
 from pydantic import ValidationError
+from sqlalchemy.orm import Session
 
 from app.ai.agents.runtime import AgentTextRunner, GoogleADKTextRunner, build_llm_agent
 from app.ai.exceptions import AIOutputValidationError
@@ -48,6 +49,7 @@ def discover_grounded_applications(
     *,
     material: str | None = None,
     include_unverified: bool = False,
+    db: Session | None = None,
 ) -> ApplicationDiscoveryResponse:
     """Return strictly source-grounded curated application profiles (or admin unverified view)."""
     return search_application_knowledge(
@@ -55,6 +57,7 @@ def discover_grounded_applications(
         material_attributes=material_attributes,
         material=material,
         include_unverified=include_unverified,
+        db=db,
     )
 
 

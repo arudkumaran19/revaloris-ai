@@ -6,8 +6,12 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
 from app.ai.schemas import ApplicationProfileRecord, KnowledgeSourceRecord, ToolCategoryItem
 from app.database.enums import ApplicationValidationStatus
+from app.models.application_profile import ApplicationProfile
 
 GROUNDED_VALIDATION_STATUSES = frozenset(
     {
@@ -30,8 +34,42 @@ class CuratedKnowledgeBundle:
     sources: dict[str, KnowledgeSourceRecord]
 
 
-def load_curated_knowledge(knowledge_dir: Path | None = None) -> CuratedKnowledgeBundle:
-    """Load and validate categories, sources, and application profiles from knowledge/."""
+def _load_db_profiles(db: Session | None) -> tuple[ApplicationProfileRecord, ...]:
+    if db is None:
+        return ()
+    rows = db.scalars(
+        select(ApplicationProfile).options(selectinload(ApplicationProfile.category))
+    ).all()
+    records: list[ApplicationProfileRecord] = []
+    for row in rows:
+        if not isinstance(row, ApplicationProfile) or row.category is None:
+            continue
+        source_ids = [str(ref) for ref in row.source_references if isinstance(ref, str) and ref]
+        records.append(
+            ApplicationProfileRecord.model_validate(
+                {
+                    "id": f"APP-DB-{row.id.hex[:12].upper()}",
+                    "category_code": row.category.code,
+                    "material": row.material,
+                    "application": row.application_name,
+                    "required_properties": list(row.required_properties) or ["unspecified"],
+                    "processing_requirements": list(row.processing_requirements),
+                    "limitations": list(row.limitations),
+                    "source_date": row.source_date,
+                    "validation_status": row.validation_status,
+                    "source_ids": source_ids,
+                }
+            )
+        )
+    return tuple(records)
+
+
+def load_curated_knowledge(
+    knowledge_dir: Path | None = None,
+    *,
+    db: Session | None = None,
+) -> CuratedKnowledgeBundle:
+    """Load and validate categories, sources, and application profiles from knowledge/ and DB."""
     base_dir = knowledge_dir or _default_knowledge_dir()
 
     raw_categories = json.loads((base_dir / "material_categories.json").read_text(encoding="utf-8"))
@@ -43,11 +81,15 @@ def load_curated_knowledge(knowledge_dir: Path | None = None) -> CuratedKnowledg
     }
 
     raw_profiles = json.loads((base_dir / "application_profiles.json").read_text(encoding="utf-8"))
-    profiles = tuple(ApplicationProfileRecord.model_validate(item) for item in raw_profiles)
+    json_profiles = [ApplicationProfileRecord.model_validate(item) for item in raw_profiles]
+    db_profiles = _load_db_profiles(db)
+
+    seen_ids = {p.id for p in json_profiles}
+    merged = json_profiles + [p for p in db_profiles if p.id not in seen_ids]
 
     return CuratedKnowledgeBundle(
         categories=categories,
-        profiles=profiles,
+        profiles=tuple(merged),
         sources=sources,
     )
 

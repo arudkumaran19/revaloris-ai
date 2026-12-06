@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from sqlalchemy.orm import Session
+
 from app.ai.schemas import ApplicationDiscoveryResponse
 from app.ai.validators.knowledge_validator import (
     is_profile_grounded,
@@ -26,9 +28,10 @@ def search_application_knowledge(
     material: str | None = None,
     include_unverified: bool = False,
     knowledge_dir: Path | None = None,
+    db: Session | None = None,
 ) -> ApplicationDiscoveryResponse:
     """Retrieve application profiles filtered by grounding policy and optional criteria."""
-    bundle = load_curated_knowledge(knowledge_dir=knowledge_dir)
+    bundle = load_curated_knowledge(knowledge_dir=knowledge_dir, db=db)
     profiles = search_grounded_profiles(
         bundle,
         category_code=category_code,

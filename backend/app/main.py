@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 
+from app.api.v1.analytics import router as analytics_router
 from app.api.v1.applications import router as applications_router
 from app.api.v1.businesses import router as businesses_router
 from app.api.v1.categories import router as categories_router
@@ -36,6 +37,7 @@ OPENAPI_TAGS = [
     },
     {"name": "moderation", "description": "Platform moderation and audit operations."},
     {"name": "value", "description": "Circular value estimation operations."},
+    {"name": "analytics", "description": "Role-scoped operational and impact analytics."},
     {"name": "health", "description": "Service health check."},
 ]
 
@@ -116,6 +118,7 @@ app.include_router(matches_router, prefix=settings.api_v1_prefix)
 app.include_router(labs_router, prefix=settings.api_v1_prefix)
 app.include_router(moderation_router, prefix=settings.api_v1_prefix)
 app.include_router(value_router, prefix=settings.api_v1_prefix)
+app.include_router(analytics_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/health", tags=["health"])

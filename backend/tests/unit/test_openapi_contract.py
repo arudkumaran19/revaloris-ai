@@ -47,6 +47,8 @@ EXPECTED_OPERATIONS = {
     ("POST", "/api/v1/admin/materials/{passport_id}/suspend"),
     ("GET", "/api/v1/admin/audit-logs"),
     ("POST", "/api/v1/value/calculate"),
+    ("GET", "/api/v1/analytics/dashboard"),
+    ("GET", "/api/v1/analytics/impact"),
     ("GET", "/health"),
 }
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "options", "head", "trace"}
