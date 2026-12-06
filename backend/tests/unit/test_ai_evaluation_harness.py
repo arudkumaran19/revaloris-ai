@@ -16,7 +16,7 @@ from app.ai.exceptions import AIOutputValidationError
 from app.ai.schemas import ToolCategoryItem
 from app.ai.tools.knowledge_search import NO_GROUNDED_RECORD_NOTICE
 from app.ai.validators.knowledge_validator import is_profile_grounded, load_curated_knowledge
-from app.core.config import settings
+from app.core.config import Settings, settings
 
 CATEGORIES = [
     ToolCategoryItem(code="AGRICULTURAL_BYPRODUCT", label="Agricultural by-product"),
@@ -48,7 +48,16 @@ class _RecordingRunner:
         return self._response
 
 
-def test_orchestrator_agent_composition_and_model_configuration() -> None:
+def test_orchestrator_agent_composition_and_model_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    default_settings = Settings(
+        _env_file=None,
+        database_url="postgresql+psycopg://user:password@localhost/revaloris_test",
+    )
+    assert default_settings.gemini_model == "gemini-3.5-flash-lite"
+
     orchestrator = build_orchestrator_agent(CATEGORIES)
     assert orchestrator.name == "revaloris_ai_orchestrator"
     assert orchestrator.model == settings.gemini_model.strip()
