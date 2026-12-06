@@ -281,7 +281,7 @@ def test_search_application_knowledge_merges_grounded_db_profiles_only() -> None
         required_properties=["SiO2 >= 80%"],
         processing_requirements=["Calcination at 650C"],
         limitations=["Requires ash purity control"],
-        source_references=["SRC-001"],
+        source_references=["SRC-IRRI-RH-01"],
         source_date=None,
         validation_status=ApplicationValidationStatus.ESTABLISHED_REFERENCE.value,
     )
@@ -309,7 +309,7 @@ def test_search_application_knowledge_merges_grounded_db_profiles_only() -> None
         required_properties=["Unknown"],
         processing_requirements=[],
         limitations=[],
-        source_references=["SRC-001"],
+        source_references=["SRC-IRRI-RH-01"],
         source_date=None,
         validation_status=ApplicationValidationStatus.PENDING_SOURCE_VERIFICATION.value,
     )

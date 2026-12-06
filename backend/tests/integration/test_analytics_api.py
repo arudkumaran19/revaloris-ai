@@ -89,25 +89,37 @@ def analytics_seed_data():
     supplier_business = Business(
         legal_name=f"Analytics Mill {suffix[:8]}",
         business_type=BusinessType.SUPPLIER.value,
+        business_roles=[MembershipRole.SUPPLIER.value],
         registration_number=f"ANA-S-{suffix[:8]}",
+        address="Kurunegala Industrial Estate",
         district="Kurunegala",
         contact_email=f"ana-sb-{suffix}@example.com",
+        contact_number="+94372220001",
+        representative_name="Analytics Supplier Rep",
         verification_status=BusinessVerificationStatus.ACTIVE.value,
     )
     buyer_business = Business(
         legal_name=f"Analytics BuyerCo {suffix[:8]}",
         business_type=BusinessType.BUYER.value,
+        business_roles=[MembershipRole.BUYER.value],
         registration_number=f"ANA-B-{suffix[:8]}",
+        address="Colombo Port City",
         district="Colombo",
         contact_email=f"ana-bb-{suffix}@example.com",
+        contact_number="+94112220002",
+        representative_name="Analytics Buyer Rep",
         verification_status=BusinessVerificationStatus.ACTIVE.value,
     )
     other_business = Business(
         legal_name=f"Isolated Mill {suffix[:8]}",
         business_type=BusinessType.SUPPLIER.value,
+        business_roles=[MembershipRole.SUPPLIER.value],
         registration_number=f"ANA-O-{suffix[:8]}",
+        address="Kandy Timber Road",
         district="Kandy",
         contact_email=f"ana-ob-{suffix}@example.com",
+        contact_number="+94812220003",
+        representative_name="Isolated Supplier Rep",
         verification_status=BusinessVerificationStatus.ACTIVE.value,
     )
     category = MaterialCategory(
