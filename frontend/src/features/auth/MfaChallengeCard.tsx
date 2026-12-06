@@ -94,8 +94,11 @@ export function MfaChallengeCard() {
         </div>
 
         <p className="text-sm text-[#4a6258]">
-          Your administrator account requires multi-factor authentication (`aal2`) before accessing
-          REVALORIS moderation, audit, or verification APIs.
+          Your administrator account requires multi-factor authentication (
+          <code className="rounded bg-[#ebf0ec] px-1 py-0.5 font-mono text-xs text-[#132a22]">
+            aal2
+          </code>
+          ) before accessing REVALORIS moderation, audit, or verification APIs.
         </p>
 
         {error && (

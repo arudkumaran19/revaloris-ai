@@ -56,8 +56,11 @@ export function ValueCalculatorPage() {
           <TrustBadge variant="ESTIMATE" />
         </div>
         <p className="mt-1.5 text-sm text-[#4a6258]">
-          Deterministic functional-unit economic comparison (`C_a = (C_m + C_t + C_p + C_q + C_h +
-          C_s) / Y`). Inputs are user-supplied estimates and are not independently verified.
+          Deterministic functional-unit economic comparison (
+          <code className="rounded bg-[#ebf0ec] px-1 py-0.5 font-mono text-xs text-[#132a22]">
+            C_a = (C_m + C_t + C_p + C_q + C_h + C_s) / Y
+          </code>
+          ). Inputs are user-supplied estimates and are not independently verified.
         </p>
       </header>
 

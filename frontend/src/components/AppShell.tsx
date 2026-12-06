@@ -16,6 +16,7 @@ import {
 import { type ReactNode, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContextStore'
+import { BrandMark } from './BrandMark'
 import { TrustBadge } from './TrustBadge'
 
 interface NavItem {
@@ -109,7 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to workspace content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-[#d4ddd6] bg-white">
+      <header className="sticky top-0 z-30 border-b border-[#d4ddd6] bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -117,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close workspace menu' : 'Open workspace menu'}
-              className="rounded-md border border-[#d4ddd6] p-1.5 text-[#132a22] lg:hidden"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#d4ddd6] text-[#132a22] lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -125,9 +126,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Menu className="h-5 w-5" aria-hidden="true" />
               )}
             </button>
-            <div>
+            <div className="flex items-center gap-2.5">
+              <BrandMark className="h-6 w-6 shrink-0" />
               <span className="text-lg font-bold tracking-tight text-[#132a22]">REVALORIS</span>
-              <span className="ml-2 hidden text-xs text-[#4a6258] sm:inline">
+              <span className="hidden border-l border-[#d4ddd6] pl-2.5 text-xs font-medium text-[#4a6258] sm:inline">
                 Circular Materials Workspace
               </span>
             </div>
@@ -156,7 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <aside
           className={`${
             mobileOpen ? 'rv-drawer-enter block' : 'hidden'
-          } w-full shrink-0 rounded-xl border border-[#d4ddd6] bg-white p-3 lg:block lg:w-64 lg:self-start`}
+          } w-full shrink-0 rounded-xl border border-[#d4ddd6] bg-[#f7f9f6] p-3 lg:block lg:w-64 lg:self-start`}
         >
           <nav aria-label="Workspace navigation" className="space-y-1">
             {navItems.map((item) => (
