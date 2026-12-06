@@ -1,10 +1,13 @@
-.PHONY: db-up db-down api web test typecheck lint
+.PHONY: db-up db-down seed-demo api web test typecheck lint
 
 db-up:
 	docker compose up -d db
 
 db-down:
 	docker compose down
+
+seed-demo:
+	cd backend && uv run python scripts/seed_demo.py
 
 api:
 	cd backend && uv run uvicorn app.main:app --reload --port 8000
