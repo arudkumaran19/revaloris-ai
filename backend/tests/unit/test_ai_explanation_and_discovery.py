@@ -42,15 +42,27 @@ class _StubRunner:
 
 def test_discover_grounded_applications_never_surfaces_unverified_by_default() -> None:
     response = discover_grounded_applications()
-    assert response.grounded_count == 0
-    assert response.applications == []
-    assert response.notice == NO_GROUNDED_RECORD_NOTICE
+    assert response.grounded_count == 4
+    assert {item.id for item in response.applications} == {
+        "APP-RH-001",
+        "APP-CH-001",
+        "APP-PP-002",
+        "APP-SD-001",
+    }
+    assert "APP-PP-001" not in {item.id for item in response.applications}
+    assert response.notice is None
+
+    empty_response = discover_grounded_applications(category_code="TEXTILE_MANUFACTURING_RESIDUE")
+    assert empty_response.grounded_count == 0
+    assert empty_response.applications == []
+    assert empty_response.notice == NO_GROUNDED_RECORD_NOTICE
 
 
 def test_discover_grounded_applications_admin_include_unverified_and_filters() -> None:
     all_records = discover_grounded_applications(include_unverified=True)
-    assert all_records.grounded_count == 0
-    assert len(all_records.applications) >= 1
+    assert all_records.grounded_count == 4
+    assert len(all_records.applications) == 5
+    assert "APP-PP-001" in {item.id for item in all_records.applications}
     assert all_records.notice == UNVERIFIED_RECORDS_INCLUDED_NOTICE
 
     rice_records = discover_grounded_applications(

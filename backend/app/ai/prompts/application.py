@@ -19,7 +19,8 @@ def build_application_instruction() -> str:
         "2. Never invent industrial uses, source_ids, test methods, or safety guarantees.\n"
         "3. Highlight required properties, processing requirements, and technical limitations.\n"
         "4. If no curated records are provided, state clearly that no source-verified "
-        "application record is currently available in the curated knowledge base."
+        "application record is currently available in the curated knowledge base.\n"
+        "Return valid JSON matching the requested schema."
     )
 
 

@@ -95,8 +95,15 @@ def test_list_applications_returns_only_grounded_records_to_users(client: TestCl
     assert response.status_code == 200
     body = response.json()
     assert body["success"] is True
-    assert body["data"]["grounded_count"] == 0
-    assert body["data"]["applications"] == []
+    assert body["data"]["grounded_count"] == 4
+    returned_ids = {item["id"] for item in body["data"]["applications"]}
+    assert returned_ids == {"APP-RH-001", "APP-CH-001", "APP-PP-002", "APP-SD-001"}
+    assert "APP-PP-001" not in returned_ids
+
+    empty = client.get("/api/v1/applications?category_code=TEXTILE_MANUFACTURING_RESIDUE")
+    assert empty.status_code == 200
+    assert empty.json()["data"]["grounded_count"] == 0
+    assert empty.json()["data"]["applications"] == []
 
 
 def test_list_applications_blocks_include_unverified_for_non_admin(client: TestClient) -> None:
@@ -114,9 +121,8 @@ def test_list_applications_allows_include_unverified_for_admin(client: TestClien
     assert response.status_code == 200
     body = response.json()
     assert body["success"] is True
-    assert body["data"]["grounded_count"] == 0
-    assert len(body["data"]["applications"]) == 1
-    assert body["data"]["applications"][0]["id"] == "APP-PP-001"
+    assert body["data"]["grounded_count"] == 1
+    assert {item["id"] for item in body["data"]["applications"]} == {"APP-PP-001", "APP-PP-002"}
 
 
 def test_explain_match_requires_authentication(client: TestClient) -> None:

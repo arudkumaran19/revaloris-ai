@@ -3,21 +3,50 @@
     "id": "APP-RH-001",
     "category_code": "AGRICULTURAL_BYPRODUCT",
     "material": "Rice husk",
-    "application": "Biomass energy",
+    "application": "Biomass energy and silica ash recovery",
     "required_properties": [
       "moisture_content",
       "ash_content",
       "calorific_value"
     ],
     "processing_requirements": [
-      "Pending curated source specification (e.g., drying/sizing requirements)"
+      "Drying and densification (briquettes/pellets) or controlled boiler combustion",
+      "Controlled furnace temperature management to recover silica-rich rice husk ash"
     ],
     "limitations": [
-      "Pending curated source verification: not eligible for grounded AI application recommendations until verified source_ids are added to knowledge/sources.json"
+      "High silica ash content causes boiler slagging/fouling if combustion temperatures are poorly controlled",
+      "Site-specific laboratory characterization is required before industrial off-take"
     ],
     "source_date": null,
-    "validation_status": "PENDING_SOURCE_VERIFICATION",
-    "source_ids": []
+    "validation_status": "CANDIDATE_WITH_SOURCES",
+    "source_ids": [
+      "SRC-IRRI-RH-01",
+      "SRC-AGRIS-RHA-01"
+    ]
+  },
+  {
+    "id": "APP-CH-001",
+    "category_code": "AGRICULTURAL_BYPRODUCT",
+    "material": "Coconut husk / coir residue",
+    "application": "Thermal insulation composite board",
+    "required_properties": [
+      "moisture_content",
+      "fiber_length",
+      "ash_content"
+    ],
+    "processing_requirements": [
+      "Mechanical fiber extraction/decortication and drying prior to composite forming",
+      "Fiber surface cleaning or binder integration to achieve uniform low-density matrix"
+    ],
+    "limitations": [
+      "High hygroscopicity increases moisture uptake unless stabilized or treated",
+      "Thermal conductivity and fire-safety suitability require laboratory qualification"
+    ],
+    "source_date": "2026-10-01",
+    "validation_status": "CANDIDATE_WITH_SOURCES",
+    "source_ids": [
+      "SRC-PM-42586691"
+    ]
   },
   {
     "id": "APP-PP-001",
@@ -38,5 +67,53 @@
     "source_date": null,
     "validation_status": "PENDING_SOURCE_VERIFICATION",
     "source_ids": []
+  },
+  {
+    "id": "APP-PP-002",
+    "category_code": "FOOD_PROCESSING_BYPRODUCT",
+    "material": "Pineapple peels",
+    "application": "Anaerobic co-digestion biogas feedstock",
+    "required_properties": [
+      "moisture_content",
+      "volatile_solids",
+      "ph"
+    ],
+    "processing_requirements": [
+      "Co-digestion with buffering co-substrates or pre-treatment to balance C/N ratio and volatile fatty acids",
+      "Size reduction and rapid cold/sealed storage to prevent uncontrolled spoilage before digestion"
+    ],
+    "limitations": [
+      "High acidity and rapid fermentation require pH buffering during anaerobic digestion",
+      "Contamination with plastics or preservatives disqualifies food-processing residues"
+    ],
+    "source_date": "2022-08-01",
+    "validation_status": "CANDIDATE_WITH_SOURCES",
+    "source_ids": [
+      "SRC-PM-35810730"
+    ]
+  },
+  {
+    "id": "APP-SD-001",
+    "category_code": "WOOD_PROCESSING_RESIDUE",
+    "material": "Sawdust",
+    "application": "Densified biomass briquettes",
+    "required_properties": [
+      "moisture_content",
+      "particle_size",
+      "ash_content"
+    ],
+    "processing_requirements": [
+      "Pre-drying sawdust to stable low moisture range prior to mechanical compaction",
+      "Controlled compaction pressure and die geometry for acceptable mechanical durability"
+    ],
+    "limitations": [
+      "Treated, painted, or resin/glue-contaminated wood residues are ineligible for clean biomass fuel applications",
+      "Elevated fine dust fraction requires dust control and moisture monitoring during storage"
+    ],
+    "source_date": "2025-12-29",
+    "validation_status": "CANDIDATE_WITH_SOURCES",
+    "source_ids": [
+      "SRC-PM-41515785"
+    ]
   }
 ]

@@ -13,6 +13,7 @@ from app.ai.agents.runtime import AgentTextRunner, GoogleADKTextRunner, build_ll
 from app.ai.exceptions import AIOutputValidationError
 from app.ai.prompts.explanation import build_explanation_instruction, build_explanation_user_message
 from app.ai.schemas import LLMMatchExplanationRaw, MatchExplanationResponse
+from app.ai.validators.extraction_validator import strip_json_fences
 from app.database.enums import MatchEligibilityStatus
 
 
@@ -44,7 +45,7 @@ async def explain_match_payload(
         resource_id=str(match_payload.get("match_id", "-")),
     )
     try:
-        parsed = LLMMatchExplanationRaw.model_validate(json.loads(raw_text))
+        parsed = LLMMatchExplanationRaw.model_validate(json.loads(strip_json_fences(raw_text)))
     except (json.JSONDecodeError, ValidationError) as exc:
         raise AIOutputValidationError("AI match explanation failed schema validation") from exc
 
