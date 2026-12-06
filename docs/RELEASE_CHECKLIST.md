@@ -7,9 +7,9 @@
 - [ ] Debug mode disabled (`APP_ENV=production`).
 - [x] Production startup validation accepts only external TLS PostgreSQL, HTTPS Supabase auth endpoints matching `SUPABASE_URL`, and HTTPS frontend origin.
 - [ ] Database backup configured.
-- [ ] MFA policy decided and implemented per `docs/DECISIONS.md` (`ADR-007`).
+- [x] MFA policy decided (`ADR-007` Option A: `ADMIN` `aal2` enforced; `LABORATORY` MFA deferred to pre-commercial gate).
 - [x] Private Supabase Storage bucket, MIME/size limits, and backend signed URLs tested (`ADR-008`).
-- [ ] Rate-limiting policy approved and implemented; currently deferred (`ADR-008`).
+- [x] Rate-limiting policy approved and implemented (`ADR-008` in-memory limiter; `RATE_LIMIT_REQUESTS_PER_MINUTE`).
 - [x] Auth JWT issuer/audience/signature validation tested.
 - [x] Cross-tenant and role-escalation security tests pass (`backend/tests/security/`).
 - [x] Demo data clearly labelled synthetic (`docs/DEMO_SCRIPT.md`).

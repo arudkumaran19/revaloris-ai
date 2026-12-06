@@ -180,6 +180,8 @@ def validate_runtime_settings(config: Settings) -> None:
         invalid_fields.append("SUPABASE_ISSUER")
     if not _is_secure_https_url(config.frontend_origin):
         invalid_fields.append("FRONTEND_ORIGIN")
+    if config.rate_limit_requests_per_minute <= 0:
+        invalid_fields.append("RATE_LIMIT_REQUESTS_PER_MINUTE")
 
     if invalid_fields:
         raise RuntimeError(

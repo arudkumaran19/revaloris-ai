@@ -4,6 +4,7 @@ import { ErrorAlert, LoadingState } from './components/FeedbackStates'
 import { ApplicationsPage } from './features/applications/ApplicationsPage'
 import { useAuth } from './features/auth/authContextStore'
 import { AuthGate } from './features/auth/AuthGate'
+import { MfaChallengeCard } from './features/auth/MfaChallengeCard'
 import { OnboardingPage } from './features/businesses/OnboardingPage'
 import { CategoriesPage, OverviewPage } from './features/categories/OverviewAndCategoriesPage'
 import { EnquiriesPage } from './features/enquiries/EnquiriesPage'
@@ -12,6 +13,7 @@ import { MaterialsPage } from './features/materials/MaterialsPage'
 import { ModerationPage } from './features/moderation/ModerationPage'
 import { RequirementsPage } from './features/requirements/RequirementsPage'
 import { ValueCalculatorPage } from './features/value/ValueCalculatorPage'
+import { ApiClientError } from './lib/api'
 
 function AuthenticatedWorkspace() {
   const { isSessionLoading, isProfileLoading, session, profile, profileError, refreshProfile } =
@@ -35,6 +37,10 @@ function AuthenticatedWorkspace() {
         <LoadingState label="Loading your REVALORIS profile..." />
       </div>
     )
+  }
+
+  if (profileError instanceof ApiClientError && profileError.code === 'MFA_REQUIRED') {
+    return <MfaChallengeCard />
   }
 
   if (profileError || !profile) {

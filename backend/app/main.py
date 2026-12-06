@@ -1,6 +1,6 @@
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 
@@ -20,6 +20,7 @@ from app.api.v1.users import router as users_router
 from app.api.v1.value import router as value_router
 from app.core.config import settings
 from app.core.exception_handlers import register_exception_handlers
+from app.core.rate_limit import InMemoryRateLimiter, enforce_rate_limit
 from app.schemas.common import ApiErrorResponse
 
 OPENAPI_TAGS = [
@@ -100,6 +101,22 @@ app = ContractFastAPI(
     version="0.1.0",
     description="REVALORIS circular materials marketplace API",
 )
+
+app.state.rate_limiter = InMemoryRateLimiter(
+    requests_per_minute=settings.rate_limit_requests_per_minute,
+    enabled=settings.app_env != "test",
+)
+
+
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    return await enforce_rate_limit(
+        app.state.rate_limiter,
+        request,
+        call_next,
+        api_prefix=settings.api_v1_prefix,
+    )
+
 
 app.add_middleware(
     CORSMiddleware,
