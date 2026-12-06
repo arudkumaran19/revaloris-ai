@@ -92,7 +92,7 @@ def analytics_seed_data():
         registration_number=f"ANA-S-{suffix[:8]}",
         district="Kurunegala",
         contact_email=f"ana-sb-{suffix}@example.com",
-        verification_status=BusinessVerificationStatus.VERIFIED.value,
+        verification_status=BusinessVerificationStatus.ACTIVE.value,
     )
     buyer_business = Business(
         legal_name=f"Analytics BuyerCo {suffix[:8]}",
@@ -100,7 +100,7 @@ def analytics_seed_data():
         registration_number=f"ANA-B-{suffix[:8]}",
         district="Colombo",
         contact_email=f"ana-bb-{suffix}@example.com",
-        verification_status=BusinessVerificationStatus.VERIFIED.value,
+        verification_status=BusinessVerificationStatus.ACTIVE.value,
     )
     other_business = Business(
         legal_name=f"Isolated Mill {suffix[:8]}",
@@ -108,7 +108,7 @@ def analytics_seed_data():
         registration_number=f"ANA-O-{suffix[:8]}",
         district="Kandy",
         contact_email=f"ana-ob-{suffix}@example.com",
-        verification_status=BusinessVerificationStatus.VERIFIED.value,
+        verification_status=BusinessVerificationStatus.ACTIVE.value,
     )
     category = MaterialCategory(
         code=f"ANA_{suffix[:8].upper()}",

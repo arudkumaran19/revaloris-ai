@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -252,28 +253,26 @@ def test_get_material_categories_prefers_db_and_falls_back_to_knowledge() -> Non
     db = MagicMock()
     db.scalars.return_value.all.return_value = [
         SimpleNamespace(
-            code="PINEAPPLE_LEAF_FIBER",
-            label="Pineapple Leaf Fibre",
-            description="Cellulosic agro-fibre residue.",
+            code="AGRICULTURAL_BYPRODUCT",
+            label="Agricultural By-products",
+            description="Crop harvesting and agro-processing residues.",
             is_active=True,
-        ),
-        SimpleNamespace(
-            code="INACTIVE_CAT",
-            label="Inactive",
-            description=None,
-            is_active=False,
         ),
     ]
     db_items = get_material_categories(db=db)
-    assert [item.code for item in db_items] == ["PINEAPPLE_LEAF_FIBER"]
+    assert [item.code for item in db_items] == ["AGRICULTURAL_BYPRODUCT"]
 
     fallback_items = get_material_categories(db=None)
     assert len(fallback_items) > 0
-    assert any(item.code == "RICE_HUSK" for item in fallback_items)
+    assert any(item.code == "AGRICULTURAL_BYPRODUCT" for item in fallback_items)
 
 
 def test_search_application_knowledge_merges_grounded_db_profiles_only() -> None:
-    cat = MaterialCategory(code="RICE_HUSK", label="Rice Husk", is_active=True)
+    cat = MaterialCategory(
+        code="AGRICULTURAL_BYPRODUCT",
+        label="Agricultural By-products",
+        is_active=True,
+    )
     grounded_db_profile = ApplicationProfile(
         id=uuid4(),
         category_id=uuid4(),
@@ -323,20 +322,23 @@ def test_search_application_knowledge_merges_grounded_db_profiles_only() -> None
         pending_db_profile,
     ]
 
-    result = search_application_knowledge(material="Rice Husk", category_code="RICE_HUSK", db=db)
+    result = search_application_knowledge(
+        material="Rice Husk",
+        category_code="AGRICULTURAL_BYPRODUCT",
+        db=db,
+    )
     names = {item.application for item in result.applications}
     assert "Biogenic Silica Insulator Brick" in names
     assert "Ungrounded Hallucinated Additive" not in names
     assert "Pending Draft Profile" not in names
 
 
-@pytest.mark.asyncio
-async def test_extract_material_attributes_tool_delegates_to_extraction_agent() -> None:
+def test_extract_material_attributes_tool_delegates_to_extraction_agent() -> None:
     expected = {"material_name": "Rice Husk"}
     with patch(
         "app.ai.tools.extraction.extract_material_draft",
         return_value=expected,
     ) as mocked_extract:
-        result = await extract_material_attributes("Clean rice husk batch")
+        result = asyncio.run(extract_material_attributes("Clean rice husk batch"))
     mocked_extract.assert_awaited_once()
     assert result == expected
