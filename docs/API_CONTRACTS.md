@@ -253,12 +253,11 @@ All state transitions, ownership checks, and validation rules are enforced by ba
 
 ## Runtime OpenAPI Conformance
 
-The generated `GET /openapi.json` document is built from the registered FastAPI application. The current runtime contains 38 operations: 37 authenticated `/api/v1` operations and the public `GET /health`. Each operation has a unique operation ID and a declared tag. API success responses use the standard `{success: true, data: ...}` envelope; application errors use `{success: false, error: {code, message}}`. OpenAPI represents the latter as the default response and, where request validation can produce it, as `422`. `/health` is intentionally unwrapped.
+The generated `GET /openapi.json` document is built from the registered FastAPI application. The current runtime contains 39 operations: 38 authenticated `/api/v1` operations and the public `GET /health`. Each operation has a unique operation ID and a declared tag. API success responses use the standard `{success: true, data: ...}` envelope; application errors use `{success: false, error: {code, message}}`. OpenAPI represents the latter as the default response and, where request validation can produce it, as `422`. `/health` is intentionally unwrapped.
 
 The following catalogue entries are not registered in the current FastAPI application and therefore do not appear in generated OpenAPI. They remain deferred, not implemented API contracts:
 
 - `GET /applications`
-- `POST /materials/ai/extract`
 - `POST /materials/{id}/evidence`
 - `GET /evidence/{id}/download-url`
 - `POST /matches/{id}/explain`
