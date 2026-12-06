@@ -236,10 +236,10 @@ export function ValueCalculatorPage() {
           <button
             type="submit"
             disabled={calcMutation.isPending}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#185a3f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
+            className="rv-btn inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#185a3f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
           >
             <Calculator className="h-4 w-4" aria-hidden="true" />
-            <span>{calcMutation.isPending ? 'Calculating...' : 'Calculate functional value'}</span>
+            <span>{calcMutation.isPending ? 'Calculating…' : 'Calculate functional value'}</span>
           </button>
         </form>
 
@@ -255,7 +255,7 @@ export function ValueCalculatorPage() {
               break-even material price.
             </p>
           ) : (
-            <div className="space-y-4">
+            <div className="rv-panel-reveal space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-lg border border-[#e0e8e2] bg-[#f8faf8] p-4">
                   <p className="text-xs text-[#4a6258]">Alternative cost / functional {res.unit}</p>

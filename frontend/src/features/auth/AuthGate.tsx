@@ -115,6 +115,7 @@ export function AuthGate() {
                 id="auth-email"
                 type="email"
                 required
+                spellCheck={false}
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

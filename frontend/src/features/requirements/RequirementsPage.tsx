@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, GitCompare } from 'lucide-react'
+import { Bot, GitCompare, Handshake } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import type {
@@ -396,7 +397,7 @@ export function RequirementsPage() {
               {matchResults.map((match) => (
                 <article
                   key={match.match_id}
-                  className="rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
+                  className="rv-interactive-card rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
@@ -406,19 +407,30 @@ export function RequirementsPage() {
                       </span>
                       <TrustBadge variant={match.eligibility} />
                     </div>
-                    <button
-                      type="button"
-                      disabled={explainingMatchId === match.match_id}
-                      onClick={() => explainMutation.mutate(match.match_id)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#36498f] bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100 disabled:opacity-55"
-                    >
-                      <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>
-                        {explainingMatchId === match.match_id
-                          ? 'Generating AI explanation...'
-                          : 'Explain match with AI'}
-                      </span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {match.eligibility !== 'INELIGIBLE' && (
+                        <Link
+                          to={`/enquiries?matchId=${encodeURIComponent(match.match_id)}`}
+                          className="rv-btn inline-flex items-center gap-1.5 rounded-md bg-[#185a3f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#114430]"
+                        >
+                          <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Create enquiry</span>
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        disabled={explainingMatchId === match.match_id}
+                        onClick={() => explainMutation.mutate(match.match_id)}
+                        className="rv-btn inline-flex items-center gap-1.5 rounded-md border border-[#36498f] bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100 disabled:opacity-55"
+                      >
+                        <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {explainingMatchId === match.match_id
+                            ? 'Generating AI explanation…'
+                            : 'Explain match with AI'}
+                        </span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-xs sm:grid-cols-6">
@@ -440,7 +452,7 @@ export function RequirementsPage() {
                   )}
 
                   {match.explanation && (
-                    <div className="rounded-md border border-indigo-200 bg-indigo-50/70 p-3 text-sm text-indigo-950">
+                    <div className="rv-panel-reveal rounded-md border border-indigo-200 bg-indigo-50/70 p-3 text-sm text-indigo-950">
                       <p className="mb-1 text-xs font-semibold">AI explanation (read-only)</p>
                       <p>{match.explanation}</p>
                     </div>
