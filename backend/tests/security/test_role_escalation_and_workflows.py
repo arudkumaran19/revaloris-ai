@@ -30,6 +30,8 @@ def _empty_db() -> MagicMock:
     db = MagicMock()
     db.scalar.return_value = None
     db.scalars.return_value.all.return_value = []
+    db.execute.return_value.all.return_value = []
+    db.execute.return_value.scalars.return_value.all.return_value = []
     return db
 
 
