@@ -159,7 +159,6 @@ def security_db_state() -> Iterator[dict[str, object]]:
 
     draft_passport_a = MaterialPassport(
         supplier_business_id=biz_sup_a.id,
-        created_by=supplier_a.id,
         category_id=category.id,
         material_name="Pending Org Rice Husk",
         source_process="Milling",
