@@ -20,14 +20,16 @@ def build_application_discovery_agent() -> LlmAgent:
 
 
 def discover_grounded_applications(
-    category_code: str,
+    category_code: str | None = None,
     material_attributes: list[str] | None = None,
     *,
     material: str | None = None,
+    include_unverified: bool = False,
 ) -> ApplicationDiscoveryResponse:
-    """Return strictly source-grounded curated application profiles."""
+    """Return strictly source-grounded curated application profiles (or admin unverified view)."""
     return search_application_knowledge(
         category_code=category_code,
         material_attributes=material_attributes,
         material=material,
+        include_unverified=include_unverified,
     )

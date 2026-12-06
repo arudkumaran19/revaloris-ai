@@ -1,11 +1,19 @@
-"""Deterministic matching endpoints."""
+"""Deterministic matching and AI explanation endpoints."""
 
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.ai.agents.marketplace_agent import explain_match_payload
+from app.ai.agents.runtime import AgentTextRunner, GoogleADKTextRunner
+from app.ai.exceptions import (
+    AIOutputValidationError,
+    AIProviderConfigurationError,
+    AIProviderTimeoutError,
+)
+from app.ai.tools.matching import build_sanitized_match_payload
 from app.database.enums import MatchEligibilityStatus
 from app.database.session import get_db
 from app.models.match import Match
@@ -24,6 +32,11 @@ from app.services.matching_service import (
 router = APIRouter(tags=["matches"])
 
 DatabaseSession = Annotated[Session, Depends(get_db)]
+
+
+def get_ai_explanation_runner() -> AgentTextRunner:
+    """Provide the default ADK runner for deterministic match explanation."""
+    return GoogleADKTextRunner()
 
 
 def _match_response(match: Match) -> MatchResponse:
@@ -79,3 +92,42 @@ def read_match(
     """Return a match only to its buyer, matched supplier, or a platform admin."""
     match = get_authorized_match(db, match_id, current_user)
     return ApiSuccessResponse(data=_match_response(match))
+
+
+@router.post(
+    "/matches/{match_id}/explain",
+    response_model=ApiSuccessResponse[MatchResponse],
+)
+async def explain_match(
+    match_id: UUID,
+    current_user: CurrentUser,
+    db: DatabaseSession,
+    runner: Annotated[AgentTextRunner, Depends(get_ai_explanation_runner)],
+) -> ApiSuccessResponse[MatchResponse]:
+    """Generate a plain-language AI explanation without altering stored match scores."""
+    match = get_authorized_match(db, match_id, current_user)
+    payload = build_sanitized_match_payload(match)
+    try:
+        explanation_result = await explain_match_payload(
+            match_payload=payload,
+            actor_id=current_user.id,
+            runner=runner,
+        )
+    except AIOutputValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": "VALIDATION_ERROR", "message": str(exc)},
+        ) from exc
+    except (AIProviderConfigurationError, AIProviderTimeoutError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={
+                "code": "UPSTREAM_ERROR",
+                "message": "AI match explanation service is temporarily unavailable.",
+            },
+        ) from exc
+
+    response_data = _match_response(match).model_copy(
+        update={"explanation": explanation_result.explanation}
+    )
+    return ApiSuccessResponse(data=response_data)

@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 
+from app.api.v1.applications import router as applications_router
 from app.api.v1.businesses import router as businesses_router
 from app.api.v1.categories import router as categories_router
 from app.api.v1.enquiries import router as enquiries_router
@@ -25,6 +26,7 @@ OPENAPI_TAGS = [
     {"name": "enquiries", "description": "Buyer and supplier enquiry workflows."},
     {"name": "materials", "description": "Material passport operations."},
     {"name": "categories", "description": "Material category discovery."},
+    {"name": "applications", "description": "Curated application knowledge discovery."},
     {"name": "requirements", "description": "Buyer requirement operations."},
     {"name": "samples", "description": "Sample request and lifecycle operations."},
     {"name": "matches", "description": "Deterministic material matching operations."},
@@ -107,6 +109,7 @@ app.include_router(businesses_router, prefix=settings.api_v1_prefix)
 app.include_router(enquiries_router, prefix=settings.api_v1_prefix)
 app.include_router(materials_router, prefix=settings.api_v1_prefix)
 app.include_router(categories_router, prefix=settings.api_v1_prefix)
+app.include_router(applications_router, prefix=settings.api_v1_prefix)
 app.include_router(requirements_router, prefix=settings.api_v1_prefix)
 app.include_router(samples_router, prefix=settings.api_v1_prefix)
 app.include_router(matches_router, prefix=settings.api_v1_prefix)
