@@ -3,11 +3,25 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.agents.material_agent import extract_material_draft
+from app.ai.agents.runtime import AgentTextRunner, GoogleADKTextRunner
+from app.ai.exceptions import (
+    AIOutputValidationError,
+    AIProviderConfigurationError,
+    AIProviderTimeoutError,
+)
+from app.ai.schemas import MaterialExtractionDraft, MaterialExtractionRequest
+from app.ai.tools.categories import get_material_categories
+from app.database.enums import BusinessVerificationStatus, MembershipRole, MembershipStatus
 from app.database.session import get_db
+from app.models.business import Business
+from app.models.business_member import BusinessMember
 from app.models.material_passport import MaterialPassport
+from app.models.user import User
 from app.schemas.common import ApiSuccessResponse
 from app.schemas.material import (
     MaterialAttributeResponse,
@@ -30,6 +44,72 @@ from app.services.material_service import (
 router = APIRouter(prefix="/materials", tags=["materials"])
 
 DatabaseSession = Annotated[Session, Depends(get_db)]
+
+
+def get_ai_extraction_runner() -> AgentTextRunner:
+    """Provide the default ADK runner for material extraction."""
+    return GoogleADKTextRunner()
+
+
+def _require_eligible_supplier(db: Session, current_user: User) -> None:
+    """Require at least one active supplier membership in a non-suspended business."""
+    eligible_statuses = {
+        BusinessVerificationStatus.PENDING_VERIFICATION.value,
+        BusinessVerificationStatus.ACTIVE.value,
+    }
+    membership_id = db.scalar(
+        select(BusinessMember.id)
+        .join(Business, Business.id == BusinessMember.business_id)
+        .where(
+            BusinessMember.user_id == current_user.id,
+            BusinessMember.role == MembershipRole.SUPPLIER.value,
+            BusinessMember.status == MembershipStatus.ACTIVE.value,
+            Business.verification_status.in_(eligible_statuses),
+        )
+        .limit(1)
+    )
+    if membership_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="An eligible active supplier business membership is required",
+        )
+
+
+@router.post(
+    "/ai/extract",
+    response_model=ApiSuccessResponse[MaterialExtractionDraft],
+)
+async def extract_material_endpoint(
+    request: MaterialExtractionRequest,
+    current_user: CurrentUser,
+    db: DatabaseSession,
+    runner: Annotated[AgentTextRunner, Depends(get_ai_extraction_runner)],
+) -> ApiSuccessResponse[MaterialExtractionDraft]:
+    """Extract a draft material passport from an untrusted supplier description."""
+    _require_eligible_supplier(db, current_user)
+    categories = get_material_categories(db=db)
+    try:
+        draft = await extract_material_draft(
+            description=request.description,
+            context=request.context,
+            categories=categories,
+            actor_id=current_user.id,
+            runner=runner,
+        )
+    except AIOutputValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": "VALIDATION_ERROR", "message": str(exc)},
+        ) from exc
+    except (AIProviderConfigurationError, AIProviderTimeoutError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={
+                "code": "UPSTREAM_ERROR",
+                "message": "AI extraction service is temporarily unavailable.",
+            },
+        ) from exc
+    return ApiSuccessResponse(data=draft)
 
 
 def _material_response(material: MaterialPassport) -> MaterialResponse:

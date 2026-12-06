@@ -16,6 +16,7 @@ EXPECTED_OPERATIONS = {
     ("POST", "/api/v1/enquiries/{enquiry_id}/agreement"),
     ("POST", "/api/v1/enquiries/{enquiry_id}/complete"),
     ("POST", "/api/v1/materials"),
+    ("POST", "/api/v1/materials/ai/extract"),
     ("GET", "/api/v1/materials"),
     ("GET", "/api/v1/materials/{passport_id}"),
     ("PATCH", "/api/v1/materials/{passport_id}"),
