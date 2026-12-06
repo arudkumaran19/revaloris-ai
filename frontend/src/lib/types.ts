@@ -372,3 +372,265 @@ export interface ValueCalculationResult {
   status: 'ESTIMATE'
   missing_assumptions: string[]
 }
+
+export type EnquiryStatus =
+  | 'SUBMITTED'
+  | 'RECEIVED'
+  | 'UNDER_DISCUSSION'
+  | 'SAMPLE_REQUESTED'
+  | 'SAMPLE_RECEIVED'
+  | 'TECHNICAL_REVIEW'
+  | 'ACCEPTED'
+  | 'REJECTED'
+  | 'AGREEMENT_REACHED'
+  | 'COMPLETED'
+  | 'CANCELLED'
+
+export type SampleStatus = 'REQUESTED' | 'DISPATCHED' | 'RECEIVED' | 'TESTED' | 'CANCELLED'
+
+export type ExchangeStatus = 'AGREED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+
+export type ImpactVerificationStatus =
+  | 'ESTIMATED_POTENTIAL'
+  | 'EXCHANGE_RECORDED'
+  | 'BASELINE_SUPPORTED'
+
+export type LabVerificationStatus = 'PENDING_VERIFICATION' | 'APPROVED' | 'SUSPENDED' | 'REJECTED'
+
+export type VerificationRequestStatus =
+  | 'REQUESTED'
+  | 'ASSIGNED'
+  | 'SAMPLE_RECEIVED'
+  | 'IN_TESTING'
+  | 'RESULTS_SUBMITTED'
+  | 'CANCELLED'
+
+export type ReportResourceType = 'MATERIAL_PASSPORT' | 'BUSINESS' | 'BUYER_REQUIREMENT'
+
+export type ReportStatus = 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED_ACTION_TAKEN' | 'DISMISSED'
+
+export interface EnquiryCreatePayload {
+  match_id: string
+  requested_quantity: number
+  quantity_unit: QuantityUnit
+  proposed_price?: number | null
+  currency: string
+}
+
+export interface EnquiryCreateResult {
+  enquiry_id: string
+  status: EnquiryStatus
+}
+
+export interface EnquiryStatusUpdatePayload {
+  status: EnquiryStatus
+  requested_quantity?: number
+  proposed_price?: number | null
+}
+
+export interface EnquiryRecord {
+  enquiry_id: string
+  match_id: string
+  buyer_business_id: string
+  supplier_business_id: string
+  requested_quantity: DecimalLike
+  quantity_unit: QuantityUnit
+  proposed_price: DecimalLike | null
+  currency: string
+  status: EnquiryStatus
+  created_at: string
+  updated_at: string
+}
+
+export interface EnquiryListData {
+  items: EnquiryRecord[]
+}
+
+export interface SampleCreateResult {
+  sample_id: string
+  sample_reference: string
+  status: SampleStatus
+}
+
+export interface SampleRecord {
+  sample_id: string
+  enquiry_id: string
+  sample_reference: string
+  status: SampleStatus
+  dispatched_at: string | null
+  received_at: string | null
+  created_at: string
+}
+
+export interface ExchangeAgreementPayload {
+  confirmed_quantity: number
+  quantity_unit: QuantityUnit
+  agreed_price?: number | null
+  currency: string
+}
+
+export interface ExchangeCompletionPayload {
+  confirmed_quantity: number
+  quantity_unit: QuantityUnit
+  completion_date: string
+  completion_evidence_path?: string | null
+  baseline_disposal_route?: string | null
+}
+
+export interface ExchangeRecord {
+  exchange_id: string
+  enquiry_id: string
+  confirmed_quantity: DecimalLike
+  quantity_unit: QuantityUnit
+  agreed_price: DecimalLike | null
+  currency: string
+  status: ExchangeStatus
+  completion_date: string | null
+  evidence_attached: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ImpactRecord {
+  impact_record_id: string
+  material_quantity: DecimalLike
+  quantity_unit: QuantityUnit
+  baseline_disposal_route: string | null
+  evidence_attached: boolean
+  verification_status: ImpactVerificationStatus
+  created_at: string
+}
+
+export interface ExchangeCompletionResult {
+  exchange: ExchangeRecord
+  impact_record: ImpactRecord
+}
+
+export interface LabScopeEntry {
+  attribute_name: string
+  methods: string[]
+  category_codes: string[]
+}
+
+export interface LabProfileCreatePayload {
+  accreditation_reference?: string | null
+  approved_scope: LabScopeEntry[]
+}
+
+export interface LabProfileResult {
+  lab_id: string
+  verification_status: LabVerificationStatus
+}
+
+export interface VerificationRequestCreatePayload {
+  passport_id: string
+  lab_id?: string | null
+  enquiry_id?: string | null
+  requested_tests: string[]
+}
+
+export interface VerificationRequestRecord {
+  verification_request_id: string
+  passport_id: string
+  lab_id: string | null
+  enquiry_id: string | null
+  requested_tests: string[]
+  status: VerificationRequestStatus
+  assigned_at: string | null
+  sample_received_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface VerificationRequestListData {
+  items: VerificationRequestRecord[]
+}
+
+export interface LabTestResultInputPayload {
+  attribute_name: string
+  result_value?: number | null
+  result_text?: string | null
+  unit?: AttributeUnit | null
+  method: string
+  test_date: string
+}
+
+export interface LabResultsSubmissionPayload {
+  results: LabTestResultInputPayload[]
+  report_path?: string | null
+}
+
+export interface LabTestResultRecord {
+  result_id: string
+  attribute_name: string
+  result_value: DecimalLike | null
+  result_text: string | null
+  unit: AttributeUnit | null
+  method: string
+  test_date: string
+  submitted_by: string
+  created_at: string
+  report_attached: boolean
+}
+
+export interface LabResultsSubmissionResult {
+  verification_request_id: string
+  status: VerificationRequestStatus
+  results: LabTestResultRecord[]
+}
+
+export interface ReportCreatePayload {
+  resource_type: ReportResourceType
+  resource_id: string
+  reason: string
+  details?: string | null
+}
+
+export interface ReportCreateResult {
+  report_id: string
+  status: ReportStatus
+}
+
+export interface AdminReportRecord {
+  report_id: string
+  reporter_id: string
+  resource_type: ReportResourceType
+  resource_id: string
+  reason: string
+  details: string | null
+  status: ReportStatus
+  reviewed_by: string | null
+  resolution_note: string | null
+  created_at: string
+  reviewed_at: string | null
+}
+
+export interface AdminReportListData {
+  items: AdminReportRecord[]
+  total: number
+}
+
+export interface AuditLogRecord {
+  audit_log_id: string
+  actor_id: string | null
+  organisation_id: string | null
+  action: string
+  resource_type: string
+  resource_id: string | null
+  timestamp: string
+  metadata: Record<string, unknown>
+}
+
+export interface AuditLogListData {
+  items: AuditLogRecord[]
+  total: number
+}
+
+export interface AdminCategoryRecord {
+  id: string
+  code: string
+  label: string
+  description: string | null
+  parent_id: string | null
+  is_active: boolean
+}

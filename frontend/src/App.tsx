@@ -6,18 +6,12 @@ import { useAuth } from './features/auth/authContextStore'
 import { AuthGate } from './features/auth/AuthGate'
 import { OnboardingPage } from './features/businesses/OnboardingPage'
 import { CategoriesPage, OverviewPage } from './features/categories/OverviewAndCategoriesPage'
+import { EnquiriesPage } from './features/enquiries/EnquiriesPage'
+import { LabWorkspacePage } from './features/labs/LabWorkspacePage'
 import { MaterialsPage } from './features/materials/MaterialsPage'
+import { ModerationPage } from './features/moderation/ModerationPage'
 import { RequirementsPage } from './features/requirements/RequirementsPage'
 import { ValueCalculatorPage } from './features/value/ValueCalculatorPage'
-
-function UpcomingSection({ title, description }: { title: string; description: string }) {
-  return (
-    <section className="rounded-xl border border-[#d4ddd6] bg-white p-6">
-      <h1 className="text-xl font-bold text-[#132a22]">{title}</h1>
-      <p className="mt-2 text-sm text-[#4a6258]">{description}</p>
-    </section>
-  )
-}
 
 function AuthenticatedWorkspace() {
   const { isSessionLoading, isProfileLoading, session, profile, profileError, refreshProfile } =
@@ -61,33 +55,9 @@ function AuthenticatedWorkspace() {
         <Route path="/materials" element={<MaterialsPage />} />
         <Route path="/requirements" element={<RequirementsPage />} />
         <Route path="/value" element={<ValueCalculatorPage />} />
-        <Route
-          path="/enquiries"
-          element={
-            <UpcomingSection
-              title="Enquiries, samples & exchanges"
-              description="B2B enquiry negotiation, sample tracking, agreements, and completed exchanges."
-            />
-          }
-        />
-        <Route
-          path="/labs"
-          element={
-            <UpcomingSection
-              title="Laboratory verification"
-              description="Laboratory accreditation scope registration and test measurement submission."
-            />
-          }
-        />
-        <Route
-          path="/moderation"
-          element={
-            <UpcomingSection
-              title="Platform moderation"
-              description="Admin verification of pending businesses, laboratories, reports, and audit logs."
-            />
-          }
-        />
+        <Route path="/enquiries" element={<EnquiriesPage />} />
+        <Route path="/labs" element={<LabWorkspacePage />} />
+        <Route path="/moderation" element={<ModerationPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
