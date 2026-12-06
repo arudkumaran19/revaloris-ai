@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 
 from app.ai.exceptions import AIAuthorizationError, AIProviderConfigurationError
 from app.ai.schemas import ActorContext
@@ -149,10 +149,13 @@ def security_db_state() -> Iterator[dict[str, object]]:
         ]
     )
 
-    category = db.scalar(
-        select(MaterialCategory).where(MaterialCategory.code == "AGRICULTURAL_BYPRODUCT")
+    category = MaterialCategory(
+        code=f"SEC_CAT_{suffix[:8].upper()}",
+        label="Security Boundary Test Category",
+        is_active=True,
     )
-    assert category is not None
+    db.add(category)
+    db.flush()
 
     draft_passport_a = MaterialPassport(
         supplier_business_id=biz_sup_a.id,
@@ -175,7 +178,7 @@ def security_db_state() -> Iterator[dict[str, object]]:
             {
                 "attribute_name": "moisture_content",
                 "methods": ["ISO 18134-1"],
-                "category_codes": ["AGRICULTURAL_BYPRODUCT"],
+                "category_codes": [category.code],
             }
         ],
         verification_status=LabVerificationStatus.PENDING_VERIFICATION.value,
@@ -186,7 +189,7 @@ def security_db_state() -> Iterator[dict[str, object]]:
             {
                 "attribute_name": "moisture_content",
                 "methods": ["ISO 18134-1"],
-                "category_codes": ["AGRICULTURAL_BYPRODUCT"],
+                "category_codes": [category.code],
             }
         ],
         verification_status=LabVerificationStatus.APPROVED.value,
@@ -204,25 +207,27 @@ def security_db_state() -> Iterator[dict[str, object]]:
     db.add(vr_for_lab_a)
     db.commit()
 
-    yield {
-        "supplier_a": supplier_a,
-        "supplier_b": supplier_b,
-        "lab_pending_user": lab_pending_user,
-        "lab_b_user": lab_b_user,
-        "draft_passport_a": draft_passport_a,
-        "vr_for_lab_a": vr_for_lab_a,
-    }
-
-    biz_ids = [biz_sup_a.id, biz_sup_b.id, biz_lab_a.id, biz_lab_b.id]
-    user_ids = [supplier_a.id, supplier_b.id, lab_pending_user.id, lab_b_user.id]
-    db.execute(delete(VerificationRequest).where(VerificationRequest.id == vr_for_lab_a.id))
-    db.execute(delete(LabProfile).where(LabProfile.id.in_([lab_a.id, lab_b.id])))
-    db.execute(delete(MaterialPassport).where(MaterialPassport.id == draft_passport_a.id))
-    db.execute(delete(BusinessMember).where(BusinessMember.business_id.in_(biz_ids)))
-    db.execute(delete(Business).where(Business.id.in_(biz_ids)))
-    db.execute(delete(User).where(User.id.in_(user_ids)))
-    db.commit()
-    db.close()
+    try:
+        yield {
+            "supplier_a": supplier_a,
+            "supplier_b": supplier_b,
+            "lab_pending_user": lab_pending_user,
+            "lab_b_user": lab_b_user,
+            "draft_passport_a": draft_passport_a,
+            "vr_for_lab_a": vr_for_lab_a,
+        }
+    finally:
+        biz_ids = [biz_sup_a.id, biz_sup_b.id, biz_lab_a.id, biz_lab_b.id]
+        user_ids = [supplier_a.id, supplier_b.id, lab_pending_user.id, lab_b_user.id]
+        db.execute(delete(VerificationRequest).where(VerificationRequest.id == vr_for_lab_a.id))
+        db.execute(delete(LabProfile).where(LabProfile.id.in_([lab_a.id, lab_b.id])))
+        db.execute(delete(MaterialPassport).where(MaterialPassport.id == draft_passport_a.id))
+        db.execute(delete(MaterialCategory).where(MaterialCategory.id == category.id))
+        db.execute(delete(BusinessMember).where(BusinessMember.business_id.in_(biz_ids)))
+        db.execute(delete(Business).where(Business.id.in_(biz_ids)))
+        db.execute(delete(User).where(User.id.in_(user_ids)))
+        db.commit()
+        db.close()
 
 
 def test_cross_tenant_supplier_isolation_and_pending_publish_block(
