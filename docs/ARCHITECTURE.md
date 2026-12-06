@@ -27,12 +27,12 @@ AI flow:
 - AI cannot bypass application services or perform direct DB/ORM writes.
 - Frontend never queries private marketplace tables directly via Supabase PostgREST.
 - Matching and circular value calculations are deterministic Python services (`docs/MATCHING_SPEC.md`), never LLM-computed.
-- Evidence and lab report files are stored privately and accessed only via backend-authorized signed URLs.
+- Evidence upload and signed-download routes are deferred; when implemented, evidence and lab report files must be private and accessed only via backend-authorized signed URLs.
 - Audit events (`audit_logs`) are written for privileged and state-changing operations.
 - Excluded from MVP: payments/escrow, logistics dispatch, blockchain, carbon-credit marketplace, autonomous certification, ERP integrations, microservices, Kubernetes, Next.js, Redux, LangChain, and vector databases.
 
 ## Local vs Cloud Environment Topology
-- **Local development:** Local PostgreSQL 17 via `docker-compose.yml` (`localhost:5432`) + hosted development Supabase project for Auth/Storage (configured via `backend/.env` and `frontend/.env`). `supabase/config.toml` is reserved for optional local Supabase CLI policy/storage testing; Alembic (`backend/alembic/`) is the sole migration history for application tables (`supabase/migrations/README.md`).
+- **Local development:** Local PostgreSQL 17 via `docker-compose.yml` (host port `5433`, bound to localhost) + hosted development Supabase project for Auth (configured via `backend/.env` and `frontend/.env`). Evidence storage routes are not implemented. `supabase/config.toml` is reserved for optional local Supabase CLI policy/storage testing; Alembic (`backend/alembic/`) is the sole migration history for application tables (`supabase/migrations/README.md`).
 - **Deployment:** Frontend on Vercel, Backend on Render (or equivalent), PostgreSQL/Auth/Storage on Supabase, `GOOGLE_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` stored in backend host secret manager only.
 
 ## Scaling Path

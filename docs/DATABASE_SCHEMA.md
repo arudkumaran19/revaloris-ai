@@ -142,6 +142,8 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `verification_status TEXT NOT NULL` (`LabVerificationStatus`, default `PENDING_VERIFICATION`)
 - `created_at TIMESTAMPTZ NOT NULL`
 - `updated_at TIMESTAMPTZ NOT NULL`
+- CHECK: `approved_scope` is a non-empty JSON array
+- Index: `verification_status`
 
 ### `verification_requests`
 - `id UUID PK`
@@ -155,6 +157,8 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `sample_received_at TIMESTAMPTZ NULL`
 - `created_at TIMESTAMPTZ NOT NULL`
 - `updated_at TIMESTAMPTZ NOT NULL`
+- CHECK: `requested_tests` is a non-empty JSON array
+- Indexes: `passport_id`, `lab_id`, `enquiry_id`, `requested_by`, `status`
 
 ### `lab_test_results`
 - `id UUID PK`
@@ -168,9 +172,12 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `report_path TEXT NULL` (private Supabase Storage object path)
 - `submitted_by UUID NOT NULL FK -> users.id`
 - `created_at TIMESTAMPTZ NOT NULL`
+- CHECK: exactly one of `result_value` and `result_text` is non-null; numeric values require a unit
+- UNIQUE: `(verification_request_id, attribute_name)`; indexes on `verification_request_id` and `submitted_by`
 
 ### `matches`
 - `id UUID PK`
+- `matching_run_id UUID NOT NULL` (internal identifier grouping one immutable matching run; not returned in `MatchResponse`)
 - `passport_id UUID NOT NULL FK -> material_passports.id`
 - `requirement_id UUID NOT NULL FK -> buyer_requirements.id`
 - `score NUMERIC(5,2) NOT NULL` (0.00–100.00; 0.00 when `INELIGIBLE`)
@@ -179,6 +186,8 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `missing_information JSONB NOT NULL` (array of strings)
 - `explanation TEXT NULL`
 - `created_at TIMESTAMPTZ NOT NULL`
+- Unique constraint: `(matching_run_id, passport_id)`; a later run creates new rows and never overwrites prior snapshots.
+- Indexes: `matching_run_id`, `passport_id`, and `requirement_id`.
 
 ### `enquiries`
 - `id UUID PK`
@@ -192,16 +201,20 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `status TEXT NOT NULL` (`EnquiryStatus`, default `SUBMITTED`)
 - `created_at TIMESTAMPTZ NOT NULL`
 - `updated_at TIMESTAMPTZ NOT NULL`
+- Constraints: `requested_quantity > 0`; `proposed_price IS NULL OR proposed_price >= 0`; controlled `quantity_unit` and `status` values.
+- Indexes: `match_id`, `supplier_business_id`, `buyer_business_id`, and `status`.
 
 ### `samples`
 - `id UUID PK`
 - `enquiry_id UUID NOT NULL FK -> enquiries.id`
+- `verification_request_id UUID NULL FK -> verification_requests.id ON DELETE SET NULL`
 - `sample_reference TEXT UNIQUE NOT NULL`
-- `verification_request_id UUID NULL FK -> verification_requests.id`
 - `status TEXT NOT NULL` (`SampleStatus`, default `REQUESTED`)
 - `dispatched_at TIMESTAMPTZ NULL`
 - `received_at TIMESTAMPTZ NULL`
 - `created_at TIMESTAMPTZ NOT NULL`
+- Constraints: controlled `status` values; unique `sample_reference`.
+- Indexes: `enquiry_id`, `status`, `verification_request_id`; the unique reference constraint also indexes `sample_reference`.
 
 ### `exchanges`
 - `id UUID PK`
@@ -215,16 +228,22 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `completion_date DATE NULL`
 - `created_at TIMESTAMPTZ NOT NULL`
 - `updated_at TIMESTAMPTZ NOT NULL`
+- Constraints: one exchange per enquiry; positive quantity; nonnegative optional price; controlled `quantity_unit` and `status`.
+- Indexes: `status`; the unique enquiry constraint also indexes `enquiry_id`.
 
 ### `impact_records`
 - `id UUID PK`
-- `exchange_id UUID NOT NULL FK -> exchanges.id`
+- `exchange_id UUID UNIQUE NOT NULL FK -> exchanges.id`
 - `material_quantity NUMERIC NOT NULL` (> 0)
 - `quantity_unit TEXT NOT NULL` (`QuantityUnit`)
 - `baseline_disposal_route TEXT NULL`
 - `evidence_reference TEXT NULL`
 - `verification_status TEXT NOT NULL` (`ImpactVerificationStatus`, default `EXCHANGE_RECORDED`)
 - `created_at TIMESTAMPTZ NOT NULL`
+- Constraints: one impact record per exchange; positive quantity; controlled `quantity_unit` and `verification_status`.
+- Indexes: `verification_status`; the unique exchange constraint also indexes `exchange_id`.
+
+The agreement's `confirmed_quantity` is immutable after creation. Completion must report the same quantity and unit; partial completion is not supported. Completion atomically updates the exchange and enquiry and inserts the sole impact record. `EXCHANGE_RECORDED` records the attested exchange quantity only; without an approved baseline methodology and factors, it does not represent calculated or verified environmental impact.
 
 ### `reports`
 - `id UUID PK`
@@ -238,6 +257,9 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `resolution_note TEXT NULL`
 - `created_at TIMESTAMPTZ NOT NULL`
 - `reviewed_at TIMESTAMPTZ NULL`
+- Constraints: controlled `resource_type` and `status` values; non-`OPEN` reports require both `reviewed_by` and `reviewed_at`.
+- Indexes: `(status, created_at)`; `(resource_type, resource_id)`.
+- Report contents, including reasons and internal resolution notes, are readable only by platform administrators. Reports transition `OPEN → UNDER_REVIEW → RESOLVED_ACTION_TAKEN | DISMISSED`; terminal states are immutable.
 
 ### `audit_logs`
 - `id UUID PK`
@@ -248,6 +270,7 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `resource_id UUID NULL`
 - `timestamp TIMESTAMPTZ NOT NULL`
 - `metadata JSONB NOT NULL`
+- Indexes: `actor_id`, `organisation_id`, `(resource_type, resource_id)`, `timestamp`
 
 ---
 

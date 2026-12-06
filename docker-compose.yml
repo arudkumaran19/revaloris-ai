@@ -6,9 +6,9 @@ services:
     environment:
       POSTGRES_DB: revaloris
       POSTGRES_USER: revaloris
-      POSTGRES_PASSWORD: revaloris_local_only
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - revaloris_pgdata:/var/lib/postgresql/data
     healthcheck:
