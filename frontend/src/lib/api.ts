@@ -1,11 +1,27 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+import type { ApiErrorEnvelope, ApiSuccessEnvelope } from './types'
+
+const RAW_API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+export const API_BASE_URL = RAW_API_BASE_URL.replace(/\/+$/, '')
+
+export class ApiClientError extends Error {
+  readonly status: number
+  readonly code: string
+
+  constructor(message: string, status: number, code = 'UNKNOWN_ERROR') {
+    super(message)
+    this.name = 'ApiClientError'
+    this.status = status
+    this.code = code
+  }
+}
 
 export async function apiRequest<T>(
   path: string,
   accessToken: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -15,9 +31,31 @@ export async function apiRequest<T>(
   })
 
   if (!response.ok) {
-    const body = await response.json().catch(() => null)
-    throw new Error(body?.error?.message ?? `API request failed: ${response.status}`)
+    const rawBody = await response.json().catch(() => null)
+    const envelope = rawBody as Partial<ApiErrorEnvelope> | null
+    if (envelope?.error?.message) {
+      throw new ApiClientError(
+        envelope.error.message,
+        response.status,
+        envelope.error.code ?? 'API_ERROR',
+      )
+    }
+    const fallbackMessage =
+      typeof (rawBody as { detail?: unknown } | null)?.detail === 'string'
+        ? String((rawBody as { detail: string }).detail)
+        : `Request failed with status ${response.status}`
+    throw new ApiClientError(fallbackMessage, response.status, 'HTTP_ERROR')
   }
 
-  return response.json() as Promise<T>
+  const parsed = (await response.json()) as ApiSuccessEnvelope<T> | T
+  if (
+    parsed !== null &&
+    typeof parsed === 'object' &&
+    'success' in parsed &&
+    'data' in parsed &&
+    (parsed as ApiSuccessEnvelope<T>).success === true
+  ) {
+    return (parsed as ApiSuccessEnvelope<T>).data
+  }
+  return parsed as T
 }
