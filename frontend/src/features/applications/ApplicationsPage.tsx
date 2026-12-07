@@ -3,7 +3,6 @@ import { BookOpenCheck, Search } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
-import { MaterialImage } from '../../components/ui/MaterialImage'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useAuth } from '../auth/authContextStore'
 import { fetchMaterialCategories } from '../businesses/businessApi'
@@ -133,14 +132,8 @@ export function ApplicationsPage() {
           {appsQuery.data.applications.map((appItem) => (
             <article
               key={appItem.id}
-              className="group rv-card rv-interactive-card overflow-hidden flex flex-col"
+              className="rv-card rv-interactive-card flex flex-col justify-between p-5 space-y-4"
             >
-              <MaterialImage
-                title={appItem.material}
-                categoryCode={appItem.category_code}
-                aspectClass="aspect-[16/7]"
-              />
-              <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -198,7 +191,6 @@ export function ApplicationsPage() {
                     <span className="text-[#5f7068] tabular-nums">Dated {appItem.source_date}</span>
                   )}
                 </div>
-              </div>
             </article>
           ))}
         </div>

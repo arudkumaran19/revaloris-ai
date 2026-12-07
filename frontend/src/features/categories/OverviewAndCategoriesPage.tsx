@@ -1,11 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Building2,
-  CheckCircle2,
   Flag,
-  GitCompare,
-  Handshake,
-  Package,
   Search,
 } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
@@ -28,7 +24,7 @@ import { submitModerationReport } from '../moderation/moderationApi'
 import { fetchDashboardAnalytics, fetchImpactAnalytics } from './analyticsApi'
 
 export function OverviewPage() {
-  const { accessToken, profile } = useAuth()
+  const { accessToken } = useAuth()
   const { pushToast } = useToast()
 
   const [resourceType, setResourceType] = useState<ReportResourceType>('MATERIAL_PASSPORT')
@@ -89,8 +85,8 @@ export function OverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Welcome, ${profile?.full_name ?? 'Member'}`}
-        description="REVALORIS separates AI extraction drafts, supplier declarations, laboratory measurements, deterministic compatibility scores, and verified circular exchanges into distinct lifecycle states."
+        title="Operational overview"
+        description="Role-scoped circular exchange pipeline across supplier declarations, deterministic matching, completed exchanges, and moderation review."
         actions={
           <>
             <Link
@@ -142,27 +138,23 @@ export function OverviewPage() {
               label="Active Listings"
               value={dashboardQuery.data.listings_count}
               hint={`${dashboardQuery.data.active_requirements} buyer requirements`}
-              icon={<Package className="h-4 w-4" aria-hidden="true" />}
               tone="accent"
             />
             <MetricCard
               label="Match Opportunities"
               value={dashboardQuery.data.potential_matches}
               hint="Deterministic eligible & provisional"
-              icon={<GitCompare className="h-4 w-4" aria-hidden="true" />}
             />
             <MetricCard
               label="Open Enquiries"
               value={dashboardQuery.data.open_enquiries}
               hint="Active commercial evaluation flow"
-              icon={<Handshake className="h-4 w-4" aria-hidden="true" />}
               tone="warning"
             />
             <MetricCard
               label="Completed Exchanges"
               value={dashboardQuery.data.completed_exchanges}
               hint={`Est. savings ${Number(dashboardQuery.data.estimated_savings).toLocaleString()} LKR`}
-              icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
               tone="accent"
             />
           </div>
@@ -302,21 +294,32 @@ export function OverviewPage() {
         </section>
 
         <section className="rv-card p-6 space-y-3 lg:col-span-5">
-          <h2 className="text-base font-semibold text-[#14221d]">Verification trust labels</h2>
+          <h2 className="text-base font-semibold text-[#14221d]">Verification trust states</h2>
           <p className="text-xs leading-relaxed text-[#43534c]">
-            Every listing attribute, application recommendation, and match across REVALORIS uses
-            one of these exact evidence states:
+            Claims, estimates, and measurements stay isolated by provenance across every route:
           </p>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <TrustBadge variant="AI_EXTRACTED" />
-            <TrustBadge variant="SUPPLIER_DECLARED" />
-            <TrustBadge variant="EVIDENCE_ATTACHED" />
-            <TrustBadge variant="LAB_VERIFIED" />
-            <TrustBadge variant="PROVISIONAL" />
-            <TrustBadge variant="ESTIMATE" />
-            <TrustBadge variant="EXCHANGE_RECORDED" />
-            <TrustBadge variant="IMPACT_SUPPORTED" />
-          </div>
+          <dl className="divide-y divide-[#eef1ee] text-xs">
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt><TrustBadge variant="AI_EXTRACTED" /></dt>
+              <dd className="text-[#5f7068]">Draft, unconfirmed</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt><TrustBadge variant="SUPPLIER_DECLARED" /></dt>
+              <dd className="text-[#5f7068]">Commercial declaration</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt><TrustBadge variant="LAB_VERIFIED" /></dt>
+              <dd className="text-[#5f7068]">ISO method attributed</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt><TrustBadge variant="ESTIMATE" /></dt>
+              <dd className="text-[#5f7068]">Commercial support only</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt><TrustBadge variant="EXCHANGE_RECORDED" /></dt>
+              <dd className="text-[#5f7068]">Attested completion</dd>
+            </div>
+          </dl>
         </section>
       </div>
 

@@ -28,10 +28,10 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-[#e3e7e3] bg-white shadow-xs">
+    <div className="overflow-x-auto rounded-xl border border-[#e3e7e3] bg-white">
       <table className="min-w-full border-collapse text-left text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
-        <thead className="border-b border-[#e3e7e3] bg-[#f4f6f4] text-[11px] font-semibold uppercase tracking-wider text-[#5f7068]">
+        <thead className="border-b border-[#e3e7e3] bg-[#f7f8f6] text-xs font-medium text-[#5f7068]">
           <tr>
             {columns.map((col) => (
               <th
@@ -48,7 +48,7 @@ export function DataTable<T>({
           {rows.map((row) => (
             <tr
               key={getRowKey(row)}
-              className="transition-colors duration-100 hover:bg-[#f9faf9]"
+              className="transition-colors duration-100 hover:bg-[#fafbf9]"
             >
               {columns.map((col) => (
                 <td

@@ -2,16 +2,11 @@ import { useState, type FormEvent } from 'react'
 import {
   AlertCircle,
   ArrowRight,
-  Building2,
   CheckCircle2,
   Eye,
   EyeOff,
-  Factory,
-  FlaskConical,
   KeyRound,
   Leaf,
-  PackageSearch,
-  ShieldCheck,
 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { MaterialImage } from '../../components/ui/MaterialImage'
@@ -24,22 +19,22 @@ const FEEDSTOCK_SHOWCASE = [
   {
     title: 'Rice Husk Silica Feedstock',
     categoryCode: 'AG_RICE_HUSK',
-    scope: 'Bio-silica extraction, industrial boiler fuel & lightweight masonry ash',
+    scope: 'Bio-silica extraction, industrial boiler fuel & lightweight masonry ash.',
   },
   {
     title: 'Coconut Coir Pith & Fibre',
     categoryCode: 'AG_COCONUT_COIR',
-    scope: 'Horticultural growing media, geotextiles & bio-composite reinforcement',
+    scope: 'Horticultural growing media, geotextiles & bio-composite reinforcement.',
   },
   {
     title: 'Pineapple Agro-Processing Residue',
     categoryCode: 'AG_PINEAPPLE_PEEL',
-    scope: 'Pectin recovery, bromelain extraction & controlled anaerobic feedstock',
+    scope: 'Pectin recovery, bromelain extraction & controlled anaerobic feedstock.',
   },
   {
     title: 'Kiln-Dry Sawmill Wood Shavings',
     categoryCode: 'IND_WOOD_SAWDUST',
-    scope: 'Densified biomass pellets, particleboard & absorbent bedding',
+    scope: 'Densified biomass pellets, particleboard & absorbent bedding.',
   },
 ] as const
 
@@ -54,7 +49,7 @@ export function AuthGate() {
     isPasswordRecovery,
   } = useAuth()
 
-  const [mode, setMode] = useState<AuthMode>(isPasswordRecovery ? 'recovery' : 'signin')
+  const [mode, setMode] = useState<AuthMode>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -132,18 +127,15 @@ export function AuthGate() {
 
   return (
     <div className="min-h-screen bg-[#f7f8f6] text-[#14221d]">
-      {/* Sticky Enterprise Navigation */}
+      {/* Quiet Top Bar: brand + nav links + 1 quiet action + 1 primary CTA */}
       <header className="sticky top-0 z-30 border-b border-[#e3e7e3] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#164e36] text-white">
               <Leaf className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-[#14221d]">
+            <span translate="no" className="text-sm font-semibold tracking-tight text-[#14221d]">
               REVALORIS
-            </span>
-            <span className="hidden lg:inline-block whitespace-nowrap rounded-md border border-[#e3e7e3] bg-[#f7f8f6] px-2 py-0.5 text-[11px] font-medium text-[#5f7068]">
-              B2B Circular Exchange
             </span>
           </div>
 
@@ -151,23 +143,22 @@ export function AuthGate() {
             <a href="#feedstocks" className="whitespace-nowrap hover:text-[#14221d]">
               Eligible feedstocks
             </a>
-            <a href="#workflow" className="whitespace-nowrap hover:text-[#14221d]">
-              How it works
-            </a>
             <a href="#trust-tiers" className="whitespace-nowrap hover:text-[#14221d]">
               Trust model
             </a>
+            <a href="#workflow" className="whitespace-nowrap hover:text-[#14221d]">
+              Verification workflow
+            </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="whitespace-nowrap"
+          <div className="flex shrink-0 items-center gap-4">
+            <button
+              type="button"
               onClick={() => switchMode('signin')}
+              className="whitespace-nowrap text-xs font-medium text-[#43534c] hover:text-[#14221d] cursor-pointer"
             >
               Sign in
-            </Button>
+            </button>
             <Button
               variant="primary"
               size="sm"
@@ -181,74 +172,62 @@ export function AuthGate() {
       </header>
 
       <main>
-        {/* Split Hero + Access Portal */}
+        {/* Asymmetric Hero + Clean Access Portal */}
         <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-            {/* Editorial Story + Real Photography Anchor */}
             <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#c7ddd0] bg-[#eaf2ee] px-3 py-1 text-xs font-medium text-[#164e36]">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Verified circular by-product marketplace</span>
-              </div>
-
               <div className="space-y-4">
-                <h1 className="text-3xl font-semibold tracking-tight text-[#14221d] sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+                <h1 className="text-3xl font-semibold tracking-[-0.025em] text-[#14221d] sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
                   Turn Resources Into Opportunities.
                 </h1>
-                <p className="max-w-xl text-base leading-relaxed text-[#43534c]">
+                <p className="max-w-[58ch] text-base leading-relaxed text-[#43534c]">
                   REVALORIS connects industrial and agricultural suppliers, secondary-material
-                  buyers, and accredited testing laboratories through deterministic technical
-                  matching and strict evidence provenance.
+                  buyers, and accredited laboratories through deterministic compatibility matching
+                  and explicit laboratory evidence provenance.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-4">
                 <a
-                  href="#workflow"
+                  href="#feedstocks"
                   className="rv-btn inline-flex min-h-10 items-center gap-2 rounded-md border border-[#c7d1ca] bg-white px-4 py-2 text-sm font-medium text-[#14221d] hover:bg-[#f1f4f1]"
                 >
-                  <span>Explore workflow</span>
+                  <span>Inspect eligible feedstocks</span>
                   <ArrowRight className="h-4 w-4 text-[#5f7068]" aria-hidden="true" />
                 </a>
                 <a
                   href="#trust-tiers"
                   className="text-sm font-medium text-[#164e36] hover:underline"
                 >
-                  Inspect verification rules
+                  How verification works
                 </a>
               </div>
 
-              {/* Authentic Agricultural Landscape Photograph */}
-              <figure className="overflow-hidden rounded-xl border border-[#e3e7e3] bg-white shadow-xs">
-                <div className="relative aspect-[16/9] overflow-hidden bg-[#eaefeb]">
+              {/* Clean, Unobstructed Real Landscape Photography (No Text Over Photo) */}
+              <figure className="overflow-hidden rounded-xl border border-[#e3e7e3] bg-white">
+                <div className="aspect-[16/9] overflow-hidden bg-[#eaefeb]">
                   <img
                     src="/images/hero-agriculture.jpg"
-                    alt="Terraced agricultural cropland representing upstream crop cultivation and regional biomass supply chains"
+                    alt="Terraced agricultural cropland representing regional biomass cultivation and feedstock recovery"
+                    width={1400}
+                    height={906}
                     loading="eager"
                     decoding="async"
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#14221d]/85 via-[#14221d]/25 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white">
-                    <p className="text-xs font-medium uppercase tracking-wider text-white/80">
-                      Non-hazardous biomass &amp; process residues
-                    </p>
-                    <p className="mt-0.5 text-sm font-medium">
-                      Structured material passports backed by accredited testing — never inferred
-                      safety or fabricated climate claims.
-                    </p>
-                  </div>
                 </div>
-                <figcaption className="flex items-center justify-between border-t border-[#e3e7e3] bg-[#fafbf9] px-4 py-2 text-[11px] text-[#5f7068]">
-                  <span>Regional agricultural feedstock supply ecosystem</span>
-                  <span>Photo: Jialiang Gao · CC BY-SA 3.0</span>
+                <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e3e7e3] bg-[#fafbf9] px-4 py-2.5 text-xs text-[#5f7068]">
+                  <span>
+                    Agricultural and non-hazardous industrial by-product feedstock supply chains
+                  </span>
+                  <span className="font-mono text-[11px]">Jialiang Gao · CC BY-SA 3.0</span>
                 </figcaption>
               </figure>
             </div>
 
-            {/* Right Column: Enterprise Auth Portal */}
-            <div className="lg:col-span-5">
-              <div className="rv-card p-6 sm:p-8 shadow-sm">
+            {/* Split Workspace Portal */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="rv-card p-6 sm:p-7">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-lg font-semibold text-[#14221d]">{formHeading}</h2>
@@ -268,7 +247,7 @@ export function AuthGate() {
                     <p className="mt-1 leading-relaxed">
                       Define <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
                       <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> to authenticate
-                      directly with Supabase.
+                      with Supabase.
                     </p>
                   </div>
                 )}
@@ -301,12 +280,13 @@ export function AuthGate() {
                       </label>
                       <input
                         id="auth-fullname"
+                        name="fullName"
                         type="text"
                         required
                         autoComplete="name"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="e.g. Nimal Perera"
+                        placeholder="Nimal Perera…"
                         className="rv-input mt-1"
                       />
                     </div>
@@ -321,12 +301,14 @@ export function AuthGate() {
                       </label>
                       <input
                         id="auth-email"
+                        name="email"
                         type="email"
                         required
+                        spellCheck={false}
                         autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="operator@organisation.com"
+                        placeholder="operator@organisation.com…"
                         className="rv-input mt-1"
                       />
                     </div>
@@ -353,6 +335,7 @@ export function AuthGate() {
                       <div className="relative mt-1">
                         <input
                           id="auth-password"
+                          name="password"
                           type={showPassword ? 'text' : 'password'}
                           required
                           minLength={8}
@@ -361,7 +344,7 @@ export function AuthGate() {
                           }
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          placeholder="Minimum 8 characters"
+                          placeholder="Minimum 8 characters…"
                           className="rv-input pr-10"
                         />
                         <button
@@ -387,13 +370,14 @@ export function AuthGate() {
                       </label>
                       <input
                         id="auth-password-confirm"
+                        name="confirmPassword"
                         type={showPassword ? 'text' : 'password'}
                         required
                         minLength={8}
                         autoComplete="new-password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Re-enter password"
+                        placeholder="Re-enter password…"
                         className="rv-input mt-1"
                       />
                     </div>
@@ -405,7 +389,7 @@ export function AuthGate() {
                     size="lg"
                     disabled={!isConfigured}
                     isLoading={isSubmitting}
-                    loadingText="Processing..."
+                    loadingText="Processing…"
                     className="w-full"
                   >
                     {effectiveMode === 'signin'
@@ -439,47 +423,29 @@ export function AuthGate() {
                 </div>
               </div>
 
-              {/* Four Platform Roles Quick Reference */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5">
-                {[
-                  {
-                    icon: <Factory className="h-4 w-4 text-[#164e36]" aria-hidden="true" />,
-                    role: 'Suppliers',
-                    text: 'Publish drafts & passports',
-                  },
-                  {
-                    icon: <PackageSearch className="h-4 w-4 text-[#164e36]" aria-hidden="true" />,
-                    role: 'Buyers',
-                    text: 'Deterministic spec match',
-                  },
-                  {
-                    icon: <FlaskConical className="h-4 w-4 text-[#164e36]" aria-hidden="true" />,
-                    role: 'Laboratories',
-                    text: 'Append-only ISO test logs',
-                  },
-                  {
-                    icon: <Building2 className="h-4 w-4 text-[#164e36]" aria-hidden="true" />,
-                    role: 'Governance',
-                    text: 'RBAC & audit moderation',
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.role}
-                    className="flex items-start gap-2.5 rounded-lg border border-[#e3e7e3] bg-white p-3"
-                  >
-                    <div className="mt-0.5 rounded-md bg-[#eaf2ee] p-1.5">{item.icon}</div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#14221d]">{item.role}</p>
-                      <p className="text-[11px] leading-snug text-[#5f7068]">{item.text}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <dl className="rv-card grid grid-cols-2 gap-x-4 gap-y-2.5 p-4 text-xs">
+                <div>
+                  <dt className="font-medium text-[#14221d]">Suppliers</dt>
+                  <dd className="text-[#5f7068]">Material drafts &amp; COAs</dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-[#14221d]">Industrial buyers</dt>
+                  <dd className="text-[#5f7068]">Deterministic matching</dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-[#14221d]">Testing laboratories</dt>
+                  <dd className="text-[#5f7068]">ISO-attributed results</dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-[#14221d]">Governance</dt>
+                  <dd className="text-[#5f7068]">RBAC &amp; audit logs</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </section>
 
-        {/* Authentic Feedstock Photography Grid */}
+        {/* Eligible Feedstocks Gallery */}
         <section id="feedstocks" className="border-t border-[#e3e7e3] bg-white py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="max-w-2xl">
@@ -500,7 +466,7 @@ export function AuthGate() {
                 >
                   <MaterialImage title={item.title} categoryCode={item.categoryCode} />
                   <div className="p-4 space-y-1.5">
-                    <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#5f7068]">
+                    <span className="font-mono text-[11px] text-[#5f7068]">
                       {item.categoryCode}
                     </span>
                     <h3 className="text-sm font-semibold text-[#14221d]">{item.title}</h3>
@@ -512,7 +478,7 @@ export function AuthGate() {
           </div>
         </section>
 
-        {/* Trust Architecture & Laboratory Evidence Section */}
+        {/* Trust Architecture & Laboratory Verification */}
         <section id="trust-tiers" className="border-t border-[#e3e7e3] bg-[#f7f8f6] py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
@@ -521,50 +487,50 @@ export function AuthGate() {
                   <h2 className="text-xl font-semibold tracking-tight text-[#14221d]">
                     Separation of claims, drafts, and verification
                   </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#43534c]">
-                    REVALORIS never conflates unverified supplier claims or Gemini document parsing
-                    with accredited physical testing. Unknown critical attributes trigger a{' '}
+                  <p className="mt-1.5 max-w-[62ch] text-sm leading-relaxed text-[#43534c]">
+                    REVALORIS never conflates unverified supplier claims or document extraction with
+                    accredited physical testing. Unknown critical attributes trigger a{' '}
                     <span className="font-semibold text-[#8c5008]">Provisional</span> status rather
                     than automatic approval.
                   </p>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="rv-card flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="divide-y divide-[#e3e7e3] rounded-xl border border-[#e3e7e3] bg-white">
+                  <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="shrink-0">
                       <TrustBadge variant="SUPPLIER_DECLARED" />
                     </div>
                     <p className="text-xs leading-relaxed text-[#43534c] sm:text-right">
-                      Originating commercial declarations submitted by verified supplier accounts.
+                      Commercial declarations entered by verified suppliers.
                     </p>
                   </div>
-                  <div className="rv-card flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="shrink-0">
                       <TrustBadge variant="AI_EXTRACTED" />
                     </div>
                     <p className="text-xs leading-relaxed text-[#43534c] sm:text-right">
-                      Draft attributes extracted from brochures or COAs for human review — never
-                      auto-verified.
+                      Draft fields extracted from COAs for manual confirmation.
                     </p>
                   </div>
-                  <div className="rv-card flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="shrink-0">
                       <TrustBadge variant="LAB_VERIFIED" />
                     </div>
                     <p className="text-xs leading-relaxed text-[#43534c] sm:text-right">
-                      Method-attributed physical measurements appended strictly by accredited
-                      laboratories.
+                      Method-attributed physical measurements from accredited labs.
                     </p>
                   </div>
                 </div>
               </div>
 
               <div id="workflow" className="lg:col-span-5">
-                <figure className="overflow-hidden rounded-xl border border-[#e3e7e3] bg-white shadow-xs">
+                <figure className="overflow-hidden rounded-xl border border-[#e3e7e3] bg-white">
                   <div className="aspect-[16/10] overflow-hidden bg-[#eaefeb]">
                     <img
                       src="/images/lab-testing.jpg"
                       alt="Analytical chromatography instrumentation inside an accredited testing laboratory"
+                      width={1200}
+                      height={642}
                       loading="lazy"
                       decoding="async"
                       className="h-full w-full object-cover"
@@ -575,11 +541,13 @@ export function AuthGate() {
                       Method-attributed analytical verification
                     </p>
                     <p className="text-xs leading-relaxed text-[#43534c]">
-                      Deterministic weighted matching evaluates purity, technical compliance, volume,
-                      logistics proximity, economics, and source verification without black-box
-                      LLM scoring.
+                      Weighted deterministic scoring evaluates process fit, quality, volume,
+                      logistics proximity, economics, and source verification without black-box LLM
+                      scoring.
                     </p>
-                    <p className="pt-1 text-[11px] text-[#5f7068]">Photo: Martin Schaier · CC BY 4.0</p>
+                    <p className="pt-1 font-mono text-[11px] text-[#5f7068]">
+                      Martin Schaier · CC BY 4.0
+                    </p>
                   </figcaption>
                 </figure>
               </div>
@@ -590,13 +558,8 @@ export function AuthGate() {
 
       <footer className="border-t border-[#e3e7e3] bg-white py-6 text-xs text-[#5f7068]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p className="font-medium text-[#14221d]">
-            REVALORIS Circular Materials Marketplace
-          </p>
-          <p>
-            FastAPI Modular Monolith · Deterministic Matching · Photography via Wikimedia Commons
-            (CC BY-SA / CC BY / GFDL)
-          </p>
+          <p className="font-medium text-[#14221d]">REVALORIS Circular Materials Marketplace</p>
+          <p>FastAPI Modular Monolith · Deterministic Matching · Photography via Wikimedia Commons</p>
         </div>
       </footer>
     </div>

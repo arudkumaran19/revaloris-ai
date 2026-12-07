@@ -23,7 +23,7 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <header className="rv-card p-6">
+    <header className="border-b border-[#e3e7e3] pb-5">
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-xs text-[#5f7068]">
           {breadcrumbs.map((crumb, idx) => (
@@ -40,15 +40,17 @@ export function PageHeader({
           ))}
         </nav>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-[#14221d] sm:text-2xl">
+            <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#14221d] sm:text-2xl">
               {title}
             </h1>
             {badge}
           </div>
-          {description && <p className="text-sm leading-relaxed text-[#43534c]">{description}</p>}
+          {description && (
+            <p className="max-w-[68ch] text-sm leading-relaxed text-[#43534c]">{description}</p>
+          )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
