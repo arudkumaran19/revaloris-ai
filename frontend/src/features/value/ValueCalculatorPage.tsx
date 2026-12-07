@@ -12,6 +12,45 @@ import { calculateCircularValue } from './valueApi'
 
 const UNITS: QuantityUnit[] = ['KG', 'TONNE', 'LITER', 'CUBIC_METER', 'UNIT']
 
+const VALUE_SCENARIOS = [
+  {
+    label: 'Rice husk fuel',
+    conv: '45',
+    mat: '12',
+    trans: '6',
+    proc: '8',
+    test: '2',
+    hand: '1.5',
+    stor: '1',
+    yieldRatio: '0.85',
+    unit: 'KG' as QuantityUnit,
+  },
+  {
+    label: 'Wood pellet conversion',
+    conv: '52000',
+    mat: '18500',
+    trans: '5400',
+    proc: '7200',
+    test: '1500',
+    hand: '1200',
+    stor: '900',
+    yieldRatio: '0.92',
+    unit: 'TONNE' as QuantityUnit,
+  },
+  {
+    label: 'Coir media blend',
+    conv: '28',
+    mat: '9',
+    trans: '4',
+    proc: '5',
+    test: '1.5',
+    hand: '1',
+    stor: '0.8',
+    yieldRatio: '0.88',
+    unit: 'KG' as QuantityUnit,
+  },
+]
+
 export function ValueCalculatorPage() {
   const { accessToken } = useAuth()
 
@@ -42,6 +81,18 @@ export function ValueCalculatorPage() {
       }),
   })
 
+  function applyScenario(s: (typeof VALUE_SCENARIOS)[number]) {
+    setConventionalCost(s.conv)
+    setMaterialCost(s.mat)
+    setTransportCost(s.trans)
+    setProcessingCost(s.proc)
+    setTestingCost(s.test)
+    setHandlingCost(s.hand)
+    setStorageCost(s.stor)
+    setUsableYieldRatio(s.yieldRatio)
+    setUnit(s.unit)
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     calcMutation.mutate()
@@ -57,6 +108,20 @@ export function ValueCalculatorPage() {
         description="Compare total yield-adjusted alternative material cost per functional unit against your conventional input baseline. Results remain estimates based on your entered cost assumptions."
         badge={<TrustBadge variant="ESTIMATE" />}
       />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-[#5f7068]">Sample scenarios:</span>
+        {VALUE_SCENARIOS.map((scenario) => (
+          <button
+            key={scenario.label}
+            type="button"
+            onClick={() => applyScenario(scenario)}
+            className="rounded-md border border-[#d3dbd4] bg-white px-3 py-1.5 text-xs font-medium text-[#14221d] hover:bg-[#eaf2ee] hover:border-[#b8dac6] cursor-pointer"
+          >
+            {scenario.label}
+          </button>
+        ))}
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <form onSubmit={handleSubmit} className="rv-card p-6 space-y-4 lg:col-span-6">
@@ -234,9 +299,9 @@ export function ValueCalculatorPage() {
               size="md"
               leftIcon={<Calculator className="h-4 w-4" aria-hidden="true" />}
               isLoading={calcMutation.isPending}
-              loadingText="Calculating..."
+              loadingText="Calculating…"
             >
-              Run deterministic calculation
+              Calculate estimate
             </Button>
           </div>
         </form>
@@ -249,12 +314,11 @@ export function ValueCalculatorPage() {
 
           {!res ? (
             <div className="rounded-xl border border-dashed border-[#c7d1ca] bg-[#fafbf9] p-6 text-xs leading-relaxed text-[#5f7068]">
-              Submit cost and yield parameters to calculate functional-unit adjusted cost{' '}
-              <span className="font-mono font-semibold text-[#14221d]">C_a</span> and net circular
-              savings relative to your conventional input cost baseline.
+              Select a scenario or enter cost and yield parameters to calculate yield-normalised
+              alternative material costs and estimated net unit savings.
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="rv-panel-reveal space-y-4">
               <div className="rounded-xl border border-[#b8dac6] bg-[#f7fbf9] p-4">
                 <p className="text-xs font-medium text-[#5f7068]">
                   Estimated net savings per functional {res.unit}
@@ -312,7 +376,7 @@ export function ValueCalculatorPage() {
                 )
               })()}
 
-              <dl className="grid grid-cols-2 gap-3 border-t border-[#eef1ee] pt-4 text-xs">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#eef1ee] pt-4 text-xs">
                 <div>
                   <dt className="text-[#5f7068]">Total alternative input unit cost</dt>
                   <dd className="mt-0.5 font-semibold text-[#14221d] tabular-nums">

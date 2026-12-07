@@ -463,7 +463,9 @@ export function ModerationPage() {
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-[#14221d]">Moderation reports</h2>
         {resolveReportMutation.isError && <ErrorAlert error={resolveReportMutation.error} />}
-        {reportsQuery.isLoading && <LoadingState label="Loading moderation reports..." />}
+        {reportsQuery.isLoading && (
+          <LoadingState variant="table" label="Loading moderation reports…" />
+        )}
         {reportsQuery.isError && <ErrorAlert error={reportsQuery.error} />}
         {reportsQuery.data && (
           <DataTable
@@ -483,7 +485,9 @@ export function ModerationPage() {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-[#14221d]">Recent audit log events</h2>
-        {auditLogsQuery.isLoading && <LoadingState label="Loading platform audit logs..." />}
+        {auditLogsQuery.isLoading && (
+          <LoadingState variant="table" label="Loading platform audit logs…" />
+        )}
         {auditLogsQuery.isError && <ErrorAlert error={auditLogsQuery.error} />}
         {auditLogsQuery.data && (
           <DataTable

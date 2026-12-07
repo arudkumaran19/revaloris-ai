@@ -106,7 +106,9 @@ export function ApplicationsPage() {
         </div>
       </div>
 
-      {appsQuery.isLoading && <LoadingState label="Searching curated application profiles..." />}
+      {appsQuery.isLoading && (
+        <LoadingState variant="cards" label="Searching curated application profiles…" />
+      )}
       {appsQuery.isError && (
         <ErrorAlert error={appsQuery.error} onRetry={() => void appsQuery.refetch()} />
       )}

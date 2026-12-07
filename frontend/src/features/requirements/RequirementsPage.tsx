@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, GitCompare, Handshake } from 'lucide-react'
+import { Bot, GitCompare, Handshake, Plus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CircularScoreRing, CompositorBar } from '../../components/EnterprisePrimitives'
@@ -38,6 +38,7 @@ export function RequirementsPage() {
   const { pushToast } = useToast()
   const queryClient = useQueryClient()
 
+  const [showCreateForm, setShowCreateForm] = useState(false)
   const [categoryCode, setCategoryCode] = useState('AGRICULTURAL_BYPRODUCT')
   const [intendedApplication, setIntendedApplication] = useState('')
   const [requiredQuantity, setRequiredQuantity] = useState('500')
@@ -89,6 +90,7 @@ export function RequirementsPage() {
     },
     onSuccess: async () => {
       setIntendedApplication('')
+      setShowCreateForm(false)
       pushToast({ tone: 'success', title: 'Buyer requirement saved' })
       await queryClient.invalidateQueries({ queryKey: ['requirements'] })
     },
@@ -101,7 +103,7 @@ export function RequirementsPage() {
       setMatchResults(data.matches)
       pushToast({
         tone: 'info',
-        title: `Calculated ${data.matches.length} deterministic match(es)`,
+        title: `Calculated ${data.matches.length} candidate match(es)`,
       })
     },
   })
@@ -133,211 +135,236 @@ export function RequirementsPage() {
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Buyer Matching' }]}
         title="Buyer requirements &amp; matching"
         description="Listings are filtered against mandatory safety and quality gates first, then ranked deterministically by process fit, quality, volume, distance, economics, and supply consistency."
+        actions={
+          <Button
+            variant={showCreateForm ? 'outline' : 'primary'}
+            size="sm"
+            leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+            aria-expanded={showCreateForm}
+            onClick={() => setShowCreateForm((prev) => !prev)}
+          >
+            {showCreateForm ? 'Close form' : 'New requirement'}
+          </Button>
+        }
       />
 
-      <section className="rv-card p-6 space-y-4">
-        <h2 className="text-base font-semibold text-[#14221d]">Create buyer requirement</h2>
-        {createMutation.isError && <ErrorAlert error={createMutation.error} />}
+      {showCreateForm && (
+        <section className="rv-card rv-panel-reveal p-6 space-y-4">
+          <h2 className="text-base font-semibold text-[#14221d]">Create buyer requirement</h2>
+          {createMutation.isError && <ErrorAlert error={createMutation.error} />}
 
-        <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="req-cat" className="block text-xs font-medium text-[#14221d]">
-              Required category
-            </label>
-            <select
-              id="req-cat"
-              value={categoryCode}
-              onChange={(e) => setCategoryCode(e.target.value)}
-              className="rv-input mt-1"
-            >
-              {(categoriesQuery.data?.categories ?? []).length > 0 ? (
-                categoriesQuery.data!.categories.map((cat) => (
-                  <option key={cat.code} value={cat.code}>
-                    {cat.label}
-                  </option>
-                ))
-              ) : (
-                <option value="AGRICULTURAL_BYPRODUCT">AGRICULTURAL_BYPRODUCT</option>
-              )}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="req-app" className="block text-xs font-medium text-[#14221d]">
-              Intended industrial application
-            </label>
-            <input
-              id="req-app"
-              type="text"
-              required
-              minLength={2}
-              value={intendedApplication}
-              onChange={(e) => setIntendedApplication(e.target.value)}
-              placeholder="Biomass boiler feedstock"
-              className="rv-input mt-1"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
+          <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="req-qty" className="block text-xs font-medium text-[#14221d]">
-                Quantity
+              <label htmlFor="req-cat" className="block text-xs font-medium text-[#14221d]">
+                Required category
+              </label>
+              <select
+                id="req-cat"
+                value={categoryCode}
+                onChange={(e) => setCategoryCode(e.target.value)}
+                className="rv-input mt-1"
+              >
+                {(categoriesQuery.data?.categories ?? []).length > 0 ? (
+                  categoriesQuery.data!.categories.map((cat) => (
+                    <option key={cat.code} value={cat.code}>
+                      {cat.label}
+                    </option>
+                  ))
+                ) : (
+                  <option value="AGRICULTURAL_BYPRODUCT">AGRICULTURAL_BYPRODUCT</option>
+                )}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="req-app" className="block text-xs font-medium text-[#14221d]">
+                Intended industrial application
               </label>
               <input
-                id="req-qty"
-                type="number"
+                id="req-app"
+                type="text"
                 required
-                min="0.01"
-                step="any"
-                value={requiredQuantity}
-                onChange={(e) => setRequiredQuantity(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
+                minLength={2}
+                value={intendedApplication}
+                onChange={(e) => setIntendedApplication(e.target.value)}
+                placeholder="Biomass boiler feedstock…"
+                className="rv-input mt-1"
               />
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label htmlFor="req-qty" className="block text-xs font-medium text-[#14221d]">
+                  Quantity
+                </label>
+                <input
+                  id="req-qty"
+                  type="number"
+                  required
+                  min="0.01"
+                  step="any"
+                  value={requiredQuantity}
+                  onChange={(e) => setRequiredQuantity(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
+              <div>
+                <label htmlFor="req-unit" className="block text-xs font-medium text-[#14221d]">
+                  Unit
+                </label>
+                <select
+                  id="req-unit"
+                  value={quantityUnit}
+                  onChange={(e) => setQuantityUnit(e.target.value as QuantityUnit)}
+                  className="rv-input mt-1"
+                >
+                  {UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="req-freq" className="block text-xs font-medium text-[#14221d]">
+                  Frequency
+                </label>
+                <select
+                  id="req-freq"
+                  value={frequency}
+                  onChange={(e) => setFrequency(e.target.value as AvailabilityFrequency)}
+                  className="rv-input mt-1"
+                >
+                  {FREQUENCIES.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="req-moisture" className="block text-xs font-medium text-[#14221d]">
+                  Max moisture %
+                </label>
+                <input
+                  id="req-moisture"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value={maxMoisture}
+                  onChange={(e) => setMaxMoisture(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
+              <div>
+                <label htmlFor="req-district" className="block text-xs font-medium text-[#14221d]">
+                  Preferred district
+                </label>
+                <input
+                  id="req-district"
+                  type="text"
+                  value={preferredDistrict}
+                  onChange={(e) => setPreferredDistrict(e.target.value)}
+                  placeholder="Kurunegala…"
+                  className="rv-input mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label htmlFor="req-conv" className="block text-xs font-medium text-[#14221d]">
+                  Conventional cost
+                </label>
+                <input
+                  id="req-conv"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={conventionalCost}
+                  onChange={(e) => setConventionalCost(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
+              <div>
+                <label htmlFor="req-budget" className="block text-xs font-medium text-[#14221d]">
+                  Budget / unit
+                </label>
+                <input
+                  id="req-budget"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={budgetPerUnit}
+                  onChange={(e) => setBudgetPerUnit(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
+              <div>
+                <label htmlFor="req-curr" className="block text-xs font-medium text-[#14221d]">
+                  Currency
+                </label>
+                <input
+                  id="req-curr"
+                  type="text"
+                  maxLength={3}
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value.toUpperCase())}
+                  className="rv-input mt-1 uppercase"
+                />
+              </div>
+            </div>
+
             <div>
-              <label htmlFor="req-unit" className="block text-xs font-medium text-[#14221d]">
-                Unit
+              <label htmlFor="req-status" className="block text-xs font-medium text-[#14221d]">
+                Initial status
               </label>
               <select
-                id="req-unit"
-                value={quantityUnit}
-                onChange={(e) => setQuantityUnit(e.target.value as QuantityUnit)}
+                id="req-status"
+                value={reqStatus}
+                onChange={(e) => setReqStatus(e.target.value as RequirementStatus)}
                 className="rv-input mt-1"
               >
-                {UNITS.map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
+                <option value="ACTIVE">ACTIVE (requires verified ACTIVE buyer business)</option>
+                <option value="DRAFT">DRAFT (allowed while business is pending)</option>
               </select>
             </div>
-            <div>
-              <label htmlFor="req-freq" className="block text-xs font-medium text-[#14221d]">
-                Frequency
-              </label>
-              <select
-                id="req-freq"
-                value={frequency}
-                onChange={(e) => setFrequency(e.target.value as AvailabilityFrequency)}
-                className="rv-input mt-1"
+
+            <div className="sm:col-span-2 flex justify-end gap-2">
+              <Button variant="outline" size="md" onClick={() => setShowCreateForm(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                isLoading={createMutation.isPending}
+                loadingText="Saving requirement…"
               >
-                {FREQUENCIES.map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-              </select>
+                Save requirement
+              </Button>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label htmlFor="req-moisture" className="block text-xs font-medium text-[#14221d]">
-                Max moisture %
-              </label>
-              <input
-                id="req-moisture"
-                type="number"
-                min="0"
-                max="100"
-                step="0.1"
-                value={maxMoisture}
-                onChange={(e) => setMaxMoisture(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
-            </div>
-            <div>
-              <label htmlFor="req-district" className="block text-xs font-medium text-[#14221d]">
-                Preferred district
-              </label>
-              <input
-                id="req-district"
-                type="text"
-                value={preferredDistrict}
-                onChange={(e) => setPreferredDistrict(e.target.value)}
-                placeholder="Kurunegala"
-                className="rv-input mt-1"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label htmlFor="req-conv" className="block text-xs font-medium text-[#14221d]">
-                Conventional cost
-              </label>
-              <input
-                id="req-conv"
-                type="number"
-                min="0"
-                step="any"
-                value={conventionalCost}
-                onChange={(e) => setConventionalCost(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
-            </div>
-            <div>
-              <label htmlFor="req-budget" className="block text-xs font-medium text-[#14221d]">
-                Budget / unit
-              </label>
-              <input
-                id="req-budget"
-                type="number"
-                min="0"
-                step="any"
-                value={budgetPerUnit}
-                onChange={(e) => setBudgetPerUnit(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
-            </div>
-            <div>
-              <label htmlFor="req-curr" className="block text-xs font-medium text-[#14221d]">
-                Currency
-              </label>
-              <input
-                id="req-curr"
-                type="text"
-                maxLength={3}
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-                className="rv-input mt-1 uppercase"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="req-status" className="block text-xs font-medium text-[#14221d]">
-              Initial status
-            </label>
-            <select
-              id="req-status"
-              value={reqStatus}
-              onChange={(e) => setReqStatus(e.target.value as RequirementStatus)}
-              className="rv-input mt-1"
-            >
-              <option value="ACTIVE">ACTIVE (requires verified ACTIVE buyer business)</option>
-              <option value="DRAFT">DRAFT (allowed while business is pending)</option>
-            </select>
-          </div>
-
-          <div className="sm:col-span-2 flex justify-end">
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              isLoading={createMutation.isPending}
-              loadingText="Saving requirement..."
-            >
-              Save requirement
-            </Button>
-          </div>
-        </form>
-      </section>
+          </form>
+        </section>
+      )}
 
       <section className="space-y-4">
-        <h2 className="text-base font-semibold text-[#14221d]">Your buyer requirements</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-[#14221d]">Your buyer requirements</h2>
+          {requirementsQuery.data && (
+            <span className="text-xs font-medium text-[#5f7068] tabular-nums">
+              {requirementsQuery.data.items.length} saved
+            </span>
+          )}
+        </div>
         {matchMutation.isError && <ErrorAlert error={matchMutation.error} />}
-        {requirementsQuery.isLoading && <LoadingState label="Loading requirements..." />}
+        {requirementsQuery.isLoading && (
+          <LoadingState variant="cards" label="Loading requirements…" />
+        )}
         {requirementsQuery.isError && (
           <ErrorAlert
             error={requirementsQuery.error}
@@ -347,7 +374,12 @@ export function RequirementsPage() {
         {requirementsQuery.data && requirementsQuery.data.items.length === 0 && (
           <EmptyState
             title="No buyer requirements saved yet"
-            description="Create a buyer requirement above to calculate deterministic candidate material matches."
+            description="Create a buyer requirement to calculate ranked compatibility matches."
+            action={
+              <Button variant="primary" size="sm" onClick={() => setShowCreateForm(true)}>
+                New requirement
+              </Button>
+            }
           />
         )}
         {requirementsQuery.data && requirementsQuery.data.items.length > 0 && (
@@ -355,7 +387,7 @@ export function RequirementsPage() {
             {requirementsQuery.data.items.map((req) => (
               <article key={req.requirement_id} className="rv-card p-5 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-base font-semibold text-[#14221d]">
                       {req.intended_application}
                     </h3>
@@ -379,7 +411,7 @@ export function RequirementsPage() {
                     disabled={matchMutation.isPending}
                     onClick={() => matchMutation.mutate(req.requirement_id)}
                   >
-                    Calculate deterministic matches
+                    Calculate matches
                   </Button>
                 </div>
               </article>
@@ -389,7 +421,7 @@ export function RequirementsPage() {
       </section>
 
       {selectedReqId && (
-        <section className="space-y-4">
+        <section className="rv-panel-reveal space-y-4">
           <h2 className="text-base font-semibold text-[#14221d]">
             Candidate matches ({matchResults.length})
           </h2>
@@ -404,14 +436,14 @@ export function RequirementsPage() {
               {matchResults.map((match) => (
                 <article key={match.match_id} className="rv-card rv-interactive-card p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 min-w-0">
                       <CircularScoreRing
                         score={Number(match.score)}
                         label="Score"
                         size={72}
                         isProvisional={match.eligibility !== 'ELIGIBLE'}
                       />
-                      <div className="space-y-1.5">
+                      <div className="min-w-0 space-y-1.5">
                         <div className="text-xs font-medium text-[#5f7068] tabular-nums">
                           Deterministic compatibility:{' '}
                           <span className="font-semibold text-[#14221d]">
@@ -436,7 +468,7 @@ export function RequirementsPage() {
                         size="sm"
                         leftIcon={<Bot className="h-3.5 w-3.5" aria-hidden="true" />}
                         isLoading={explainingMatchId === match.match_id}
-                        loadingText="Generating explanation..."
+                        loadingText="Generating explanation…"
                         onClick={() => explainMutation.mutate(match.match_id)}
                       >
                         Explain match with AI
@@ -470,14 +502,14 @@ export function RequirementsPage() {
                   </div>
 
                   {match.missing_information.length > 0 && (
-                    <div className="rounded-lg border border-[#f0d2a2] bg-[#fef7ec] p-3 text-xs text-[#8c5008]">
+                    <div className="rounded-lg border border-[#f0d2a2] bg-[#fef7ec] p-3 text-xs text-[#8c5008] break-words">
                       <span className="font-semibold">Missing evidence / info:</span>{' '}
                       {match.missing_information.join(', ')}
                     </div>
                   )}
 
                   {match.explanation && (
-                    <div className="rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-3.5 text-xs leading-relaxed text-[#43534c]">
+                    <div className="rv-panel-reveal rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-3.5 text-xs leading-relaxed text-[#43534c]">
                       <p className="mb-1 font-semibold text-[#14221d]">
                         AI explanation (read-only)
                       </p>

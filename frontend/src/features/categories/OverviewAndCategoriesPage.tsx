@@ -1,9 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import {
-  Building2,
-  Flag,
-  Search,
-} from 'lucide-react'
+import { Building2, ChevronDown, Flag, Search } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -27,6 +23,7 @@ export function OverviewPage() {
   const { accessToken } = useAuth()
   const { pushToast } = useToast()
 
+  const [reportOpen, setReportOpen] = useState(false)
   const [resourceType, setResourceType] = useState<ReportResourceType>('MATERIAL_PASSPORT')
   const [resourceId, setResourceId] = useState('')
   const [reportReason, setReportReason] = useState('')
@@ -101,12 +98,6 @@ export function OverviewPage() {
             >
               Manage organisations
             </Link>
-            <Link
-              to="/categories"
-              className="rv-btn inline-flex min-h-10 items-center justify-center rounded-md border border-[#c7d1ca] bg-white px-4 py-2 text-sm font-medium text-[#14221d] hover:bg-[#f1f4f1]"
-            >
-              Taxonomy
-            </Link>
           </>
         }
       />
@@ -119,13 +110,15 @@ export function OverviewPage() {
               Operational summary
             </h2>
             <p className="text-xs text-[#5f7068]">
-              Role-scoped pipeline totals; estimated savings strictly exclude uncompleted enquiries.
+              Role-scoped pipeline totals; estimated savings exclude uncompleted enquiries.
             </p>
           </div>
           <TrustBadge variant={dashboardQuery.data?.savings_status ?? 'ESTIMATE'} />
         </div>
 
-        {dashboardQuery.isLoading && <LoadingState label="Loading operational metrics..." />}
+        {dashboardQuery.isLoading && (
+          <LoadingState variant="metrics" label="Loading operational metrics…" />
+        )}
         {dashboardQuery.isError && (
           <ErrorAlert
             error={dashboardQuery.error}
@@ -143,7 +136,7 @@ export function OverviewPage() {
             <MetricCard
               label="Match Opportunities"
               value={dashboardQuery.data.potential_matches}
-              hint="Deterministic eligible & provisional"
+              hint="Eligible & provisional matches"
             />
             <MetricCard
               label="Open Enquiries"
@@ -162,24 +155,21 @@ export function OverviewPage() {
       </section>
 
       {/* Circular Volume & Impact Separation */}
-      <section
-        aria-labelledby="impact-analytics-heading"
-        className="rv-card p-6 space-y-5"
-      >
+      <section aria-labelledby="impact-analytics-heading" className="rv-card p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="impact-analytics-heading" className="text-base font-semibold text-[#14221d]">
               Circular volume &amp; impact separation
             </h2>
             <p className="text-xs text-[#5f7068]">
-              Distinguishes registered supply, deterministic matches, completed exchanges, and
+              Distinguishes registered supply, matched volume, completed exchanges, and
               baseline-supported diversion.
             </p>
           </div>
           <TrustBadge variant="EXCHANGE_RECORDED" />
         </div>
 
-        {impactQuery.isLoading && <LoadingState label="Loading circular impact totals..." />}
+        {impactQuery.isLoading && <LoadingState label="Loading circular impact totals…" />}
         {impactQuery.isError && <ErrorAlert error={impactQuery.error} />}
         {impactQuery.data &&
           (() => {
@@ -192,12 +182,8 @@ export function OverviewPage() {
             return (
               <div className="grid items-center gap-6 lg:grid-cols-12">
                 <div className="flex items-center gap-4 rounded-xl border border-[#e3e7e3] bg-[#fafbf9] p-4 lg:col-span-5">
-                  <CircularScoreRing
-                    score={exchangeRate}
-                    label="Rate"
-                    size={84}
-                  />
-                  <div className="space-y-1">
+                  <CircularScoreRing score={exchangeRate} label="Rate" size={84} />
+                  <div className="min-w-0 space-y-1">
                     <p className="text-xs font-medium text-[#5f7068]">Completed exchange volume</p>
                     <p className="text-xl font-semibold text-[#14221d] tabular-nums">
                       {completed.toLocaleString()} units
@@ -243,7 +229,7 @@ export function OverviewPage() {
           })()}
       </section>
 
-      {/* Two-Column Split: Memberships & Verification Trust Labels */}
+      {/* Two-Column Split: Memberships & Verification Trust States */}
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="rv-card p-6 space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between gap-2">
@@ -257,7 +243,7 @@ export function OverviewPage() {
               Manage
             </Link>
           </div>
-          {businessesQuery.isLoading && <LoadingState label="Checking your business status..." />}
+          {businessesQuery.isLoading && <LoadingState label="Checking organisation status…" />}
           {businessesQuery.isError && <ErrorAlert error={businessesQuery.error} />}
           {businessesQuery.data && businessesQuery.data.businesses.length === 0 && (
             <EmptyState
@@ -280,8 +266,8 @@ export function OverviewPage() {
                   key={biz.business_id}
                   className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                 >
-                  <div>
-                    <p className="text-sm font-semibold text-[#14221d]">{biz.legal_name}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#14221d]">{biz.legal_name}</p>
                     <p className="text-xs text-[#5f7068]">
                       {biz.business_roles.join(', ')} · {biz.district}
                     </p>
@@ -299,123 +285,156 @@ export function OverviewPage() {
             Claims, estimates, and measurements stay isolated by provenance across every route:
           </p>
           <dl className="divide-y divide-[#eef1ee] text-xs">
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt><TrustBadge variant="AI_EXTRACTED" /></dt>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <dt>
+                <TrustBadge variant="AI_EXTRACTED" />
+              </dt>
               <dd className="text-[#5f7068]">Draft, unconfirmed</dd>
             </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt><TrustBadge variant="SUPPLIER_DECLARED" /></dt>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <dt>
+                <TrustBadge variant="SUPPLIER_DECLARED" />
+              </dt>
               <dd className="text-[#5f7068]">Commercial declaration</dd>
             </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt><TrustBadge variant="LAB_VERIFIED" /></dt>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <dt>
+                <TrustBadge variant="LAB_VERIFIED" />
+              </dt>
               <dd className="text-[#5f7068]">ISO method attributed</dd>
             </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt><TrustBadge variant="ESTIMATE" /></dt>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <dt>
+                <TrustBadge variant="ESTIMATE" />
+              </dt>
               <dd className="text-[#5f7068]">Commercial support only</dd>
             </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt><TrustBadge variant="EXCHANGE_RECORDED" /></dt>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <dt>
+                <TrustBadge variant="EXCHANGE_RECORDED" />
+              </dt>
               <dd className="text-[#5f7068]">Attested completion</dd>
             </div>
           </dl>
         </section>
       </div>
 
-      {/* Report Suspicious Item */}
-      <section aria-labelledby="report-concern-heading" className="rv-card p-6 space-y-4">
-        <div className="flex items-start gap-2.5">
-          <Flag className="mt-0.5 h-4 w-4 text-[#8c5008]" aria-hidden="true" />
-          <div>
-            <h2 id="report-concern-heading" className="text-base font-semibold text-[#14221d]">
-              Report suspicious listing, business, or requirement
-            </h2>
-            <p className="mt-1 text-xs text-[#5f7068]">
-              Submitted concerns enter moderation review and are logged for compliance follow-up.
-            </p>
+      {/* Collapsible Moderation Report Disclosure */}
+      <section aria-labelledby="report-concern-heading" className="rv-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <Flag className="mt-0.5 h-4 w-4 shrink-0 text-[#8c5008]" aria-hidden="true" />
+            <div>
+              <h2 id="report-concern-heading" className="text-base font-semibold text-[#14221d]">
+                Report suspicious listing, business, or requirement
+              </h2>
+              <p className="mt-0.5 text-xs text-[#5f7068]">
+                Flag unverified claims or prohibited materials for moderator review.
+              </p>
+            </div>
           </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            aria-expanded={reportOpen}
+            rightIcon={
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                  reportOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            }
+            onClick={() => setReportOpen((prev) => !prev)}
+          >
+            {reportOpen ? 'Hide report form' : 'Report a concern'}
+          </Button>
         </div>
 
         {reportBanner && (
           <div
             role="status"
-            className="rounded-lg border border-[#b8dac6] bg-[#ecf6f0] p-3 text-xs text-[#145338]"
+            className="mt-4 rounded-lg border border-[#b8dac6] bg-[#ecf6f0] p-3 text-xs text-[#145338]"
           >
             {reportBanner}
           </div>
         )}
-        {reportMutation.isError && <ErrorAlert error={reportMutation.error} />}
 
-        <form onSubmit={handleReportSubmit} className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="rep-type" className="block text-xs font-medium text-[#14221d]">
-              Resource type
-            </label>
-            <select
-              id="rep-type"
-              value={resourceType}
-              onChange={(e) => setResourceType(e.target.value as ReportResourceType)}
-              className="rv-input mt-1"
-            >
-              <option value="MATERIAL_PASSPORT">Material listing</option>
-              <option value="BUSINESS">Organisation</option>
-              <option value="BUYER_REQUIREMENT">Buyer requirement</option>
-            </select>
+        {reportOpen && (
+          <div className="rv-panel-reveal mt-5 border-t border-[#eef1ee] pt-5 space-y-4">
+            {reportMutation.isError && <ErrorAlert error={reportMutation.error} />}
+            <form onSubmit={handleReportSubmit} className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="rep-type" className="block text-xs font-medium text-[#14221d]">
+                  Resource type
+                </label>
+                <select
+                  id="rep-type"
+                  value={resourceType}
+                  onChange={(e) => setResourceType(e.target.value as ReportResourceType)}
+                  className="rv-input mt-1"
+                >
+                  <option value="MATERIAL_PASSPORT">Material listing</option>
+                  <option value="BUSINESS">Organisation</option>
+                  <option value="BUYER_REQUIREMENT">Buyer requirement</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="rep-id" className="block text-xs font-medium text-[#14221d]">
+                  Reference ID
+                </label>
+                <input
+                  id="rep-id"
+                  type="text"
+                  required
+                  spellCheck={false}
+                  value={resourceId}
+                  onChange={(e) => setResourceId(e.target.value)}
+                  placeholder="Listing or organisation ID…"
+                  className="rv-input mt-1 font-mono text-xs"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="rep-reason" className="block text-xs font-medium text-[#14221d]">
+                  Reason
+                </label>
+                <input
+                  id="rep-reason"
+                  type="text"
+                  required
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  placeholder="Misleading certification claim or restricted hazardous stream…"
+                  className="rv-input mt-1"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="rep-details" className="block text-xs font-medium text-[#14221d]">
+                  Supporting details (optional)
+                </label>
+                <input
+                  id="rep-details"
+                  type="text"
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  className="rv-input mt-1"
+                />
+              </div>
+              <div className="sm:col-span-2 flex justify-end">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  isLoading={reportMutation.isPending}
+                  loadingText="Submitting…"
+                >
+                  Submit moderation report
+                </Button>
+              </div>
+            </form>
           </div>
-          <div>
-            <label htmlFor="rep-id" className="block text-xs font-medium text-[#14221d]">
-              Reference ID
-            </label>
-            <input
-              id="rep-id"
-              type="text"
-              required
-              spellCheck={false}
-              value={resourceId}
-              onChange={(e) => setResourceId(e.target.value)}
-              placeholder="Listing or organisation ID…"
-              className="rv-input mt-1 font-mono text-xs"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="rep-reason" className="block text-xs font-medium text-[#14221d]">
-              Reason
-            </label>
-            <input
-              id="rep-reason"
-              type="text"
-              required
-              value={reportReason}
-              onChange={(e) => setReportReason(e.target.value)}
-              placeholder="Misleading certification claim or restricted hazardous stream"
-              className="rv-input mt-1"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="rep-details" className="block text-xs font-medium text-[#14221d]">
-              Supporting details (optional)
-            </label>
-            <input
-              id="rep-details"
-              type="text"
-              value={reportDetails}
-              onChange={(e) => setReportDetails(e.target.value)}
-              className="rv-input mt-1"
-            />
-          </div>
-          <div className="sm:col-span-2 flex justify-end">
-            <Button
-              type="submit"
-              variant="outline"
-              size="sm"
-              isLoading={reportMutation.isPending}
-              loadingText="Submitting report..."
-            >
-              Submit moderation report
-            </Button>
-          </div>
-        </form>
+        )}
       </section>
     </div>
   )
@@ -444,7 +463,9 @@ export function CategoriesPage() {
     {
       key: 'code',
       header: 'Category code',
-      render: (cat) => <span className="font-mono font-medium text-[#14221d]">{cat.code}</span>,
+      render: (cat) => (
+        <span className="font-mono font-medium text-[#14221d] whitespace-nowrap">{cat.code}</span>
+      ),
     },
     {
       key: 'label',
@@ -483,14 +504,14 @@ export function CategoriesPage() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search code or label..."
+              placeholder="Search code or label…"
               className="rv-input pl-9"
             />
           </div>
         }
       />
 
-      {categoriesQuery.isLoading && <LoadingState label="Loading active taxonomy..." />}
+      {categoriesQuery.isLoading && <LoadingState variant="table" label="Loading active taxonomy…" />}
       {categoriesQuery.isError && (
         <ErrorAlert
           error={categoriesQuery.error}

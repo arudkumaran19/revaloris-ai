@@ -18,6 +18,8 @@ import {
   submitLabResults,
 } from './labsApi'
 
+type LabTab = 'queue' | 'requests_scope'
+
 const ATTR_UNITS: AttributeUnit[] = [
   'PERCENT',
   'MJ_PER_KG',
@@ -36,6 +38,7 @@ export function LabWorkspacePage() {
   const queryClient = useQueryClient()
   const hasLabRole = profile?.memberships.some((m) => m.role === 'LABORATORY') ?? false
 
+  const [activeTab, setActiveTab] = useState<LabTab>(hasLabRole ? 'queue' : 'requests_scope')
   const [accreditationRef, setAccreditationRef] = useState('')
   const [scopeAttr, setScopeAttr] = useState('moisture_content')
   const [scopeMethods, setScopeMethods] = useState('ISO 18134-1, Oven Drying')
@@ -170,7 +173,7 @@ export function LabWorkspacePage() {
         badge={<TrustBadge variant="LAB_VERIFIED" />}
       />
 
-      {/* Real Analytical QC Visual Header */}
+      {/* Analytical QC Reference Header */}
       <figure className="rv-card overflow-hidden grid md:grid-cols-12">
         <div className="md:col-span-4">
           <MaterialImage
@@ -197,149 +200,188 @@ export function LabWorkspacePage() {
         </figcaption>
       </figure>
 
+      {hasLabRole && (
+        <div
+          role="tablist"
+          aria-label="Laboratory workspace sections"
+          className="inline-flex flex-wrap gap-1 rounded-lg border border-[#e3e7e3] bg-white p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'queue'}
+            onClick={() => setActiveTab('queue')}
+            className={`rounded-md px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'queue'
+                ? 'bg-[#164e36] text-white'
+                : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
+            }`}
+          >
+            Assigned queue &amp; submit results
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'requests_scope'}
+            onClick={() => setActiveTab('requests_scope')}
+            className={`rounded-md px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'requests_scope'
+                ? 'bg-[#164e36] text-white'
+                : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
+            }`}
+          >
+            Lab scope &amp; request verification
+          </button>
+        </div>
+      )}
+
       {banner && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-xl border border-[#b8dac6] bg-[#ecf6f0] p-4 text-xs font-medium text-[#145338]"
+          className="rv-panel-reveal flex items-center gap-2 rounded-xl border border-[#b8dac6] bg-[#ecf6f0] p-4 text-xs font-medium text-[#145338]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0 text-[#164e36]" aria-hidden="true" />
           <span>{banner}</span>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rv-card p-6 space-y-4 lg:col-span-6">
-          <h2 className="text-base font-semibold text-[#14221d]">
-            Register testing laboratory scope
-          </h2>
-          {profileMutation.isError && <ErrorAlert error={profileMutation.error} />}
-          <form onSubmit={handleProfileSubmit} className="space-y-3">
-            <div>
-              <label htmlFor="lab-accred" className="block text-xs font-medium text-[#14221d]">
-                Accreditation reference (e.g. SLAB-ISO-17025)
-              </label>
-              <input
-                id="lab-accred"
-                type="text"
-                value={accreditationRef}
-                onChange={(e) => setAccreditationRef(e.target.value)}
-                className="rv-input mt-1"
-              />
-            </div>
-            <div>
-              <label htmlFor="lab-attr" className="block text-xs font-medium text-[#14221d]">
-                Tested attribute name
-              </label>
-              <input
-                id="lab-attr"
-                type="text"
-                required
-                value={scopeAttr}
-                onChange={(e) => setScopeAttr(e.target.value)}
-                className="rv-input mt-1"
-              />
-            </div>
-            <div>
-              <label htmlFor="lab-methods" className="block text-xs font-medium text-[#14221d]">
-                Approved methods (comma-separated)
-              </label>
-              <input
-                id="lab-methods"
-                type="text"
-                required
-                value={scopeMethods}
-                onChange={(e) => setScopeMethods(e.target.value)}
-                className="rv-input mt-1"
-              />
-            </div>
-            <div>
-              <label htmlFor="lab-cats" className="block text-xs font-medium text-[#14221d]">
-                Supported category codes (comma-separated)
-              </label>
-              <input
-                id="lab-cats"
-                type="text"
-                required
-                value={scopeCategories}
-                onChange={(e) => setScopeCategories(e.target.value)}
-                className="rv-input mt-1 font-mono text-xs"
-              />
-            </div>
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              isLoading={profileMutation.isPending}
-              loadingText="Registering scope..."
-            >
-              Submit lab profile
-            </Button>
-          </form>
-        </section>
+      {(!hasLabRole || activeTab === 'requests_scope') && (
+        <div className="rv-panel-reveal grid gap-6 lg:grid-cols-12">
+          <section className="rv-card p-6 space-y-4 lg:col-span-6">
+            <h2 className="text-base font-semibold text-[#14221d]">
+              Register testing laboratory scope
+            </h2>
+            {profileMutation.isError && <ErrorAlert error={profileMutation.error} />}
+            <form onSubmit={handleProfileSubmit} className="space-y-3">
+              <div>
+                <label htmlFor="lab-accred" className="block text-xs font-medium text-[#14221d]">
+                  Accreditation reference (e.g. SLAB-ISO-17025)
+                </label>
+                <input
+                  id="lab-accred"
+                  type="text"
+                  value={accreditationRef}
+                  onChange={(e) => setAccreditationRef(e.target.value)}
+                  className="rv-input mt-1"
+                />
+              </div>
+              <div>
+                <label htmlFor="lab-attr" className="block text-xs font-medium text-[#14221d]">
+                  Tested attribute name
+                </label>
+                <input
+                  id="lab-attr"
+                  type="text"
+                  required
+                  value={scopeAttr}
+                  onChange={(e) => setScopeAttr(e.target.value)}
+                  className="rv-input mt-1"
+                />
+              </div>
+              <div>
+                <label htmlFor="lab-methods" className="block text-xs font-medium text-[#14221d]">
+                  Approved methods (comma-separated)
+                </label>
+                <input
+                  id="lab-methods"
+                  type="text"
+                  required
+                  value={scopeMethods}
+                  onChange={(e) => setScopeMethods(e.target.value)}
+                  className="rv-input mt-1"
+                />
+              </div>
+              <div>
+                <label htmlFor="lab-cats" className="block text-xs font-medium text-[#14221d]">
+                  Supported category codes (comma-separated)
+                </label>
+                <input
+                  id="lab-cats"
+                  type="text"
+                  required
+                  value={scopeCategories}
+                  onChange={(e) => setScopeCategories(e.target.value)}
+                  className="rv-input mt-1 font-mono text-xs"
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                isLoading={profileMutation.isPending}
+                loadingText="Registering scope…"
+              >
+                Submit lab profile
+              </Button>
+            </form>
+          </section>
 
-        <section className="rv-card p-6 space-y-4 lg:col-span-6">
-          <h2 className="text-base font-semibold text-[#14221d]">Request material verification</h2>
-          {createReqMutation.isError && <ErrorAlert error={createReqMutation.error} />}
-          <form onSubmit={handleReqSubmit} className="space-y-3">
-            <div>
-              <label htmlFor="vr-passport" className="block text-xs font-medium text-[#14221d]">
-                Material passport UUID
-              </label>
-              <input
-                id="vr-passport"
-                type="text"
-                required
-                value={reqPassportId}
-                onChange={(e) => setReqPassportId(e.target.value)}
-                placeholder="UUID of published/owned passport"
-                className="rv-input mt-1 font-mono text-xs"
-              />
-            </div>
-            <div>
-              <label htmlFor="vr-lab" className="block text-xs font-medium text-[#14221d]">
-                Approved Lab UUID (optional; leave blank for admin assignment)
-              </label>
-              <input
-                id="vr-lab"
-                type="text"
-                value={reqLabId}
-                onChange={(e) => setReqLabId(e.target.value)}
-                className="rv-input mt-1 font-mono text-xs"
-              />
-            </div>
-            <div>
-              <label htmlFor="vr-tests" className="block text-xs font-medium text-[#14221d]">
-                Requested test attributes (comma-separated)
-              </label>
-              <input
-                id="vr-tests"
-                type="text"
-                required
-                value={reqTests}
-                onChange={(e) => setReqTests(e.target.value)}
-                className="rv-input mt-1"
-              />
-            </div>
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              isLoading={createReqMutation.isPending}
-              loadingText="Creating request..."
-            >
-              Create verification request
-            </Button>
-          </form>
-        </section>
-      </div>
+          <section className="rv-card p-6 space-y-4 lg:col-span-6">
+            <h2 className="text-base font-semibold text-[#14221d]">Request material verification</h2>
+            {createReqMutation.isError && <ErrorAlert error={createReqMutation.error} />}
+            <form onSubmit={handleReqSubmit} className="space-y-3">
+              <div>
+                <label htmlFor="vr-passport" className="block text-xs font-medium text-[#14221d]">
+                  Material passport ID
+                </label>
+                <input
+                  id="vr-passport"
+                  type="text"
+                  required
+                  value={reqPassportId}
+                  onChange={(e) => setReqPassportId(e.target.value)}
+                  placeholder="ID of published/owned passport…"
+                  className="rv-input mt-1 font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label htmlFor="vr-lab" className="block text-xs font-medium text-[#14221d]">
+                  Approved Lab ID (optional; leave blank for admin assignment)
+                </label>
+                <input
+                  id="vr-lab"
+                  type="text"
+                  value={reqLabId}
+                  onChange={(e) => setReqLabId(e.target.value)}
+                  className="rv-input mt-1 font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label htmlFor="vr-tests" className="block text-xs font-medium text-[#14221d]">
+                  Requested test attributes (comma-separated)
+                </label>
+                <input
+                  id="vr-tests"
+                  type="text"
+                  required
+                  value={reqTests}
+                  onChange={(e) => setReqTests(e.target.value)}
+                  className="rv-input mt-1"
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                isLoading={createReqMutation.isPending}
+                loadingText="Creating request…"
+              >
+                Create verification request
+              </Button>
+            </form>
+          </section>
+        </div>
+      )}
 
-      {hasLabRole && (
-        <section className="space-y-4">
+      {hasLabRole && activeTab === 'queue' && (
+        <section className="rv-panel-reveal space-y-5">
           <h2 className="text-base font-semibold text-[#14221d]">Assigned laboratory requests</h2>
           {(sampleAckMutation.isError || startTestMutation.isError) && (
             <ErrorAlert error={sampleAckMutation.error ?? startTestMutation.error} />
           )}
-          {labRequestsQuery.isLoading && <LoadingState label="Loading assigned lab queue..." />}
+          {labRequestsQuery.isLoading && (
+            <LoadingState variant="cards" label="Loading assigned lab queue…" />
+          )}
           {labRequestsQuery.isError && (
             <ErrorAlert
               error={labRequestsQuery.error}
@@ -357,8 +399,8 @@ export function LabWorkspacePage() {
               {labRequestsQuery.data.items.map((req) => (
                 <article key={req.verification_request_id} className="rv-card p-5 space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <span className="font-mono text-[11px] text-[#5f7068]">
+                    <div className="min-w-0">
+                      <span className="font-mono text-[11px] text-[#5f7068] break-all">
                         {req.verification_request_id}
                       </span>
                       <p className="mt-0.5 text-sm font-semibold text-[#14221d]">
@@ -407,10 +449,10 @@ export function LabWorkspacePage() {
               Submit laboratory measurement result
             </h3>
             {submitResultsMutation.isError && <ErrorAlert error={submitResultsMutation.error} />}
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label htmlFor="res-req-id" className="block text-xs font-medium text-[#14221d]">
-                  Verification request UUID
+                  Verification request ID
                 </label>
                 <input
                   id="res-req-id"
@@ -497,7 +539,7 @@ export function LabWorkspacePage() {
               variant="primary"
               size="md"
               isLoading={submitResultsMutation.isPending}
-              loadingText="Recording result..."
+              loadingText="Recording result…"
             >
               Submit lab result
             </Button>
