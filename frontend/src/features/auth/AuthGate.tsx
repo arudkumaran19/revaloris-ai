@@ -73,12 +73,12 @@ export function AuthGate() {
     setAuthMode(nextMode)
     setSurface('auth')
     setMobileNavOpen(false)
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-      try {
-        window.scrollTo({ top: 0, behavior: 'auto' })
-      } catch {
-        // jsdom does not implement window.scrollTo
-      }
+    if (
+      typeof window !== 'undefined' &&
+      !/jsdom/i.test(window.navigator.userAgent) &&
+      typeof window.scrollTo === 'function'
+    ) {
+      window.scrollTo({ top: 0, behavior: 'auto' })
     }
   }
 
@@ -91,7 +91,7 @@ export function AuthGate() {
     return (
       <div className="min-h-screen bg-[#f7f8f6] text-[#14221d] lg:grid lg:grid-cols-12">
         {/* Left: Clean Dedicated Auth Form Column */}
-        <div className="flex min-h-screen flex-col justify-between bg-white px-5 py-6 sm:px-10 lg:col-span-6 lg:px-14">
+        <div className="rv-panel-reveal flex min-h-screen flex-col justify-between bg-white px-5 py-6 sm:px-10 lg:col-span-6 lg:px-14">
           <header className="flex items-center justify-between gap-4">
             <button
               type="button"
@@ -138,7 +138,7 @@ export function AuthGate() {
         {/* Right: Deep Forest & Real Photography Showcase */}
         <aside className="hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-between bg-[#0f2e21] p-10 text-white">
           <div className="space-y-4 max-w-lg">
-            <h1 className="text-3xl font-semibold tracking-[-0.02em] leading-tight text-white">
+            <h1 className="font-display text-3xl sm:text-[36px] font-medium tracking-[-0.02em] leading-[1.12] text-white">
               A circular economy built on verified material evidence
             </h1>
             <p className="text-sm leading-relaxed text-[#d4e3da]">
@@ -296,9 +296,9 @@ export function AuthGate() {
         {/* Deep Forest Editorial Hero */}
         <section className="bg-[#0f2e21] text-white">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <div className="rv-hero-enter grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-6 lg:col-span-6">
-                <h1 className="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl lg:text-[46px] lg:leading-[1.08]">
+                <h1 className="font-display text-4xl font-medium tracking-[-0.02em] text-white sm:text-5xl lg:text-[52px] lg:leading-[1.06]">
                   Turn Resources Into Opportunities.
                 </h1>
                 <p className="max-w-[54ch] text-base leading-relaxed text-[#d4e3da]">
@@ -311,10 +311,13 @@ export function AuthGate() {
                   <button
                     type="button"
                     onClick={() => openDedicatedAuth('signup')}
-                    className="rv-btn inline-flex min-h-11 items-center gap-2 rounded-md bg-[#d8a14a] px-5 py-2.5 text-sm font-semibold text-[#14221d] hover:bg-[#e3b15e] cursor-pointer"
+                    className="group rv-btn inline-flex min-h-11 items-center gap-2 rounded-md bg-[#d8a14a] px-5 py-2.5 text-sm font-semibold text-[#14221d] hover:bg-[#e3b15e] cursor-pointer"
                   >
                     <span>Join the platform</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </button>
                   <a
                     href="#how-it-works"
@@ -380,7 +383,7 @@ export function AuthGate() {
         <section id="how-it-works" className="border-b border-[#e3e7e3] bg-white py-14 lg:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="max-w-2xl">
-              <h2 className="text-2xl font-semibold tracking-tight text-[#14221d]">
+              <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#14221d]">
                 Built for physical materials trade
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#43534c]">
@@ -431,7 +434,7 @@ export function AuthGate() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
-                <h2 className="text-2xl font-semibold tracking-tight text-[#14221d]">
+                <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#14221d]">
                   Eligible industrial &amp; agricultural streams
                 </h2>
                 <p className="mt-2 text-sm text-[#43534c]">
@@ -491,7 +494,7 @@ export function AuthGate() {
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-5 lg:col-span-7">
                 <div>
-                  <h2 className="text-2xl font-semibold tracking-tight text-[#14221d]">
+                  <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#14221d]">
                     Separation of claims, drafts, and verification
                   </h2>
                   <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#43534c]">

@@ -156,7 +156,7 @@ export function AuthFormPanel({
 
   if (confirmationState) {
     return (
-      <div className="space-y-5">
+      <div key="auth-confirm" className="rv-panel-reveal space-y-5">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#eaf2ee] text-[#164e36]">
           {effectiveMode === 'recovery' ? (
             <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
@@ -194,7 +194,7 @@ export function AuthFormPanel({
   }
 
   return (
-    <div>
+    <div key={effectiveMode} className="rv-panel-reveal">
       {showSegmentedTabs &&
         (effectiveMode === 'signin' || effectiveMode === 'signup') && (
           <div
