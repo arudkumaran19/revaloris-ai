@@ -62,7 +62,7 @@ describe('Enterprise design system and AuthGate recovery flows', () => {
     expect(images.length).toBeGreaterThanOrEqual(4)
 
     fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
-    expect(screen.getByText('Reset account password')).toBeInTheDocument()
+    expect(screen.getByText('Reset your password')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Work email'), {
       target: { value: 'ops@revaloris.lk' },
@@ -77,7 +77,7 @@ describe('Enterprise design system and AuthGate recovery flows', () => {
 
   it('activates password recovery mode automatically when recovery link state is set', () => {
     renderAuth({ isPasswordRecovery: true })
-    expect(screen.getByText('Set a new password')).toBeInTheDocument()
+    expect(screen.getByText('Choose a new password')).toBeInTheDocument()
     expect(screen.getByLabelText('New password')).toBeInTheDocument()
     expect(screen.getByLabelText('Confirm new password')).toBeInTheDocument()
   })

@@ -49,8 +49,8 @@ const MATERIAL_MEDIA_MAP: Array<{ match: RegExp; asset: MediaAssetInfo }> = [
 
 const DEFAULT_MEDIA: MediaAssetInfo = {
   src: '/images/hero-agriculture.jpg',
-  alt: 'Sustainable terraced agricultural landscape supporting circular feedstock recovery',
-  credit: 'Jialiang Gao · CC BY-SA 3.0',
+  alt: 'Green agricultural plantation hills supporting regional circular feedstock supply',
+  credit: 'Bernard Gagnon · CC BY-SA 3.0',
 }
 
 export function resolveMaterialMedia(title: string, categoryCode?: string): MediaAssetInfo {

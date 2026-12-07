@@ -54,7 +54,7 @@ export function ValueCalculatorPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Value Calculator' }]}
         title="Circular value estimate calculator"
-        description="Deterministic functional-unit economic comparison: C_a = (C_m + C_t + C_p + C_q + C_h + C_s) / Y. Inputs remain user-supplied estimates for commercial decision support."
+        description="Compare total yield-adjusted alternative material cost per functional unit against your conventional input baseline. Results remain estimates based on your entered cost assumptions."
         badge={<TrustBadge variant="ESTIMATE" />}
       />
 

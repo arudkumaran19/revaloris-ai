@@ -332,11 +332,7 @@ export function OverviewPage() {
               Report suspicious listing, business, or requirement
             </h2>
             <p className="mt-1 text-xs text-[#5f7068]">
-              Submitted reports enter{' '}
-              <code className="rounded bg-[#f1f4f1] px-1.5 py-0.5 font-mono text-[11px]">
-                OPEN
-              </code>{' '}
-              status for platform administrator triage and immutable audit logging.
+              Submitted concerns enter moderation review and are logged for compliance follow-up.
             </p>
           </div>
         </div>
@@ -362,14 +358,14 @@ export function OverviewPage() {
               onChange={(e) => setResourceType(e.target.value as ReportResourceType)}
               className="rv-input mt-1"
             >
-              <option value="MATERIAL_PASSPORT">MATERIAL_PASSPORT</option>
-              <option value="BUSINESS">BUSINESS</option>
-              <option value="BUYER_REQUIREMENT">BUYER_REQUIREMENT</option>
+              <option value="MATERIAL_PASSPORT">Material listing</option>
+              <option value="BUSINESS">Organisation</option>
+              <option value="BUYER_REQUIREMENT">Buyer requirement</option>
             </select>
           </div>
           <div>
             <label htmlFor="rep-id" className="block text-xs font-medium text-[#14221d]">
-              Resource UUID
+              Reference ID
             </label>
             <input
               id="rep-id"
@@ -378,7 +374,7 @@ export function OverviewPage() {
               spellCheck={false}
               value={resourceId}
               onChange={(e) => setResourceId(e.target.value)}
-              placeholder="UUID of reported item..."
+              placeholder="Listing or organisation ID…"
               className="rv-input mt-1 font-mono text-xs"
             />
           </div>
