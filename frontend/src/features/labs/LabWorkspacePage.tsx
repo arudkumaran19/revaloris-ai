@@ -181,7 +181,7 @@ export function LabWorkspacePage() {
           />
         </div>
         <figcaption className="p-5 md:col-span-8 flex flex-col justify-center space-y-2">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#164e36]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#164e36]">
             <FlaskConical className="h-4 w-4" aria-hidden="true" />
             <span>Chain-of-custody verification protocol</span>
           </div>

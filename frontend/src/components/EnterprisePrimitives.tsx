@@ -13,31 +13,18 @@ export function MetricCard({
   icon?: ReactNode
   tone?: 'default' | 'accent' | 'warning'
 }) {
-  const accentClasses =
+  const toneClasses =
     tone === 'accent'
-      ? 'border-[#b8dac6] bg-[#f7fbf9]'
+      ? 'border-[#c5ded0] bg-[#f8fbf9]'
       : tone === 'warning'
-        ? 'border-[#f0d2a2] bg-[#fffcf7]'
+        ? 'border-[#ecd6b0] bg-[#fffcf7]'
         : 'border-[#e3e7e3] bg-white'
 
-  const iconClasses =
-    tone === 'accent'
-      ? 'bg-[#eaf2ee] text-[#164e36]'
-      : tone === 'warning'
-        ? 'bg-[#fef7ec] text-[#8c5008]'
-        : 'bg-[#f1f4f1] text-[#43534c]'
-
   return (
-    <div className={`rv-interactive-card rounded-xl border p-5 shadow-xs ${accentClasses}`}>
-      <div className="flex items-start justify-between gap-3">
+    <div className={`rv-interactive-card rounded-xl border p-5 ${toneClasses}`}>
+      <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-[#5f7068]">{label}</span>
-        {icon && (
-          <span
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${iconClasses}`}
-          >
-            {icon}
-          </span>
-        )}
+        {icon && <span className="text-[#5f7068]">{icon}</span>}
       </div>
       <p className="mt-2 text-2xl font-semibold tracking-tight text-[#14221d] tabular-nums">
         {value}
@@ -61,18 +48,10 @@ export function KpiMetricTile({
   toneClass?: string
 }) {
   return (
-    <div className="rv-interactive-card rounded-xl border border-[#e3e7e3] bg-white p-5 shadow-xs">
-      <div className="flex items-start justify-between gap-3">
+    <div className="rv-interactive-card rounded-xl border border-[#e3e7e3] bg-white p-5">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-[#5f7068]">{label}</span>
-        {icon && (
-          <span
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
-              toneClass ?? 'bg-[#f1f4f1] text-[#43534c]'
-            }`}
-          >
-            {icon}
-          </span>
-        )}
+        {icon && <span className={toneClass ?? 'text-[#5f7068]'}>{icon}</span>}
       </div>
       <p className="mt-2 text-2xl font-semibold tracking-tight text-[#14221d] tabular-nums">
         {value}
@@ -141,7 +120,7 @@ export function CircularScoreRing({
         <span className="text-sm font-semibold leading-none text-[#14221d] tabular-nums">
           {sublabel ? label : Math.round(clamped)}
         </span>
-        <span className="mt-0.5 text-[9px] font-medium uppercase tracking-wider text-[#5f7068]">
+        <span className="mt-0.5 text-[9px] font-medium text-[#5f7068]">
           {sublabel ?? label}
         </span>
       </div>
@@ -180,7 +159,7 @@ export function CompositorBar({
 
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between gap-2 text-[11px]">
+      <div className="flex items-center justify-between gap-2 text-xs">
         <span className="truncate font-medium text-[#43534c]">{label}</span>
         <span className="shrink-0 font-semibold text-[#14221d] tabular-nums">
           {displayValue ?? valueText ?? ''}
@@ -215,7 +194,7 @@ export function StepProgress({
         return (
           <li
             key={step.label}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium ${pillClasses}`}
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-medium ${pillClasses}`}
           >
             <span className="tabular-nums">{step.number ?? index + 1}.</span>
             <span>{step.label}</span>

@@ -3,7 +3,7 @@
 :root {
   color-scheme: light;
 
-  /* Core Neutral Foundation (Linear / Stripe / Ramp craft) */
+  /* Core Neutral Foundation (Stone & Forest Charcoal) */
   --surface-canvas: #f7f8f6;
   --surface-subtle: #f1f4f1;
   --surface-card: #ffffff;
@@ -16,7 +16,7 @@
   --ink-secondary: #43534c;
   --ink-muted: #5f7068;
 
-  /* Strategic Brand Accent (Deep Forest Green + Sage Highlight) */
+  /* Strategic Brand Accent (Deep Forest Green) */
   --accent-primary: #164e36;
   --accent-hover: #0f3b28;
   --accent-soft: #eaf2ee;
@@ -35,10 +35,8 @@
   --status-danger-bg: #fff1f2;
   --status-danger-border: #fecdd3;
 
-  /* Shadows & Radii */
-  --shadow-xs: 0 1px 2px 0 rgb(16 32 25 / 0.04);
-  --shadow-sm: 0 1px 3px 0 rgb(16 32 25 / 0.06), 0 1px 2px -1px rgb(16 32 25 / 0.04);
-  --shadow-md: 0 8px 24px -4px rgb(16 32 25 / 0.09), 0 2px 6px -2px rgb(16 32 25 / 0.04);
+  /* Elevation strictly reserved for overlays/modals */
+  --shadow-overlay: 0 12px 32px -6px rgb(16 32 25 / 0.14), 0 4px 10px -3px rgb(16 32 25 / 0.06);
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
@@ -61,9 +59,25 @@ body {
     sans-serif;
   background-color: var(--surface-canvas);
   color: var(--ink-primary);
+  caret-color: var(--accent-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background-color: #d6ebe0;
+  color: #14221d;
 }
 
 .font-mono {
@@ -80,25 +94,21 @@ body {
   outline-offset: 2px;
 }
 
-/* Subtle 60fps GPU-composited card elevation */
+/* Declare surface separation via clean hairline border alone */
 .rv-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
 }
 
 .rv-interactive-card {
   transition:
-    transform var(--dur-base) var(--ease-out-expo),
-    box-shadow var(--dur-base) var(--ease-out-expo),
-    border-color var(--dur-base) var(--ease-out-expo);
+    border-color var(--dur-base) var(--ease-out-expo),
+    background-color var(--dur-base) var(--ease-out-expo);
 }
 
 @media (hover: hover) {
   .rv-interactive-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
     border-color: var(--border-strong);
   }
 }
@@ -109,7 +119,6 @@ body {
     transform var(--dur-fast) var(--ease-out-expo),
     background-color var(--dur-fast) ease-out,
     border-color var(--dur-fast) ease-out,
-    box-shadow var(--dur-fast) ease-out,
     opacity var(--dur-fast) ease-out;
 }
 
@@ -153,7 +162,6 @@ body {
   box-shadow: 0 0 0 3px rgb(22 78 54 / 0.12);
 }
 
-/* Subtle toast slide-in animation */
 @keyframes rv-toast-in {
   from {
     opacity: 0;
@@ -177,10 +185,6 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .rv-interactive-card:hover {
-    transform: none;
   }
 
   .rv-btn:active:not(:disabled) {
