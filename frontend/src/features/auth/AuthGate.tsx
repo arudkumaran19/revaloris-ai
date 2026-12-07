@@ -1,140 +1,188 @@
-import { useState, type FormEvent } from 'react'
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  KeyRound,
-  Leaf,
-  Menu,
-  X,
-} from 'lucide-react'
-import { Button } from '../../components/ui/Button'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, Leaf, Menu, ShieldCheck, X } from 'lucide-react'
 import { MaterialImage } from '../../components/ui/MaterialImage'
 import { TrustBadge } from '../../components/TrustBadge'
 import { useAuth } from './authContextStore'
+import { AuthFormPanel, type AuthMode } from './AuthFormPanel'
 
-type AuthMode = 'signin' | 'signup' | 'forgot' | 'recovery'
+type FeedstockGroup = 'ALL' | 'AGRICULTURAL' | 'FOOD_PROCESSING' | 'FORESTRY'
 
 const FEEDSTOCK_SHOWCASE = [
   {
     title: 'Rice Husk',
     categoryCode: 'AG_RICE_HUSK',
+    group: 'AGRICULTURAL' as const,
     origin: 'Rice milling residue',
-    scope: 'Clean dry hulls for industrial boiler fuel, bio-silica ash, and lightweight masonry.',
+    specCue: 'Typical target moisture < 14%',
+    scope: 'Bio-silica extraction, industrial boiler fuel, and lightweight masonry aggregate.',
   },
   {
     title: 'Coconut Coir & Pith',
     categoryCode: 'AG_COCONUT_COIR',
+    group: 'AGRICULTURAL' as const,
     origin: 'Coconut fibre processing',
-    scope: 'Fibrous coir dust and pith for horticultural growing media, erosion mats, and composites.',
+    specCue: 'Low-salinity screened pith & fibre',
+    scope: 'Horticultural growing media, geotextile mats, and bio-composite reinforcement.',
   },
   {
     title: 'Pineapple Processing Peel',
     categoryCode: 'AG_PINEAPPLE_PEEL',
-    origin: 'Fruit canning residue',
-    scope: 'High-moisture fruit peels suited for pectin recovery, enzyme extraction, and biogas.',
+    group: 'FOOD_PROCESSING' as const,
+    origin: 'Fruit canning line residue',
+    specCue: 'Cold-stored organic biomass',
+    scope: 'Pectin recovery, bromelain enzyme extraction, and controlled anaerobic digestion.',
   },
   {
     title: 'Dry Mill Sawdust',
     categoryCode: 'IND_WOOD_SAWDUST',
+    group: 'FORESTRY' as const,
     origin: 'Timber carpentry mills',
-    scope: 'Untreated wood shavings for densified biomass pellets, particleboard, and absorbents.',
+    specCue: 'Untreated fine grain < 4 mm',
+    scope: 'Densified biomass fuel pellets, particleboard core, and industrial absorbents.',
   },
 ] as const
 
+const FEEDSTOCK_FILTERS: Array<{ id: FeedstockGroup; label: string }> = [
+  { id: 'ALL', label: 'All streams' },
+  { id: 'AGRICULTURAL', label: 'Agricultural' },
+  { id: 'FOOD_PROCESSING', label: 'Food processing' },
+  { id: 'FORESTRY', label: 'Forestry & mill' },
+]
+
 export function AuthGate() {
-  const {
-    signIn,
-    signUp,
-    requestPasswordReset,
-    completePasswordRecovery,
-    cancelPasswordRecovery,
-    isConfigured,
-    isPasswordRecovery,
-  } = useAuth()
-
-  const [mode, setMode] = useState<AuthMode>('signin')
+  const { isPasswordRecovery } = useAuth()
+  const [surface, setSurface] = useState<'landing' | 'auth'>('landing')
+  const [authMode, setAuthMode] = useState<AuthMode>('signin')
+  const [feedstockFilter, setFeedstockFilter] = useState<FeedstockGroup>('ALL')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [fullName, setFullName] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [infoMessage, setInfoMessage] = useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const effectiveMode: AuthMode = isPasswordRecovery ? 'recovery' : mode
+  const showingDedicatedAuth = isPasswordRecovery || surface === 'auth'
 
-  function switchMode(nextMode: AuthMode, scrollToPortal = false) {
-    setMode(nextMode)
-    setErrorMessage(null)
-    setInfoMessage(null)
-    setMobileNavOpen(false)
-    if (nextMode !== 'recovery' && isPasswordRecovery && cancelPasswordRecovery) {
-      cancelPasswordRecovery()
-    }
-    if (scrollToPortal && typeof document !== 'undefined') {
-      document.getElementById('portal')?.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setErrorMessage(null)
-    setInfoMessage(null)
-    setIsSubmitting(true)
-
-    try {
-      if (effectiveMode === 'signin') {
-        await signIn(email.trim(), password)
-      } else if (effectiveMode === 'signup') {
-        const message = await signUp(email.trim(), password, fullName.trim())
-        setInfoMessage(message)
-      } else if (effectiveMode === 'forgot') {
-        if (!requestPasswordReset) {
-          throw new Error('Password reset is unavailable right now.')
-        }
-        const message = await requestPasswordReset(email.trim())
-        setInfoMessage(message)
-      } else {
-        if (password !== confirmPassword) {
-          throw new Error('New password and confirmation do not match.')
-        }
-        if (!completePasswordRecovery) {
-          throw new Error('Password recovery is unavailable right now.')
-        }
-        const message = await completePasswordRecovery(password)
-        setInfoMessage(message)
-        setPassword('')
-        setConfirmPassword('')
+  useEffect(() => {
+    if (!showingDedicatedAuth || isPasswordRecovery) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setSurface('landing')
       }
-    } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Unable to complete sign-in.')
-    } finally {
-      setIsSubmitting(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [showingDedicatedAuth, isPasswordRecovery])
+
+  function openDedicatedAuth(nextMode: AuthMode) {
+    setAuthMode(nextMode)
+    setSurface('auth')
+    setMobileNavOpen(false)
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      try {
+        window.scrollTo({ top: 0, behavior: 'auto' })
+      } catch {
+        // jsdom does not implement window.scrollTo
+      }
     }
   }
 
-  const formHeading =
-    effectiveMode === 'signin'
-      ? 'Sign in to your account'
-      : effectiveMode === 'signup'
-        ? 'Create an organisation account'
-        : effectiveMode === 'forgot'
-          ? 'Reset your password'
-          : 'Choose a new password'
+  const visibleFeedstocks =
+    feedstockFilter === 'ALL'
+      ? FEEDSTOCK_SHOWCASE
+      : FEEDSTOCK_SHOWCASE.filter((item) => item.group === feedstockFilter)
 
-  const formSubtitle =
-    effectiveMode === 'signin'
-      ? 'Access your organisation workspace to manage listings, requirements, and lab tests.'
-      : effectiveMode === 'signup'
-        ? 'Register your personal account first, then complete organisation verification after sign-in.'
-        : effectiveMode === 'forgot'
-          ? 'Enter your email address and we will send a password reset link.'
-          : 'Enter a new password of at least 8 characters to finish recovery.'
+  if (showingDedicatedAuth) {
+    return (
+      <div className="min-h-screen bg-[#f7f8f6] text-[#14221d] lg:grid lg:grid-cols-12">
+        {/* Left: Clean Dedicated Auth Form Column */}
+        <div className="flex min-h-screen flex-col justify-between bg-white px-5 py-6 sm:px-10 lg:col-span-6 lg:px-14">
+          <header className="flex items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => setSurface('landing')}
+              className="inline-flex items-center gap-2 text-left text-[#14221d] cursor-pointer"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f2e21] text-white">
+                <Leaf className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span translate="no" className="text-base font-semibold tracking-tight">
+                REVALORIS
+              </span>
+            </button>
+
+            {!isPasswordRecovery && (
+              <button
+                type="button"
+                onClick={() => setSurface('landing')}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#d6ded8] bg-white px-3 py-1.5 text-xs font-medium text-[#43534c] hover:bg-[#f7f8f6] hover:text-[#14221d] cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Back to overview</span>
+              </button>
+            )}
+          </header>
+
+          <main className="mx-auto my-6 w-full max-w-md">
+            <AuthFormPanel
+              mode={authMode}
+              onModeChange={(next) => setAuthMode(next)}
+              showSegmentedTabs
+            />
+          </main>
+
+          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eef1ee] pt-5 text-xs text-[#5f7068]">
+            <span>REVALORIS Circular Materials Exchange</span>
+            <span className="inline-flex items-center gap-1 text-[#164e36]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Role-verified workspace access</span>
+            </span>
+          </footer>
+        </div>
+
+        {/* Right: Deep Forest & Real Photography Showcase */}
+        <aside className="hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-between bg-[#0f2e21] p-10 text-white">
+          <div className="space-y-4 max-w-lg">
+            <h1 className="text-3xl font-semibold tracking-[-0.02em] leading-tight text-white">
+              A circular economy built on verified material evidence
+            </h1>
+            <p className="text-sm leading-relaxed text-[#d4e3da]">
+              Connect upstream agro-processing mills, manufacturing buyers, and accredited
+              laboratories inside one auditable marketplace.
+            </p>
+          </div>
+
+          <figure className="my-6 overflow-hidden rounded-xl border border-[#244c3b] bg-[#143728]">
+            <div className="aspect-[16/10] overflow-hidden">
+              <img
+                src="/images/hero-agriculture.jpg"
+                alt="Green highland agricultural fields supporting secondary biomass recovery"
+                width={1600}
+                height={1200}
+                loading="eager"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <figcaption className="flex items-center justify-between px-4 py-2.5 text-xs text-[#b9cec2]">
+              <span>Regional agro-industrial supply network</span>
+              <span>Photo: Bernard Gagnon · CC BY-SA 3.0</span>
+            </figcaption>
+          </figure>
+
+          <ul className="space-y-2.5 border-t border-[#244c3b] pt-6 text-xs text-[#d4e3da]">
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 shrink-0 text-[#d8a14a]" aria-hidden="true" />
+              <span>Laboratory test measurements stay strictly separate from supplier drafts</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 shrink-0 text-[#d8a14a]" aria-hidden="true" />
+              <span>Objective compatibility scoring across process fit, moisture, volume &amp; distance</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 shrink-0 text-[#d8a14a]" aria-hidden="true" />
+              <span>Non-hazardous agricultural and industrial by-products only</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f7f8f6] text-[#14221d]">
@@ -161,25 +209,25 @@ export function AuthGate() {
               Feedstocks
             </a>
             <a href="#trust-tiers" className="whitespace-nowrap hover:text-white">
-              Trust &amp; verification
+              Trust model
             </a>
             <a href="#portal" className="whitespace-nowrap hover:text-white">
-              Workspace access
+              Portal
             </a>
           </nav>
 
           <div className="hidden md:flex items-center gap-4">
             <button
               type="button"
-              onClick={() => switchMode('signin', true)}
-              className="whitespace-nowrap text-sm font-medium text-[#d4e3da] hover:text-white cursor-pointer"
+              onClick={() => openDedicatedAuth('signin')}
+              className="min-h-10 whitespace-nowrap px-2 text-sm font-medium text-[#d4e3da] hover:text-white cursor-pointer"
             >
               Log in
             </button>
             <button
               type="button"
-              onClick={() => switchMode('signup', true)}
-              className="rv-btn whitespace-nowrap rounded-md bg-white px-4 py-2 text-sm font-medium text-[#0f2e21] hover:bg-[#eef4f0] cursor-pointer"
+              onClick={() => openDedicatedAuth('signup')}
+              className="rv-btn min-h-10 whitespace-nowrap rounded-md bg-white px-4 py-2 text-sm font-medium text-[#0f2e21] hover:bg-[#eef4f0] cursor-pointer"
             >
               Get started
             </button>
@@ -221,20 +269,20 @@ export function AuthGate() {
                 onClick={() => setMobileNavOpen(false)}
                 className="py-1 hover:text-white"
               >
-                Trust &amp; verification
+                Trust model
               </a>
               <div className="mt-2 flex items-center gap-3 border-t border-[#1f4434] pt-3">
                 <button
                   type="button"
-                  onClick={() => switchMode('signin', true)}
-                  className="flex-1 rounded-md border border-[#2f5d49] py-2 text-center text-sm font-medium text-white cursor-pointer"
+                  onClick={() => openDedicatedAuth('signin')}
+                  className="flex-1 rounded-md border border-[#2f5d49] py-2.5 text-center text-sm font-medium text-white cursor-pointer"
                 >
                   Log in
                 </button>
                 <button
                   type="button"
-                  onClick={() => switchMode('signup', true)}
-                  className="flex-1 rounded-md bg-white py-2 text-center text-sm font-medium text-[#0f2e21] cursor-pointer"
+                  onClick={() => openDedicatedAuth('signup')}
+                  className="flex-1 rounded-md bg-white py-2.5 text-center text-sm font-medium text-[#0f2e21] cursor-pointer"
                 >
                   Get started
                 </button>
@@ -247,22 +295,22 @@ export function AuthGate() {
       <main id="top" className="flex-1">
         {/* Deep Forest Editorial Hero */}
         <section className="bg-[#0f2e21] text-white">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-6 lg:col-span-6">
-                <h1 className="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl lg:text-[44px] lg:leading-[1.1]">
+                <h1 className="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl lg:text-[46px] lg:leading-[1.08]">
                   Turn Resources Into Opportunities.
                 </h1>
                 <p className="max-w-[54ch] text-base leading-relaxed text-[#d4e3da]">
                   A circular materials marketplace built for agro-processors, industrial
-                  manufacturers, and accredited testing laboratories. Source reliable secondary
-                  feedstocks backed by documented quality tests rather than unverified claims.
+                  manufacturers, and accredited testing laboratories. Source secondary feedstocks
+                  backed by documented quality tests rather than unverified claims.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <button
                     type="button"
-                    onClick={() => switchMode('signup', true)}
+                    onClick={() => openDedicatedAuth('signup')}
                     className="rv-btn inline-flex min-h-11 items-center gap-2 rounded-md bg-[#d8a14a] px-5 py-2.5 text-sm font-semibold text-[#14221d] hover:bg-[#e3b15e] cursor-pointer"
                   >
                     <span>Join the platform</span>
@@ -297,11 +345,39 @@ export function AuthGate() {
                 </figure>
               </div>
             </div>
+
+            {/* Quiet Participant Scope Anchor Bar (Real Workflow Roles, Zero Fabricated Stats) */}
+            <dl className="mt-12 grid gap-6 border-t border-[#224837] pt-8 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <dt className="text-xs font-semibold text-white">Suppliers &amp; agro-mills</dt>
+                <dd className="mt-1 text-xs leading-relaxed text-[#b9cec2]">
+                  Publish recurring residue volume, storage conditions, and test certificates.
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-white">Industrial buyers</dt>
+                <dd className="mt-1 text-xs leading-relaxed text-[#b9cec2]">
+                  Screen candidates by moisture limits, regional haulage, and delivered unit cost.
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-white">Testing laboratories</dt>
+                <dd className="mt-1 text-xs leading-relaxed text-[#b9cec2]">
+                  Record ISO-attributed analytical results without overwriting supplier notes.
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-white">Compliance governance</dt>
+                <dd className="mt-1 text-xs leading-relaxed text-[#b9cec2]">
+                  Audit organisation approvals, lab accreditation scope, and safety exclusions.
+                </dd>
+              </div>
+            </dl>
           </div>
         </section>
 
         {/* Three-Step Operational Process */}
-        <section id="how-it-works" className="border-b border-[#e3e7e3] bg-white py-12 lg:py-14">
+        <section id="how-it-works" className="border-b border-[#e3e7e3] bg-white py-14 lg:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-semibold tracking-tight text-[#14221d]">
@@ -309,7 +385,7 @@ export function AuthGate() {
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#43534c]">
                 Every step separates commercial declarations from independent laboratory
-                measurements so buyers evaluate real industrial fitness before committing volume.
+                measurements so buyers evaluate industrial suitability before committing volume.
               </p>
             </div>
 
@@ -320,8 +396,8 @@ export function AuthGate() {
                   Document material streams
                 </h3>
                 <p className="text-sm leading-relaxed text-[#43534c]">
-                  Mills and generators list recurring agricultural or timber residues with storage
-                  conditions, monthly availability, and handling notes.
+                  Mills and generators list agricultural or timber residues with storage details,
+                  recurring tonnage, and handling specifications.
                 </p>
               </div>
 
@@ -331,8 +407,8 @@ export function AuthGate() {
                   Verify specifications independently
                 </h3>
                 <p className="text-sm leading-relaxed text-[#43534c]">
-                  Accredited laboratories record physical moisture, ash, and calorific test results
-                  directly against material passports alongside prior supplier notes.
+                  Accredited laboratories append physical moisture, ash, and calorific measurements
+                  directly alongside initial supplier disclosures.
                 </p>
               </div>
 
@@ -342,16 +418,16 @@ export function AuthGate() {
                   Match buyers and track samples
                 </h3>
                 <p className="text-sm leading-relaxed text-[#43534c]">
-                  Industrial buyers compare ranked supplier options, request physical samples, and
-                  record completed commercial agreements in one auditable workflow.
+                  Buyers evaluate ranked supplier matches, request dispatch samples, and record
+                  attested circular exchanges in one workflow.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Authentic Feedstock Photography Grid */}
-        <section id="feedstocks" className="py-12 lg:py-14">
+        {/* Interactive Authentic Feedstock Photography Grid */}
+        <section id="feedstocks" className="py-14 lg:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
@@ -363,10 +439,35 @@ export function AuthGate() {
                   Hazardous, medical, and restricted chemical waste are excluded.
                 </p>
               </div>
+
+              <div
+                role="group"
+                aria-label="Filter feedstocks by sector"
+                className="flex flex-wrap gap-1.5 rounded-lg border border-[#e3e7e3] bg-white p-1"
+              >
+                {FEEDSTOCK_FILTERS.map((tab) => {
+                  const active = feedstockFilter === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFeedstockFilter(tab.id)}
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#0f2e21] text-white'
+                          : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {FEEDSTOCK_SHOWCASE.map((item) => (
+              {visibleFeedstocks.map((item) => (
                 <article
                   key={item.categoryCode}
                   className="group rv-interactive-card overflow-hidden rounded-xl border border-[#e3e7e3] bg-white"
@@ -376,6 +477,7 @@ export function AuthGate() {
                     <p className="text-xs font-medium text-[#5f7068]">{item.origin}</p>
                     <h3 className="text-base font-semibold text-[#14221d]">{item.title}</h3>
                     <p className="text-xs leading-relaxed text-[#43534c]">{item.scope}</p>
+                    <p className="pt-1 font-mono text-[11px] text-[#164e36]">{item.specCue}</p>
                   </div>
                 </article>
               ))}
@@ -384,7 +486,7 @@ export function AuthGate() {
         </section>
 
         {/* Trust Architecture & Laboratory Evidence */}
-        <section id="trust-tiers" className="border-y border-[#e3e7e3] bg-white py-12 lg:py-14">
+        <section id="trust-tiers" className="border-y border-[#e3e7e3] bg-white py-14 lg:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-5 lg:col-span-7">
@@ -448,7 +550,9 @@ export function AuthGate() {
                       Approved laboratories submit method-specific physical test records without
                       overwriting historical declarations.
                     </p>
-                    <p className="pt-1 text-[11px] text-[#5f7068]">Photo: Martin Schaier · CC BY 4.0</p>
+                    <p className="pt-1 text-[11px] text-[#5f7068]">
+                      Photo: Martin Schaier · CC BY 4.0
+                    </p>
                   </figcaption>
                 </figure>
               </div>
@@ -456,8 +560,8 @@ export function AuthGate() {
           </div>
         </section>
 
-        {/* Clean Split Workspace Sign-In & Registration Portal */}
-        <section id="portal" className="py-12 lg:py-16">
+        {/* Embedded Split Workspace Portal */}
+        <section id="portal" className="py-14 lg:py-16">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="overflow-hidden rounded-2xl border border-[#d6ded8] bg-white grid lg:grid-cols-12">
               <div className="flex flex-col justify-between bg-[#0f2e21] p-7 sm:p-9 text-white lg:col-span-5">
@@ -466,220 +570,46 @@ export function AuthGate() {
                     Workspace portal
                   </h2>
                   <p className="text-sm leading-relaxed text-[#d4e3da]">
-                    Sign in to publish material passports, evaluate buyer requirements, manage lab
-                    requests, or oversee compliance approvals.
+                    Sign in to publish material listings, evaluate buyer requirements, manage sample
+                    dispatch, or record accredited lab test results.
                   </p>
                 </div>
 
                 <dl className="mt-8 space-y-3 border-t border-[#244c3b] pt-6 text-xs">
                   <div>
                     <dt className="font-semibold text-white">Suppliers &amp; mills</dt>
-                    <dd className="text-[#b9cec2]">Publish available feedstock &amp; sample history</dd>
+                    <dd className="text-[#b9cec2]">
+                      Publish available feedstock &amp; sample history
+                    </dd>
                   </div>
                   <div>
                     <dt className="font-semibold text-white">Industrial buyers</dt>
-                    <dd className="text-[#b9cec2]">Compare verified specs &amp; functional costs</dd>
+                    <dd className="text-[#b9cec2]">
+                      Compare verified specs &amp; functional unit economics
+                    </dd>
                   </div>
                   <div>
                     <dt className="font-semibold text-white">Testing laboratories</dt>
-                    <dd className="text-[#b9cec2]">Submit accredited test certificates &amp; values</dd>
+                    <dd className="text-[#b9cec2]">
+                      Submit accredited test certificates &amp; values
+                    </dd>
                   </div>
                 </dl>
               </div>
 
               <div className="p-7 sm:p-9 lg:col-span-7">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-lg font-semibold text-[#14221d]">{formHeading}</h3>
-                    {effectiveMode === 'recovery' && (
-                      <KeyRound className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
-                    )}
-                  </div>
-                  <p className="text-xs leading-relaxed text-[#5f7068]">{formSubtitle}</p>
-                </div>
-
-                {errorMessage && (
-                  <div
-                    role="alert"
-                    className="mt-4 flex items-start gap-2 rounded-lg border border-[#fecdd3] bg-[#fff1f2] p-3 text-xs text-[#881337]"
-                  >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9f1239]" aria-hidden="true" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                {infoMessage && (
-                  <div
-                    role="status"
-                    className="mt-4 flex items-start gap-2 rounded-lg border border-[#b8dac6] bg-[#ecf6f0] p-3 text-xs text-[#145338]"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#164e36]" aria-hidden="true" />
-                    <span>{infoMessage}</span>
-                  </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                  {effectiveMode === 'signup' && (
-                    <div>
-                      <label htmlFor="auth-fullname" className="block text-xs font-medium text-[#14221d]">
-                        Full name
-                      </label>
-                      <input
-                        id="auth-fullname"
-                        name="fullName"
-                        type="text"
-                        required
-                        autoComplete="name"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Nimal Perera…"
-                        className="rv-input mt-1"
-                      />
-                    </div>
-                  )}
-
-                  {(effectiveMode === 'signin' ||
-                    effectiveMode === 'signup' ||
-                    effectiveMode === 'forgot') && (
-                    <div>
-                      <label htmlFor="auth-email" className="block text-xs font-medium text-[#14221d]">
-                        Work email
-                      </label>
-                      <input
-                        id="auth-email"
-                        name="email"
-                        type="email"
-                        required
-                        spellCheck={false}
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="name@company.com…"
-                        className="rv-input mt-1"
-                      />
-                    </div>
-                  )}
-
-                  {(effectiveMode === 'signin' ||
-                    effectiveMode === 'signup' ||
-                    effectiveMode === 'recovery') && (
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <label htmlFor="auth-password" className="block text-xs font-medium text-[#14221d]">
-                          {effectiveMode === 'recovery' ? 'New password' : 'Password'}
-                        </label>
-                        {effectiveMode === 'signin' && (
-                          <button
-                            type="button"
-                            onClick={() => switchMode('forgot')}
-                            className="text-xs font-medium text-[#164e36] hover:underline cursor-pointer"
-                          >
-                            Forgot password?
-                          </button>
-                        )}
-                      </div>
-                      <div className="relative mt-1">
-                        <input
-                          id="auth-password"
-                          name="password"
-                          type={showPassword ? 'text' : 'password'}
-                          required
-                          minLength={8}
-                          autoComplete={
-                            effectiveMode === 'signin' ? 'current-password' : 'new-password'
-                          }
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="Minimum 8 characters…"
-                          className="rv-input pr-10"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((prev) => !prev)}
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="absolute inset-y-0 right-0 flex items-center px-3 text-[#5f7068] hover:text-[#14221d] cursor-pointer"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-4 w-4" aria-hidden="true" />
-                          ) : (
-                            <Eye className="h-4 w-4" aria-hidden="true" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {effectiveMode === 'recovery' && (
-                    <div>
-                      <label htmlFor="auth-password-confirm" className="block text-xs font-medium text-[#14221d]">
-                        Confirm new password
-                      </label>
-                      <input
-                        id="auth-password-confirm"
-                        name="confirmPassword"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        minLength={8}
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Re-enter password…"
-                        className="rv-input mt-1"
-                      />
-                    </div>
-                  )}
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    disabled={!isConfigured}
-                    isLoading={isSubmitting}
-                    loadingText="Processing…"
-                    className="w-full"
-                  >
-                    {effectiveMode === 'signin'
-                      ? 'Sign in'
-                      : effectiveMode === 'signup'
-                        ? 'Create account'
-                        : effectiveMode === 'forgot'
-                          ? 'Send reset instructions'
-                          : 'Save new password'}
-                  </Button>
-
-                  {!isConfigured && (
-                    <p className="text-center text-xs text-[#5f7068]">
-                      Account authentication activates once workspace auth keys are configured.
-                    </p>
-                  )}
-                </form>
-
-                <div className="mt-5 border-t border-[#eef1ee] pt-4 text-center text-xs text-[#43534c]">
-                  {effectiveMode === 'signin' ? (
-                    <button
-                      type="button"
-                      onClick={() => switchMode('signup')}
-                      className="font-medium text-[#164e36] hover:underline cursor-pointer"
-                    >
-                      Need an account? Register here
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => switchMode('signin')}
-                      className="font-medium text-[#164e36] hover:underline cursor-pointer"
-                    >
-                      Already registered? Sign in instead
-                    </button>
-                  )}
-                </div>
+                <AuthFormPanel
+                  mode={authMode}
+                  onModeChange={(next) => setAuthMode(next)}
+                  showSegmentedTabs
+                />
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Complete Multi-Column Enterprise Footer */}
+      {/* Enterprise Multi-Column Footer */}
       <footer className="border-t border-[#1f4434] bg-[#0a2117] text-[#c7d7ce]">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-12">
@@ -716,9 +646,13 @@ export function AuthGate() {
                   </a>
                 </li>
                 <li>
-                  <a href="#portal" className="hover:text-white">
-                    Sign in
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openDedicatedAuth('signin')}
+                    className="hover:text-white cursor-pointer"
+                  >
+                    Log in
+                  </button>
                 </li>
               </ul>
             </div>
