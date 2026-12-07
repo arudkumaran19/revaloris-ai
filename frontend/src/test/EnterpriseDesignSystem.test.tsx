@@ -53,8 +53,8 @@ function ToastTriggerHarness() {
   )
 }
 
-describe('Enterprise design system and AuthGate recovery flows', () => {
-  it('handles forgot-password and password-recovery flows with real photography anchors', async () => {
+describe('Enterprise design system and AuthGate flows', () => {
+  it('handles forgot-password flow and confirmation screen with real photography anchors', async () => {
     const requestPasswordReset = vi.fn().mockResolvedValue('Reset instructions sent.')
     renderAuth({ requestPasswordReset })
 
@@ -72,14 +72,48 @@ describe('Enterprise design system and AuthGate recovery flows', () => {
     await waitFor(() => {
       expect(requestPasswordReset).toHaveBeenCalledWith('ops@revaloris.lk')
     })
+    expect(screen.getByText('Check your email')).toBeInTheDocument()
     expect(screen.getByText('Reset instructions sent.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Back to sign in' })).toBeInTheDocument()
   })
 
-  it('activates password recovery mode automatically when recovery link state is set', () => {
+  it('activates password recovery mode automatically and validates matching passwords', () => {
     renderAuth({ isPasswordRecovery: true })
     expect(screen.getByText('Choose a new password')).toBeInTheDocument()
     expect(screen.getByLabelText('New password')).toBeInTheDocument()
     expect(screen.getByLabelText('Confirm new password')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'StrongPass123' },
+    })
+    fireEvent.change(screen.getByLabelText('Confirm new password'), {
+      target: { value: 'Different123' },
+    })
+    expect(screen.getByText('Passwords do not match yet.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save new password' })).toBeDisabled()
+  })
+
+  it('opens dedicated split-screen login and registration surfaces and returns to overview', () => {
+    renderAuth({})
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Get started' })[0])
+    expect(screen.getByText('Primary organisation focus')).toBeInTheDocument()
+    expect(screen.getByText('8+ characters')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Back to overview' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }))
+    expect(screen.getByText('Turn Resources Into Opportunities.')).toBeInTheDocument()
+  })
+
+  it('filters landing feedstock cards interactively by sector', () => {
+    renderAuth({})
+
+    fireEvent.click(screen.getByRole('button', { name: 'Forestry & mill' }))
+    expect(screen.getByText('Dry Mill Sawdust')).toBeInTheDocument()
+    expect(screen.queryByText('Rice Husk')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'All streams' }))
+    expect(screen.getByText('Rice Husk')).toBeInTheDocument()
   })
 
   it('resolves authentic material photos and falls back gracefully on image load error', () => {
