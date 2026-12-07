@@ -27,58 +27,78 @@ interface NavItem {
   labFocus?: boolean
 }
 
-const NAV_ITEMS: NavItem[] = [
+interface NavGroup {
+  heading: string
+  items: NavItem[]
+}
+
+const NAV_GROUPS: NavGroup[] = [
   {
-    to: '/',
-    label: 'Overview',
-    icon: <LayoutDashboard className="h-[18px] w-[18px]" aria-hidden="true" />,
+    heading: 'Marketplace',
+    items: [
+      {
+        to: '/',
+        label: 'Overview',
+        icon: <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      },
+      {
+        to: '/materials',
+        label: 'Materials & AI Drafts',
+        icon: <PackageSearch className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      },
+      {
+        to: '/applications',
+        label: 'Application Discovery',
+        icon: <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      },
+      {
+        to: '/categories',
+        label: 'Material Taxonomy',
+        icon: <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      },
+    ],
   },
   {
-    to: '/onboarding',
-    label: 'Organisations',
-    icon: <Building2 className="h-[18px] w-[18px]" aria-hidden="true" />,
+    heading: 'Trade & Verification',
+    items: [
+      {
+        to: '/requirements',
+        label: 'Buyer Matching',
+        icon: <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      },
+      {
+        to: '/value',
+        label: 'Value Calculator',
+        icon: <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      },
+      {
+        to: '/enquiries',
+        label: 'Enquiries & Exchanges',
+        icon: <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      },
+      {
+        to: '/labs',
+        label: 'Laboratory Workspace',
+        icon: <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        labFocus: true,
+      },
+    ],
   },
   {
-    to: '/materials',
-    label: 'Marketplace & AI Drafts',
-    icon: <PackageSearch className="h-[18px] w-[18px]" aria-hidden="true" />,
-  },
-  {
-    to: '/applications',
-    label: 'Application Discovery',
-    icon: <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />,
-  },
-  {
-    to: '/requirements',
-    label: 'Buyer Matching',
-    icon: <Scale className="h-[18px] w-[18px]" aria-hidden="true" />,
-  },
-  {
-    to: '/value',
-    label: 'Value Calculator',
-    icon: <Calculator className="h-[18px] w-[18px]" aria-hidden="true" />,
-  },
-  {
-    to: '/enquiries',
-    label: 'Enquiries & Exchanges',
-    icon: <ClipboardCheck className="h-[18px] w-[18px]" aria-hidden="true" />,
-  },
-  {
-    to: '/labs',
-    label: 'Laboratory Workspace',
-    icon: <FlaskConical className="h-[18px] w-[18px]" aria-hidden="true" />,
-    labFocus: true,
-  },
-  {
-    to: '/categories',
-    label: 'Material Taxonomy',
-    icon: <Layers className="h-[18px] w-[18px]" aria-hidden="true" />,
-  },
-  {
-    to: '/moderation',
-    label: 'Moderation & Audit',
-    icon: <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />,
-    adminOnly: true,
+    heading: 'Organisation',
+    items: [
+      {
+        to: '/onboarding',
+        label: 'Organisations',
+        icon: <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      },
+      {
+        to: '/moderation',
+        label: 'Moderation & Audit',
+        icon: <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        adminOnly: true,
+      },
+    ],
   },
 ]
 
@@ -105,27 +125,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', handleKey)
   }, [mobileMenuOpen])
 
-  const visibleNav = NAV_ITEMS.filter((item) => {
-    if (item.adminOnly && !isAdmin) return false
-    return true
-  })
+  const allVisibleItems = NAV_GROUPS.flatMap((group) =>
+    group.items.filter((item) => !item.adminOnly || isAdmin),
+  )
 
-  const currentNav = visibleNav.find((item) =>
+  const currentNav = allVisibleItems.find((item) =>
     item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to),
   )
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#fafbf9] text-[#14221d]">
       <div className="flex items-center justify-between border-b border-[#e3e7e3] px-4 py-4">
-        <NavLink to="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#164e36] text-white shadow-xs">
+        <NavLink to="/" className="flex items-center gap-2.5 min-w-0">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0f2e21] text-white">
             <Leaf className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span>
-            <span className="block text-sm font-semibold tracking-tight text-[#14221d]">
+          <span className="min-w-0">
+            <span translate="no" className="block truncate text-sm font-semibold tracking-tight text-[#14221d]">
               REVALORIS
             </span>
-            <span className="block text-[11px] font-medium text-[#5f7068]">
+            <span className="block truncate text-[11px] font-medium text-[#5f7068]">
               Circular Exchange
             </span>
           </span>
@@ -134,39 +153,52 @@ export function AppShell({ children }: { children: ReactNode }) {
           type="button"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Close navigation menu"
-          className="rounded-md p-1.5 text-[#5f7068] hover:bg-[#eef2ee] lg:hidden cursor-pointer"
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-[#5f7068] hover:bg-[#eef2ee] lg:hidden cursor-pointer"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary workspace navigation">
-        {visibleNav.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/'}
-            onClick={() => setMobileMenuOpen(false)}
-            className={({ isActive }) =>
-              `flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-[#eaf2ee] text-[#164e36] ring-1 ring-inset ring-[#c7ddd0]'
-                  : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
-              }`
-            }
-          >
-            {item.icon}
-            <span className="truncate">{item.label}</span>
-            {item.labFocus && !isLab && !isAdmin && (
-              <span className="ml-auto rounded border border-[#e3e7e3] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#5f7068]">
-                Verify
-              </span>
-            )}
-          </NavLink>
-        ))}
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Primary workspace navigation">
+        {NAV_GROUPS.map((group, groupIdx) => {
+          const items = group.items.filter((item) => !item.adminOnly || isAdmin)
+          if (items.length === 0) return null
+          return (
+            <div key={group.heading} className={groupIdx > 0 ? 'mt-6' : ''}>
+              <p className="mb-2 px-3 text-[11px] font-medium text-[#5f7068]">
+                {group.heading}
+              </p>
+              <div className="space-y-1">
+                {items.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex min-h-9 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#eaf2ee] text-[#164e36] ring-1 ring-inset ring-[#c7ddd0]'
+                          : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
+                      }`
+                    }
+                  >
+                    {item.icon}
+                    <span className="truncate">{item.label}</span>
+                    {item.labFocus && !isLab && !isAdmin && (
+                      <span className="ml-auto shrink-0 rounded border border-[#e3e7e3] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#5f7068]">
+                        Verify
+                      </span>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          )
+        })}
       </nav>
 
-      <div className="border-t border-[#e3e7e3] p-3.5 text-xs space-y-2.5 bg-white/70">
+      <div className="border-t border-[#e3e7e3] bg-white/80 p-3.5 text-xs space-y-2.5">
         {profile && (
           <div className="space-y-1.5 px-1">
             <div className="truncate font-semibold text-[#14221d]">{profile.full_name}</div>
@@ -215,7 +247,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {sidebarContent}
       </aside>
 
-      {/* Mobile slide-over drawer */}
+      {/* Mobile & Tablet slide-over drawer */}
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-40 flex lg:hidden"
@@ -234,19 +266,21 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Main viewport container */}
-      <div className="flex min-h-screen flex-1 flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[#e3e7e3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#e3e7e3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="flex min-h-10 min-w-10 items-center justify-center rounded-md border border-[#d3dbd4] text-[#14221d] hover:bg-[#f1f4f1] lg:hidden cursor-pointer"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#d3dbd4] text-[#14221d] hover:bg-[#f1f4f1] lg:hidden cursor-pointer"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="flex items-center gap-2 text-xs text-[#5f7068] truncate">
-              <span className="hidden sm:inline font-medium text-[#5f7068]">REVALORIS</span>
+              <span translate="no" className="hidden sm:inline font-medium text-[#5f7068]">
+                REVALORIS
+              </span>
               <span className="hidden sm:inline text-[#c7d1ca]">/</span>
               <span className="truncate font-semibold text-[#14221d]">
                 {currentNav?.label ?? 'Workspace'}
@@ -254,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             {profile && (
               <TrustBadge
                 variant={isAdmin || profile.memberships.length > 0 ? 'ACTIVE' : 'PENDING_VERIFICATION'}
@@ -272,7 +306,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main
           id="main-content"
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+          className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         >
           {children}
         </main>

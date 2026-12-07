@@ -148,7 +148,9 @@ export function OnboardingPage() {
           )}
         </div>
 
-        {businessesQuery.isLoading && <LoadingState label="Loading registered businesses..." />}
+        {businessesQuery.isLoading && (
+          <LoadingState variant="cards" label="Loading registered businesses…" />
+        )}
         {businessesQuery.isError && (
           <ErrorAlert
             error={businessesQuery.error}
@@ -178,7 +180,7 @@ export function OnboardingPage() {
                   <TrustBadge variant={biz.verification_status} />
                 </div>
 
-                <dl className="grid grid-cols-2 gap-2.5 border-t border-[#eef1ee] pt-3 text-xs">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-[#eef1ee] pt-3 text-xs">
                   <div>
                     <dt className="text-[#5f7068]">Roles</dt>
                     <dd className="mt-0.5 font-medium text-[#14221d]">
