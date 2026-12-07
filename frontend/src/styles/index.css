@@ -3,6 +3,17 @@
 :root {
   color-scheme: light;
 
+  /* Core Typography */
+  --font-display: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+  --font-sans:
+    'Plus Jakarta Sans',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
   /* Core Neutral Foundation (Stone & Forest Charcoal) */
   --surface-canvas: #f7f8f6;
   --surface-subtle: #f1f4f1;
@@ -16,7 +27,7 @@
   --ink-secondary: #43534c;
   --ink-muted: #5f7068;
 
-  /* Strategic Brand Accent (Deep Forest Green) */
+  /* Strategic Brand Accent (Deep Forest Green + Ochre Gold) */
   --accent-primary: #164e36;
   --accent-hover: #0f3b28;
   --accent-soft: #eaf2ee;
@@ -41,34 +52,41 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
 
-  /* Motion Timing */
-  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Calibrated Motion Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-fast: 140ms;
-  --dur-base: 200ms;
+  --dur-base: 220ms;
+  --dur-panel: 260ms;
+  --dur-hero: 420ms;
   --dur-data: 420ms;
 }
 
 body {
   margin: 0;
-  font-family:
-    'Inter',
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--surface-canvas);
   color: var(--ink-primary);
   caret-color: var(--accent-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  text-wrap: balance;
 }
 
 h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
@@ -81,7 +99,7 @@ a {
 }
 
 .font-mono {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .tabular-nums {
@@ -94,17 +112,18 @@ a {
   outline-offset: 2px;
 }
 
-/* Declare surface separation via clean hairline border alone */
+/* Declare surface separation via crisp hairline border alone */
 .rv-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
 }
 
+/* Hover stays on border/inner media; container box stays still under cursor */
 .rv-interactive-card {
   transition:
-    border-color var(--dur-base) var(--ease-out-expo),
-    background-color var(--dur-base) var(--ease-out-expo);
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -113,27 +132,28 @@ a {
   }
 }
 
-/* Tactile button response */
+/* Tactile press feedback */
 .rv-btn {
   transition:
-    transform var(--dur-fast) var(--ease-out-expo),
-    background-color var(--dur-fast) ease-out,
-    border-color var(--dur-fast) ease-out,
-    opacity var(--dur-fast) ease-out;
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
 }
 
 .rv-btn:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.975);
 }
 
 /* GPU-composited deterministic score visualization */
 .rv-bar-fill {
   transform-origin: left center;
-  transition: transform var(--dur-data) var(--ease-out-expo);
+  transition: transform var(--dur-data) var(--ease-out);
 }
 
 .rv-ring-arc {
-  transition: stroke-dashoffset var(--dur-data) var(--ease-out-expo);
+  transition: stroke-dashoffset var(--dur-data) var(--ease-out);
 }
 
 /* Enterprise form input normalization */
@@ -148,8 +168,8 @@ a {
   line-height: 1.25rem;
   color: var(--ink-primary);
   transition:
-    border-color var(--dur-fast) ease-out,
-    box-shadow var(--dur-fast) ease-out;
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
 }
 
 .rv-input::placeholder {
@@ -160,6 +180,49 @@ a {
   outline: none;
   border-color: var(--accent-primary);
   box-shadow: 0 0 0 3px rgb(22 78 54 / 0.12);
+}
+
+/* Purposeful Motion Sequences */
+@keyframes rv-hero-rise {
+  from {
+    opacity: 0.85;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rv-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rv-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rv-drawer-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes rv-toast-in {
@@ -173,16 +236,38 @@ a {
   }
 }
 
+.rv-hero-enter {
+  animation: rv-hero-rise var(--dur-hero) var(--ease-out) both;
+}
+
+.rv-panel-reveal {
+  animation: rv-panel-reveal var(--dur-panel) var(--ease-out) both;
+}
+
+.rv-modal-enter {
+  animation: rv-modal-enter var(--dur-panel) var(--ease-drawer) both;
+}
+
+.rv-drawer-enter {
+  animation: rv-drawer-slide 280ms var(--ease-drawer) both;
+}
+
 .rv-toast-enter {
-  animation: rv-toast-in var(--dur-base) var(--ease-out-expo) both;
+  animation: rv-toast-in var(--dur-base) var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rv-hero-enter,
+  .rv-panel-reveal,
+  .rv-modal-enter,
+  .rv-drawer-enter,
+  .rv-toast-enter {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

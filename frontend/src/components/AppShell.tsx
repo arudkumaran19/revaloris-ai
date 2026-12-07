@@ -227,7 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="fixed inset-0 bg-[#14221d]/40 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 w-72 max-w-[85vw] border-r border-[#e3e7e3] shadow-2xl">
+          <div className="rv-drawer-enter relative z-10 w-72 max-w-[85vw] border-r border-[#e3e7e3] shadow-2xl">
             {sidebarContent}
           </div>
         </div>
