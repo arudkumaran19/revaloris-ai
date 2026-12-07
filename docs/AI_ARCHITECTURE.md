@@ -7,12 +7,12 @@ Use Gemini for language understanding, structured extraction, knowledge-grounded
 
 ## Agents
 1. **Material Intelligence Agent:** Parse supplier description, propose `category_code` and `attributes`, identify `missing_fields`, and return a draft payload validating against `contracts/ai-extraction.schema.json`.
-2. **Application Discovery Agent:** Retrieve curated application profiles from `knowledge/application_profiles.json` / `application_profiles` and explain required tests, processing requirements, and limitations—strictly citing verified `source_ids`.
+2. **Application Discovery Agent:** Retrieve curated application profiles from `knowledge/application_profiles.json` / `application_profiles` and explain required tests, processing requirements, and limitations, strictly citing verified `source_ids`.
 3. **Marketplace Assistant:** Explain existing deterministic matches (`POST /api/v1/matches/{id}/explain`), compare requirement fields, explain circular value estimates, and guide users through enquiry workflows.
 
 ## Canonical Tool Contracts (Read-Only & Compute for 15-Day MVP)
 
-All tools use typed Pydantic inputs and outputs. `actor_context` is injected by the FastAPI backend from the verified JWT and organisation membership—**never** accepted from model-generated arguments.
+All tools use typed Pydantic inputs and outputs. `actor_context` is injected by the FastAPI backend from the verified JWT and organisation membership, and **never** accepted from model-generated arguments.
 
 | Tool Name | Arguments | Return Schema / Purpose | Permission |
 |---|---|---|---|

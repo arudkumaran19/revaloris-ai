@@ -364,7 +364,8 @@ export function AuthFormPanel({
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute inset-y-0 right-0 flex items-center px-3 text-[#5f7068] hover:text-[#14221d] cursor-pointer"
+                title={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 flex min-w-10 items-center justify-center px-3 text-[#5f7068] hover:text-[#14221d] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -417,13 +418,16 @@ export function AuthFormPanel({
               minLength={8}
               autoComplete="new-password"
               aria-invalid={!passwordsMatch}
+              aria-describedby={!passwordsMatch ? 'auth-password-mismatch' : undefined}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter password…"
               className="rv-input mt-1"
             />
             {!passwordsMatch && (
-              <p className="mt-1 text-[11px] text-[#9f1239]">Passwords do not match yet.</p>
+              <p id="auth-password-mismatch" className="mt-1 text-[11px] text-[#9f1239]">
+                Passwords do not match yet.
+              </p>
             )}
           </div>
         )}

@@ -61,8 +61,8 @@ Every `/api/v1/*` response uses one of these envelopes:
 | `PATCH` | `/materials/{id}` | Update owned draft/listing | Owning `SUPPLIER` member (`listing_status` not `SUSPENDED`/`ARCHIVED`) | Req: Partial update fields · Resp: Updated passport · `403`, `404`, `409`, `422` |
 | `POST` | `/materials/{id}/publish` | Publish eligible listing | Owning `SUPPLIER` member; business MUST be `ACTIVE` | Req: `{}` · Transitions `DRAFT`/`PAUSED` → `PUBLISHED` · `403 BUSINESS_NOT_VERIFIED`, `409 INVALID_STATE_TRANSITION`, `422` |
 | `POST` | `/materials/ai/extract` | AI-assisted draft extraction | Authenticated `SUPPLIER` member | Req: `{"description": "...", "context?": "..."}` · Resp `data`: validates against `contracts/ai-extraction.schema.json` · `401`, `422`, `429`, `502` |
-| `POST` | `/materials/{id}/evidence` | **Deferred — route not registered.** Planned private evidence upload. | Planned: owning `SUPPLIER` member (`multipart/form-data`: `file`, `evidence_type`, `issuer?`) | Planned MIME/size checks and private storage; no current request or response contract is implemented. |
-| `GET` | `/evidence/{id}/download-url` | **Deferred — route not registered.** Planned short-lived signed URL. | Planned: owning supplier, matched/enquired buyer (for `PUBLISHED` passport), assigned lab, or `ADMIN` | No current signed-URL generation or authorization behavior is implemented. |
+| `POST` | `/materials/{id}/evidence` | **Deferred (route not registered).** Planned private evidence upload. | Planned: owning `SUPPLIER` member (`multipart/form-data`: `file`, `evidence_type`, `issuer?`) | Planned MIME/size checks and private storage; no current request or response contract is implemented. |
+| `GET` | `/evidence/{id}/download-url` | **Deferred (route not registered).** Planned short-lived signed URL. | Planned: owning supplier, matched/enquired buyer (for `PUBLISHED` passport), assigned lab, or `ADMIN` | No current signed-URL generation or authorization behavior is implemented. |
 
 ### Buyer Requirements, Matching & Value Calculator
 

@@ -275,7 +275,7 @@ export function EnquiriesPage() {
                   value={matchId}
                   onChange={(e) => setMatchId(e.target.value)}
                   placeholder="Paste match_id from Buyer Matching…"
-                  className="rv-input mt-1 font-mono text-xs"
+                  className="rv-input mt-1 font-mono sm:text-xs"
                 />
               </div>
               <div>
@@ -371,7 +371,7 @@ export function EnquiriesPage() {
                   value={sampleIdInput}
                   onChange={(e) => setSampleIdInput(e.target.value)}
                   placeholder="Auto-filled when you request a sample…"
-                  className="rv-input mt-1 font-mono text-xs"
+                  className="rv-input mt-1 font-mono sm:text-xs"
                 />
               </div>
               <div>

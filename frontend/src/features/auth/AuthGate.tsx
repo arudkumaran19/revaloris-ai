@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Leaf, Menu, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Menu, ShieldCheck, X } from 'lucide-react'
+import { BrandMark } from '../../components/BrandMark'
 import { MaterialImage } from '../../components/ui/MaterialImage'
 import { TrustBadge } from '../../components/TrustBadge'
 import { useAuth } from './authContextStore'
@@ -98,9 +99,7 @@ export function AuthGate() {
               onClick={() => setSurface('landing')}
               className="inline-flex items-center gap-2 text-left text-[#14221d] cursor-pointer"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f2e21] text-white">
-                <Leaf className="h-4 w-4" aria-hidden="true" />
-              </span>
+              <BrandMark className="h-8 w-8 shrink-0" />
               <span translate="no" className="text-base font-semibold tracking-tight">
                 REVALORIS
               </span>
@@ -155,8 +154,9 @@ export function AuthGate() {
                 width={1600}
                 height={1200}
                 loading="eager"
+                fetchPriority="high"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover outline-1 -outline-offset-1 outline-black/15"
               />
             </div>
             <figcaption className="flex items-center justify-between px-4 py-2.5 text-xs text-[#b9cec2]">
@@ -186,13 +186,17 @@ export function AuthGate() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f7f8f6] text-[#14221d]">
+      <a
+        href="#top"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#d8a14a] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#14221d]"
+      >
+        Skip to content
+      </a>
       {/* Enterprise Top Navigation Bar */}
       <header className="sticky top-0 z-30 border-b border-[#1f4434] bg-[#0f2e21] text-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <a href="#top" className="flex items-center gap-2.5 text-white">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1d5e42] text-white">
-              <Leaf className="h-4 w-4" aria-hidden="true" />
-            </span>
+            <BrandMark className="h-8 w-8 shrink-0" />
             <span translate="no" className="text-base font-semibold tracking-tight">
               REVALORIS
             </span>
@@ -337,8 +341,9 @@ export function AuthGate() {
                       width={1600}
                       height={1200}
                       loading="eager"
+                      fetchPriority="high"
                       decoding="async"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover outline-1 -outline-offset-1 outline-black/15"
                     />
                   </div>
                   <figcaption className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs text-[#b9cec2]">
@@ -618,7 +623,7 @@ export function AuthGate() {
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-5">
               <div className="flex items-center gap-2 text-white">
-                <Leaf className="h-4 w-4 text-[#d8a14a]" aria-hidden="true" />
+                <BrandMark className="h-6 w-6 shrink-0" />
                 <span translate="no" className="text-sm font-semibold tracking-tight">
                   REVALORIS
                 </span>

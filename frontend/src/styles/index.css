@@ -63,6 +63,16 @@
   --dur-data: 420ms;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -71,6 +81,21 @@ body {
   caret-color: var(--accent-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a,
+[role='tab'],
+[role='button'],
+select,
+input,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[role='dialog'] {
+  overscroll-behavior: contain;
 }
 
 .font-display {
@@ -156,7 +181,7 @@ a {
   transition: stroke-dashoffset var(--dur-data) var(--ease-out);
 }
 
-/* Enterprise form input normalization (layered so utility padding/sizing classes override cleanly) */
+/* Enterprise form input normalization (16px floor on mobile prevents iOS Safari auto-zoom; layered for pl-8/pl-9 overrides) */
 @layer components {
   .rv-input {
     width: 100%;
@@ -165,12 +190,19 @@ a {
     border: 1px solid var(--border-strong);
     background-color: var(--surface-card);
     padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.5;
     color: var(--ink-primary);
     transition:
       border-color var(--dur-fast) ease,
       box-shadow var(--dur-fast) ease;
+  }
+
+  @media (min-width: 640px) {
+    .rv-input {
+      font-size: 0.875rem;
+      line-height: 1.43;
+    }
   }
 
   .rv-input::placeholder {

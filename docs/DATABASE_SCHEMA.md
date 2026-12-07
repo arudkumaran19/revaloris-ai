@@ -85,10 +85,10 @@ This is the canonical PostgreSQL schema specification for REVALORIS, managed by 
 - `numeric_value NUMERIC NULL`
 - `text_value TEXT NULL`
 - `unit TEXT NULL` (`AttributeUnit`)
-- `source_type TEXT NOT NULL` (`ProvenanceSourceType` — **where the claim originated**: `SUPPLIER_DECLARED`, `AI_EXTRACTED`, `LAB_SUBMITTED`, `ADMIN_REVIEWED`)
+- `source_type TEXT NOT NULL` (`ProvenanceSourceType`, indicating **where the claim originated**: `SUPPLIER_DECLARED`, `AI_EXTRACTED`, `LAB_SUBMITTED`, `ADMIN_REVIEWED`)
 - `measured_at TIMESTAMPTZ NULL`
 - `measurement_method TEXT NULL`
-- `verification_status TEXT NOT NULL` (`VerificationStatus` — **evidence level**: `UNVERIFIED`, `SUPPLIER_DECLARED`, `EVIDENCE_ATTACHED`, `LAB_VERIFIED`, `TRANSACTION_VALIDATED`)
+- `verification_status TEXT NOT NULL` (`VerificationStatus`, indicating **evidence level**: `UNVERIFIED`, `SUPPLIER_DECLARED`, `EVIDENCE_ATTACHED`, `LAB_VERIFIED`, `TRANSACTION_VALIDATED`)
 - `created_at TIMESTAMPTZ NOT NULL`
 
 > **Provenance vs. Verification Rule:** `source_type` records origin (`AI_EXTRACTED` is provenance); `verification_status` records verification strength. AI extraction must write `source_type = 'AI_EXTRACTED'` and `verification_status = 'UNVERIFIED'`. It must **never** set `LAB_VERIFIED` or `TRANSACTION_VALIDATED`.

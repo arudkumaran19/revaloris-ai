@@ -73,7 +73,7 @@ Evaluates each required attribute in `buyer_requirements.specifications.required
 For normalized supplier available quantity $A$ and buyer required quantity $R$ ($R > 0$) over the aligned period:
 $$V = \min\left(100,\ \frac{A}{R} \times 100\right)$$
 
-### 4.4 Logistics Compatibility (`L`, 10%) — Sri Lanka District Heuristic
+### 4.4 Logistics Compatibility (`L`, 10%): Sri Lanka District Heuristic
 Because MVP records store `district` text without geocoded coordinates:
 - `100`: Same Sri Lankan `district` (`passport.district == requirement.preferred_district`).
 - `75`: Different district within the same Sri Lankan province (deterministic province lookup map).

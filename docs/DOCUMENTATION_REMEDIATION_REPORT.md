@@ -16,7 +16,7 @@ All **29** findings from `docs/DOCUMENTATION_AUDIT_REPORT.md` were revalidated a
 | **PARTIALLY FIXED** | 4 | `AUD-008`, `AUD-011`, `AUD-017`, `AUD-021` |
 | **UNRESOLVED** | 1 | `AUD-012` (Escalated as `ADR-007` in `docs/DECISIONS.md`) |
 | **DEFERRED** | 1 | `AUD-026` (3rd curated knowledge profile awaits Founder 1 verified sources) |
-| **NOT REPRODUCIBLE** | 0 | — |
+| **NOT REPRODUCIBLE** | 0 | None |
 | **Total** | **29** | |
 
 ---
@@ -35,7 +35,7 @@ All **29** findings from `docs/DOCUMENTATION_AUDIT_REPORT.md` were revalidated a
   - *Outstanding:* Selecting and adding a frontend test runner (`Vitest` + React Testing Library) requires founder approval in `docs/DECISIONS.md` plus `package-lock.json` update. Also, `backend/.venv` and `frontend/node_modules` were not installed locally in this environment, so `mypy` reported missing stub errors for `fastapi`/`database_url` and frontend `npm run lint`/`typecheck`/`build` await local `npm ci`.
 
 ### Unresolved (Requires Founder Decision)
-- **`AUD-012` — MFA Enforcement Scope (`docs/DECISIONS.md` `ADR-007`):**
+- **`AUD-012`: MFA Enforcement Scope (`docs/DECISIONS.md` `ADR-007`):**
   1. *Exact question:* Should MFA (`aal2` JWT claim verification + enrollment UI) be enforced in the 15-day MVP for `ADMIN` only, for both `ADMIN` and `LABORATORY`, or deferred until pre-commercial launch?
   2. *Options:* (A) Enforce Supabase MFA `aal2` for `ADMIN` in MVP and require `LABORATORY` MFA before commercial launch; (B) Enforce MFA for both `ADMIN` and `LABORATORY` in MVP; (C) Defer programmatic MFA enforcement to pre-commercial launch and rely on strong credentials + audit logs for synthetic demo.
   3. *Consequences:* Option A protects privileged moderation/approval flows without blocking lab demo onboarding; Option B increases 15-day UI/E2E scope; Option C leaves admin routes single-factor during the hackathon.
@@ -51,11 +51,11 @@ All **29** findings from `docs/DOCUMENTATION_AUDIT_REPORT.md` were revalidated a
 ## 3. Files Changed
 
 ### Created
-- `contracts/ai-application.schema.json` — Draft 2020-12 JSON Schema for curated application profiles.
-- `contracts/AGENTS.md` — Scoped governance rules for the shared `contracts/` boundary.
-- `docs/MATCHING_SPEC.md` — Canonical deterministic matching algorithm specification (`M = 0.30P + 0.25Q + 0.15V + 0.10L + 0.15E + 0.05S`), eligibility gates, unit normalization, and MVP sub-dimension heuristics.
-- `docs/DOCUMENTATION_REMEDIATION_REPORT.md` — This remediation report.
-- `frontend/package-lock.json` — Deterministic npm lockfile generated from `frontend/package.json`.
+- `contracts/ai-application.schema.json`: Draft 2020-12 JSON Schema for curated application profiles.
+- `contracts/AGENTS.md`: Scoped governance rules for the shared `contracts/` boundary.
+- `docs/MATCHING_SPEC.md`: Canonical deterministic matching algorithm specification (`M = 0.30P + 0.25Q + 0.15V + 0.10L + 0.15E + 0.05S`), eligibility gates, unit normalization, and MVP sub-dimension heuristics.
+- `docs/DOCUMENTATION_REMEDIATION_REPORT.md`: This remediation report.
+- `frontend/package-lock.json`: Deterministic npm lockfile generated from `frontend/package.json`.
 
 ### Updated
 - **Root & Tool Entrypoints:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `README.md`, `Makefile`

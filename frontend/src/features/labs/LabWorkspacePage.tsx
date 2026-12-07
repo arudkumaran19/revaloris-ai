@@ -301,7 +301,7 @@ export function LabWorkspacePage() {
                   required
                   value={scopeCategories}
                   onChange={(e) => setScopeCategories(e.target.value)}
-                  className="rv-input mt-1 font-mono text-xs"
+                  className="rv-input mt-1 font-mono sm:text-xs"
                 />
               </div>
               <Button
@@ -331,7 +331,7 @@ export function LabWorkspacePage() {
                   value={reqPassportId}
                   onChange={(e) => setReqPassportId(e.target.value)}
                   placeholder="ID of published/owned passport…"
-                  className="rv-input mt-1 font-mono text-xs"
+                  className="rv-input mt-1 font-mono sm:text-xs"
                 />
               </div>
               <div>
@@ -343,7 +343,7 @@ export function LabWorkspacePage() {
                   type="text"
                   value={reqLabId}
                   onChange={(e) => setReqLabId(e.target.value)}
-                  className="rv-input mt-1 font-mono text-xs"
+                  className="rv-input mt-1 font-mono sm:text-xs"
                 />
               </div>
               <div>
@@ -460,7 +460,7 @@ export function LabWorkspacePage() {
                   required
                   value={activeRequestId}
                   onChange={(e) => setActiveRequestId(e.target.value)}
-                  className="rv-input mt-1 font-mono text-xs"
+                  className="rv-input mt-1 font-mono sm:text-xs"
                 />
               </div>
               <div>

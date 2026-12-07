@@ -4,11 +4,11 @@ import {
   CheckCircle2,
   ChevronDown,
   Download,
+  FileSearch,
   FileText,
   MapPin,
   Plus,
   Search,
-  Sparkles,
   UploadCloud,
 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
@@ -411,7 +411,7 @@ export function MaterialsPage() {
                   type="submit"
                   variant="secondary"
                   size="md"
-                  leftIcon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
+                  leftIcon={<FileSearch className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
                   isLoading={extractMutation.isPending}
                   loadingText="Extracting draft…"
                 >
@@ -745,14 +745,14 @@ export function MaterialsPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter name or process…"
-                  className="rv-input min-h-9 pl-8 text-xs sm:w-52"
+                  className="rv-input min-h-9 pl-8 sm:text-xs sm:w-52"
                 />
               </div>
               <select
                 aria-label="Filter by category"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="rv-input min-h-9 text-xs sm:w-48"
+                className="rv-input min-h-9 sm:text-xs sm:w-48"
               >
                 <option value="">All categories</option>
                 {(categoriesQuery.data?.categories ?? []).map((cat) => (
@@ -1004,7 +1004,7 @@ export function MaterialsPage() {
                                     onChange={(e) =>
                                       setEvidenceType(e.target.value as EvidenceType)
                                     }
-                                    className="rv-input mt-1 min-h-8 text-xs"
+                                    className="rv-input mt-1 min-h-8 sm:text-xs"
                                   >
                                     {EVIDENCE_TYPES.map((t) => (
                                       <option key={t} value={t}>
@@ -1022,7 +1022,7 @@ export function MaterialsPage() {
                                     value={evidenceIssuer}
                                     onChange={(e) => setEvidenceIssuer(e.target.value)}
                                     placeholder="Accredited Lab…"
-                                    className="rv-input mt-1 min-h-8 text-xs"
+                                    className="rv-input mt-1 min-h-8 sm:text-xs"
                                   />
                                 </label>
                               </div>

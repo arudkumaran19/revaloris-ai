@@ -11,7 +11,7 @@ Pass only the fields needed for the task. Do not send personal contact details, 
 ## Grounding & Knowledge Eligibility
 - Application recommendations must cite `source_ids` from `knowledge/application_profiles.json` that resolve to `knowledge/sources.json`.
 - Profiles with `validation_status = PENDING_SOURCE_VERIFICATION` or empty `source_ids` are **not eligible** for grounded AI recommendations.
-- If no source-backed record exists, the agent must state explicitly that no source-verified application record was found—never invent citations or technical evidence.
+- If no source-backed record exists, the agent must state explicitly that no source-verified application record was found, and never invent citations or technical evidence.
 
 ## No Certification or Scoring
 Gemini cannot determine material safety, chemical composition, legal compliance, food-grade status, accreditation, or laboratory certification, and must never compute matching scores (`docs/MATCHING_SPEC.md`).

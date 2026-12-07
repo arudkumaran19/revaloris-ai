@@ -46,7 +46,7 @@ export function ConfirmDialog({
       aria-labelledby="rv-confirm-title"
       aria-describedby="rv-confirm-desc"
     >
-      <div className="rv-modal-enter w-full max-w-md rounded-xl border border-[#e3e7e3] bg-white p-6 shadow-xl">
+      <div className="rv-modal-enter w-full max-w-md rounded-xl border border-[#e3e7e3] bg-white p-6 shadow-xl overscroll-contain">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div
@@ -90,7 +90,7 @@ export function ConfirmDialog({
             variant={tone === 'danger' ? 'danger' : 'primary'}
             size="sm"
             isLoading={isPending}
-            loadingText="Processing..."
+            loadingText="Processing…"
             onClick={onConfirm}
           >
             {confirmLabel}

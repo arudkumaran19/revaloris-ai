@@ -1,6 +1,6 @@
 # Dependency and Runtime Policy
 
-Canonical runtime, package-management, and lockfile policy. The initial version baseline lives in `backend/pyproject.toml` and `frontend/package.json`—treat those as pinned team baselines, not permission for agents to upgrade packages arbitrarily.
+Canonical runtime, package-management, and lockfile policy. The initial version baseline lives in `backend/pyproject.toml` and `frontend/package.json`; treat those as pinned team baselines, not permission for agents to upgrade packages arbitrarily.
 
 ## Runtime
 - **Python:** `3.12.x` (`.python-version`)

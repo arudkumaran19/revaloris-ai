@@ -392,7 +392,7 @@ export function OverviewPage() {
                   value={resourceId}
                   onChange={(e) => setResourceId(e.target.value)}
                   placeholder="Listing or organisation ID…"
-                  className="rv-input mt-1 font-mono text-xs"
+                  className="rv-input mt-1 font-mono sm:text-xs"
                 />
               </div>
               <div className="sm:col-span-2">

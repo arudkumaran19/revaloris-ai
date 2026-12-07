@@ -14,7 +14,7 @@ Review pending businesses/labs -> approve, reject, or request information (with 
 
 ## UX Trust Labels
 Display these states distinctly (never use a single generic green "verified" badge across states):
-- **AI extracted** (draft — needs user confirmation)
+- **AI extracted** (draft, needs user confirmation)
 - **Supplier declared** (unverified self-reported data)
 - **Evidence attached** (supporting document uploaded; not necessarily lab certified)
 - **Laboratory verified** (only for specific tested attributes, method, date, and approved lab scope)

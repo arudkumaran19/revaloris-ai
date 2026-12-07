@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { type FormEvent, useState } from 'react'
+import { CheckCircle2, Search, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { type FormEvent, useMemo, useState } from 'react'
+import { MetricCard } from '../../components/EnterprisePrimitives'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
@@ -50,6 +51,9 @@ export function ModerationPage() {
 
   const [assignReqId, setAssignReqId] = useState('')
   const [assignLabId, setAssignLabId] = useState('')
+  const [reportFilterStatus, setReportFilterStatus] = useState<string>('ALL')
+  const [reportSearch, setReportSearch] = useState('')
+  const [auditSearch, setAuditSearch] = useState('')
   const [banner, setBanner] = useState<string | null>(null)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null)
 
@@ -147,6 +151,40 @@ export function ModerationPage() {
       })
     },
   })
+
+  const reportStats = useMemo(() => {
+    const items = reportsQuery.data?.items ?? []
+    return {
+      open: items.filter((r) => r.status === 'OPEN').length,
+      review: items.filter((r) => r.status === 'UNDER_REVIEW').length,
+    }
+  }, [reportsQuery.data])
+
+  const filteredReports = useMemo(() => {
+    const items = reportsQuery.data?.items ?? []
+    const q = reportSearch.trim().toLowerCase()
+    return items.filter((rep) => {
+      if (reportFilterStatus !== 'ALL' && rep.status !== reportFilterStatus) return false
+      if (!q) return true
+      return (
+        rep.reason.toLowerCase().includes(q) ||
+        rep.resource_type.toLowerCase().includes(q) ||
+        rep.resource_id.toLowerCase().includes(q)
+      )
+    })
+  }, [reportsQuery.data, reportFilterStatus, reportSearch])
+
+  const filteredAuditLogs = useMemo(() => {
+    const items = auditLogsQuery.data?.items ?? []
+    const q = auditSearch.trim().toLowerCase()
+    if (!q) return items
+    return items.filter(
+      (log) =>
+        log.action.toLowerCase().includes(q) ||
+        log.resource_type.toLowerCase().includes(q) ||
+        (log.resource_id ?? '').toLowerCase().includes(q),
+    )
+  }, [auditLogsQuery.data, auditSearch])
 
   if (!isAdmin) {
     return (
@@ -324,6 +362,28 @@ export function ModerationPage() {
         </div>
       )}
 
+      {(reportsQuery.data || auditLogsQuery.data) && (
+        <section aria-label="Governance summary" className="grid gap-4 sm:grid-cols-3">
+          <MetricCard
+            label="Open reports"
+            value={reportStats.open}
+            hint="Awaiting triage or initial review"
+            tone={reportStats.open > 0 ? 'warning' : 'default'}
+          />
+          <MetricCard
+            label="Under review"
+            value={reportStats.review}
+            hint="Active moderation investigations"
+          />
+          <MetricCard
+            label="Audit events"
+            value={auditLogsQuery.data?.items.length ?? 0}
+            hint="Latest immutable governance records"
+            tone="accent"
+          />
+        </section>
+      )}
+
       <div className="grid gap-5 lg:grid-cols-3">
         <form onSubmit={handleBizSubmit} className="rv-card p-5 space-y-3">
           <div className="flex items-center gap-2">
@@ -331,39 +391,54 @@ export function ModerationPage() {
             <h2 className="text-sm font-semibold text-[#14221d]">Verify business</h2>
           </div>
           {verifyBizMutation.isError && <ErrorAlert error={verifyBizMutation.error} />}
-          <input
-            type="text"
-            required
-            aria-label="Business UUID"
-            value={bizId}
-            onChange={(e) => setBizId(e.target.value)}
-            placeholder="Business UUID"
-            className="rv-input font-mono text-xs"
-          />
-          <select
-            aria-label="Business decision"
-            value={bizDecision}
-            onChange={(e) =>
-              setBizDecision(
-                e.target.value as Exclude<BusinessVerificationStatus, 'PENDING_VERIFICATION'>,
-              )
-            }
-            className="rv-input"
-          >
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="INFO_REQUESTED">INFO_REQUESTED</option>
-            <option value="REJECTED">REJECTED</option>
-            <option value="SUSPENDED">SUSPENDED</option>
-          </select>
-          <input
-            type="text"
-            required
-            aria-label="Verification reason"
-            value={bizReason}
-            onChange={(e) => setBizReason(e.target.value)}
-            placeholder="Mandatory audit reason"
-            className="rv-input"
-          />
+          <div>
+            <label htmlFor="mod-biz-id" className="block text-xs font-medium text-[#14221d]">
+              Business ID
+            </label>
+            <input
+              id="mod-biz-id"
+              type="text"
+              required
+              value={bizId}
+              onChange={(e) => setBizId(e.target.value)}
+              placeholder="Business UUID…"
+              className="rv-input mt-1 font-mono sm:text-xs"
+            />
+          </div>
+          <div>
+            <label htmlFor="mod-biz-decision" className="block text-xs font-medium text-[#14221d]">
+              Verification decision
+            </label>
+            <select
+              id="mod-biz-decision"
+              value={bizDecision}
+              onChange={(e) =>
+                setBizDecision(
+                  e.target.value as Exclude<BusinessVerificationStatus, 'PENDING_VERIFICATION'>,
+                )
+              }
+              className="rv-input mt-1"
+            >
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INFO_REQUESTED">INFO_REQUESTED</option>
+              <option value="REJECTED">REJECTED</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="mod-biz-reason" className="block text-xs font-medium text-[#14221d]">
+              Mandatory audit reason
+            </label>
+            <input
+              id="mod-biz-reason"
+              type="text"
+              required
+              value={bizReason}
+              onChange={(e) => setBizReason(e.target.value)}
+              placeholder="Registry checks verified…"
+              className="rv-input mt-1"
+            />
+          </div>
           <Button
             type="submit"
             variant="primary"
@@ -381,38 +456,53 @@ export function ModerationPage() {
             <h2 className="text-sm font-semibold text-[#14221d]">Verify lab profile</h2>
           </div>
           {verifyLabMutation.isError && <ErrorAlert error={verifyLabMutation.error} />}
-          <input
-            type="text"
-            required
-            aria-label="Lab Profile UUID"
-            value={labId}
-            onChange={(e) => setLabId(e.target.value)}
-            placeholder="Lab Profile UUID"
-            className="rv-input font-mono text-xs"
-          />
-          <select
-            aria-label="Lab decision"
-            value={labDecision}
-            onChange={(e) =>
-              setLabDecision(
-                e.target.value as Exclude<LabVerificationStatus, 'PENDING_VERIFICATION'>,
-              )
-            }
-            className="rv-input"
-          >
-            <option value="APPROVED">APPROVED</option>
-            <option value="REJECTED">REJECTED</option>
-            <option value="SUSPENDED">SUSPENDED</option>
-          </select>
-          <input
-            type="text"
-            required
-            aria-label="Lab verification reason"
-            value={labReason}
-            onChange={(e) => setLabReason(e.target.value)}
-            placeholder="Mandatory accreditation review note"
-            className="rv-input"
-          />
+          <div>
+            <label htmlFor="mod-lab-id" className="block text-xs font-medium text-[#14221d]">
+              Lab profile ID
+            </label>
+            <input
+              id="mod-lab-id"
+              type="text"
+              required
+              value={labId}
+              onChange={(e) => setLabId(e.target.value)}
+              placeholder="Lab Profile UUID…"
+              className="rv-input mt-1 font-mono sm:text-xs"
+            />
+          </div>
+          <div>
+            <label htmlFor="mod-lab-decision" className="block text-xs font-medium text-[#14221d]">
+              Accreditation status
+            </label>
+            <select
+              id="mod-lab-decision"
+              value={labDecision}
+              onChange={(e) =>
+                setLabDecision(
+                  e.target.value as Exclude<LabVerificationStatus, 'PENDING_VERIFICATION'>,
+                )
+              }
+              className="rv-input mt-1"
+            >
+              <option value="APPROVED">APPROVED</option>
+              <option value="REJECTED">REJECTED</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="mod-lab-reason" className="block text-xs font-medium text-[#14221d]">
+              Accreditation review note
+            </label>
+            <input
+              id="mod-lab-reason"
+              type="text"
+              required
+              value={labReason}
+              onChange={(e) => setLabReason(e.target.value)}
+              placeholder="ISO 17025 certificate checked…"
+              className="rv-input mt-1"
+            />
+          </div>
           <Button
             type="submit"
             variant="primary"
@@ -430,24 +520,34 @@ export function ModerationPage() {
             <h2 className="text-sm font-semibold text-[#14221d]">Assign verification request</h2>
           </div>
           {assignLabMutation.isError && <ErrorAlert error={assignLabMutation.error} />}
-          <input
-            type="text"
-            required
-            aria-label="Verification Request UUID"
-            value={assignReqId}
-            onChange={(e) => setAssignReqId(e.target.value)}
-            placeholder="Verification Request UUID"
-            className="rv-input font-mono text-xs"
-          />
-          <input
-            type="text"
-            required
-            aria-label="Approved Lab UUID"
-            value={assignLabId}
-            onChange={(e) => setAssignLabId(e.target.value)}
-            placeholder="Approved Lab UUID"
-            className="rv-input font-mono text-xs"
-          />
+          <div>
+            <label htmlFor="mod-assign-req" className="block text-xs font-medium text-[#14221d]">
+              Verification request ID
+            </label>
+            <input
+              id="mod-assign-req"
+              type="text"
+              required
+              value={assignReqId}
+              onChange={(e) => setAssignReqId(e.target.value)}
+              placeholder="Verification Request UUID…"
+              className="rv-input mt-1 font-mono sm:text-xs"
+            />
+          </div>
+          <div>
+            <label htmlFor="mod-assign-lab" className="block text-xs font-medium text-[#14221d]">
+              Approved lab ID
+            </label>
+            <input
+              id="mod-assign-lab"
+              type="text"
+              required
+              value={assignLabId}
+              onChange={(e) => setAssignLabId(e.target.value)}
+              placeholder="Approved Lab UUID…"
+              className="rv-input mt-1 font-mono sm:text-xs"
+            />
+          </div>
           <Button
             type="submit"
             variant="primary"
@@ -461,7 +561,43 @@ export function ModerationPage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-[#14221d]">Moderation reports</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-[#14221d]">Moderation reports</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="mod-rep-search" className="sr-only">
+              Filter moderation reports
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#5f7068]"
+                aria-hidden="true"
+              />
+              <input
+                id="mod-rep-search"
+                type="search"
+                value={reportSearch}
+                onChange={(e) => setReportSearch(e.target.value)}
+                placeholder="Filter resource or reason…"
+                className="rv-input min-h-9 pl-8 sm:w-52 sm:text-xs"
+              />
+            </div>
+            <label htmlFor="mod-rep-status" className="sr-only">
+              Filter by report status
+            </label>
+            <select
+              id="mod-rep-status"
+              value={reportFilterStatus}
+              onChange={(e) => setReportFilterStatus(e.target.value)}
+              className="rv-input min-h-9 sm:w-44 sm:text-xs"
+            >
+              <option value="ALL">All statuses</option>
+              <option value="OPEN">OPEN</option>
+              <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+              <option value="RESOLVED_ACTION_TAKEN">RESOLVED_ACTION_TAKEN</option>
+              <option value="DISMISSED">DISMISSED</option>
+            </select>
+          </div>
+        </div>
         {resolveReportMutation.isError && <ErrorAlert error={resolveReportMutation.error} />}
         {reportsQuery.isLoading && (
           <LoadingState variant="table" label="Loading moderation reports…" />
@@ -470,13 +606,13 @@ export function ModerationPage() {
         {reportsQuery.data && (
           <DataTable
             columns={reportColumns}
-            rows={reportsQuery.data.items}
+            rows={filteredReports}
             getRowKey={(rep) => rep.report_id}
             caption="Platform moderation reports"
             emptyState={
               <EmptyState
-                title="No moderation reports submitted"
-                description="User-reported listings, businesses, or requirements appear here for review."
+                title="No matching moderation reports"
+                description="User-reported listings, businesses, or requirements matching your filter appear here."
               />
             }
           />
@@ -484,7 +620,28 @@ export function ModerationPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-[#14221d]">Recent audit log events</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-[#14221d]">Recent audit log events</h2>
+          <div>
+            <label htmlFor="mod-audit-search" className="sr-only">
+              Filter audit events
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#5f7068]"
+                aria-hidden="true"
+              />
+              <input
+                id="mod-audit-search"
+                type="search"
+                value={auditSearch}
+                onChange={(e) => setAuditSearch(e.target.value)}
+                placeholder="Filter action or resource…"
+                className="rv-input min-h-9 pl-8 sm:w-56 sm:text-xs"
+              />
+            </div>
+          </div>
+        </div>
         {auditLogsQuery.isLoading && (
           <LoadingState variant="table" label="Loading platform audit logs…" />
         )}
@@ -492,13 +649,13 @@ export function ModerationPage() {
         {auditLogsQuery.data && (
           <DataTable
             columns={auditColumns}
-            rows={auditLogsQuery.data.items}
+            rows={filteredAuditLogs}
             getRowKey={(log) => log.audit_log_id}
             caption="Platform immutable audit logs"
             emptyState={
               <EmptyState
-                title="No audit events recorded"
-                description="Governance decisions and role verification changes appear here automatically."
+                title="No matching audit events"
+                description="Governance decisions and role verification changes matching your filter appear here."
               />
             }
           />
