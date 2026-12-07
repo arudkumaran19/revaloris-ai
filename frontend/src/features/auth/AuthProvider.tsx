@@ -47,8 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const accessToken = session?.access_token ?? null
 
   const profileQuery = useQuery({
-    queryKey: ['auth', 'me', accessToken],
-    queryFn: () => apiRequest<UserProfile>('/api/v1/auth/me', accessToken!),
+    queryKey: ['users', 'me', accessToken],
+    queryFn: () => apiRequest<UserProfile>('/api/v1/users/me', accessToken!),
     enabled: Boolean(accessToken),
     retry: 1,
   })
