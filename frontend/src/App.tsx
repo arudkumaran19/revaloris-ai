@@ -43,7 +43,7 @@ function AuthenticatedWorkspace() {
     return (
       <div className="min-h-screen bg-[#f7f8f6] flex items-center justify-center p-6">
         <div className="w-full max-w-md">
-          <LoadingState label="Checking browser session..." />
+          <LoadingState label="Restoring session…" />
         </div>
       </div>
     )
@@ -57,7 +57,7 @@ function AuthenticatedWorkspace() {
     return (
       <div className="min-h-screen bg-[#f7f8f6] flex items-center justify-center p-6">
         <div className="w-full max-w-md">
-          <LoadingState label="Validating RBAC profile via FastAPI..." />
+          <LoadingState label="Loading workspace profile…" />
         </div>
       </div>
     )

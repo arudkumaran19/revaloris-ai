@@ -4,7 +4,7 @@ All photographic assets stored in `frontend/public/images/` are authentic, non-s
 
 | Local Asset | Subject | Author / Credit | License | Source URL |
 |---|---|---|---|---|
-| `hero-agriculture.jpg` | Terraced rice agriculture landscape | Jialiang Gao (`www.peace-on-earth.org`) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Terrace_field_yunnan_china_denoised.jpg |
+| `hero-agriculture.jpg` | Rolling green agricultural hillside plantation in Sri Lanka | Bernard Gagnon | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tea_plantation,_Sri_Lanka.jpg |
 | `mat-rice-husk.jpg` | Close-up harvested rice husks / hulls | Wikimedia Commons (`Rice chaffs.jpg`) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Rice_chaffs.jpg |
 | `mat-coconut-coir.jpg` | Industrial coconut coir pith processing yard | Rprasanth1 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Coir_pith_industry.jpg |
 | `mat-pineapple-peel.jpg` | Pineapple agricultural harvest and field transport | Engr. Mervin Martinez Gonzales & Engr. Catherine Cahilig Juntilla | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dole_Pineapple_Harvesting.jpg |

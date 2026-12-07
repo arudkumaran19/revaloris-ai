@@ -131,8 +131,8 @@ export function RequirementsPage() {
     <div className="space-y-6">
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Buyer Matching' }]}
-        title="Buyer requirements &amp; deterministic matching"
-        description="Compatibility scores (0.30P + 0.25Q + 0.15V + 0.10L + 0.15E + 0.05S) and safety gates execute deterministically in Python. AI explanations summarize results without altering eligibility or score."
+        title="Buyer requirements &amp; matching"
+        description="Listings are filtered against mandatory safety and quality gates first, then ranked deterministically by process fit, quality, volume, distance, economics, and supply consistency."
       />
 
       <section className="rv-card p-6 space-y-4">
