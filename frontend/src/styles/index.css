@@ -156,30 +156,32 @@ a {
   transition: stroke-dashoffset var(--dur-data) var(--ease-out);
 }
 
-/* Enterprise form input normalization */
-.rv-input {
-  width: 100%;
-  min-height: 2.5rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
-  background-color: var(--surface-card);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: var(--ink-primary);
-  transition:
-    border-color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease;
-}
+/* Enterprise form input normalization (layered so utility padding/sizing classes override cleanly) */
+@layer components {
+  .rv-input {
+    width: 100%;
+    min-height: 2.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface-card);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--ink-primary);
+    transition:
+      border-color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease;
+  }
 
-.rv-input::placeholder {
-  color: #7c8b84;
-}
+  .rv-input::placeholder {
+    color: #7c8b84;
+  }
 
-.rv-input:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgb(22 78 54 / 0.12);
+  .rv-input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgb(22 78 54 / 0.12);
+  }
 }
 
 /* Purposeful Motion Sequences */
