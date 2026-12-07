@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Building2, MapPin, Phone, UserCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { StepProgress } from '../../components/EnterprisePrimitives'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
+import { Button } from '../../components/ui/Button'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { useToast } from '../../components/ui/toastStore'
 import type { BusinessType, MembershipRole } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import { fetchMyBusinesses, registerBusiness } from './businessApi'
@@ -17,6 +22,7 @@ const ALL_ROLES: MembershipRole[] = ['SUPPLIER', 'BUYER', 'LABORATORY']
 
 export function OnboardingPage() {
   const { accessToken, profile, refreshProfile } = useAuth()
+  const { pushToast } = useToast()
   const queryClient = useQueryClient()
 
   const [legalName, setLegalName] = useState('')
@@ -54,9 +60,13 @@ export function OnboardingPage() {
         representative_name: representativeName.trim(),
       }),
     onSuccess: async (result) => {
-      setCreatedBanner(
-        `Registered business (${result.business_id}) with initial status ${result.verification_status}. Draft listings or requirements are permitted while verification is pending; platform admin approval activates publishing and matching.`,
-      )
+      const msg = `Registered business (${result.business_id}) with initial status ${result.verification_status}. Draft listings or requirements are permitted while verification is pending; platform admin approval activates publishing and matching.`
+      setCreatedBanner(msg)
+      pushToast({
+        tone: 'success',
+        title: 'Organisation submitted',
+        description: `Status: ${result.verification_status}`,
+      })
       setLegalName('')
       setRegistrationNumber('')
       setIndustryCategory('')
@@ -65,6 +75,13 @@ export function OnboardingPage() {
       setContactNumber('')
       await queryClient.invalidateQueries({ queryKey: ['businesses', 'me'] })
       await refreshProfile()
+    },
+    onError: (err) => {
+      pushToast({
+        tone: 'error',
+        title: 'Onboarding submission failed',
+        description: err instanceof Error ? err.message : undefined,
+      })
     },
   })
 
@@ -88,34 +105,55 @@ export function OnboardingPage() {
     createMutation.mutate()
   }
 
+  const hasBusinesses = (businessesQuery.data?.businesses.length ?? 0) > 0
+  const hasActiveBusiness = (businessesQuery.data?.businesses ?? []).some(
+    (b) => b.verification_status === 'ACTIVE',
+  )
+
   return (
     <div className="space-y-6">
-      <header className="rounded-xl border border-[#d4ddd6] bg-white p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#132a22]">
-          Business onboarding &amp; verification status
-        </h1>
-        <p className="mt-1.5 text-sm text-[#4a6258]">
-          New organisations enter{' '}
-          <code className="rounded bg-[#ebf0ec] px-1 py-0.5 font-mono text-xs text-[#132a22]">
-            PENDING_VERIFICATION
-          </code>{' '}
-          until reviewed by a platform administrator. Pending suppliers and buyers may save drafts,
-          while active status is required before publishing listings, activating requirements, or
-          submitting enquiries.
-        </p>
-      </header>
+      <PageHeader
+        breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Organisations' }]}
+        title="Business onboarding &amp; verification status"
+        description="New organisations enter PENDING_VERIFICATION until reviewed by a platform administrator. Pending suppliers and buyers may save drafts, while active status is required before publishing listings or submitting enquiries."
+      />
 
-      <section aria-labelledby="registered-businesses-heading" className="space-y-4">
-        <h2
-          id="registered-businesses-heading"
-          className="text-lg font-semibold text-[#132a22]"
-        >
-          Your organisations
-        </h2>
+      <StepProgress
+        steps={[
+          {
+            label: 'Register entity',
+            state: hasBusinesses ? 'done' : 'active',
+          },
+          {
+            label: 'Admin compliance review',
+            state: hasActiveBusiness ? 'done' : hasBusinesses ? 'active' : 'pending',
+          },
+          {
+            label: 'Publish & match access',
+            state: hasActiveBusiness ? 'done' : 'pending',
+          },
+        ]}
+      />
+
+      {/* Registered Organisations Grid */}
+      <section aria-labelledby="registered-businesses-heading" className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 id="registered-businesses-heading" className="text-base font-semibold text-[#14221d]">
+            Your organisations
+          </h2>
+          {businessesQuery.data && (
+            <span className="text-xs font-medium text-[#5f7068] tabular-nums">
+              {businessesQuery.data.businesses.length} registered
+            </span>
+          )}
+        </div>
 
         {businessesQuery.isLoading && <LoadingState label="Loading registered businesses..." />}
         {businessesQuery.isError && (
-          <ErrorAlert error={businessesQuery.error} onRetry={() => void businessesQuery.refetch()} />
+          <ErrorAlert
+            error={businessesQuery.error}
+            onRetry={() => void businessesQuery.refetch()}
+          />
         )}
 
         {businessesQuery.data && businessesQuery.data.businesses.length === 0 && (
@@ -128,39 +166,44 @@ export function OnboardingPage() {
         {businessesQuery.data && businessesQuery.data.businesses.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2">
             {businessesQuery.data.businesses.map((biz) => (
-              <article
-                key={biz.business_id}
-                className="rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
-              >
+              <article key={biz.business_id} className="rv-card p-5 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-semibold text-[#132a22]">{biz.legal_name}</h3>
-                    <p className="text-xs text-[#4a6258]">
-                      {biz.business_type} · District: {biz.district}
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <Building2 className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
+                      <h3 className="text-sm font-semibold text-[#14221d]">{biz.legal_name}</h3>
+                    </div>
+                    <p className="mt-1 font-mono text-[11px] text-[#5f7068]">{biz.business_id}</p>
                   </div>
                   <TrustBadge variant={biz.verification_status} />
                 </div>
 
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#ebf0ec] pt-3 text-xs">
+                <dl className="grid grid-cols-2 gap-2.5 border-t border-[#eef1ee] pt-3 text-xs">
                   <div>
-                    <dt className="text-[#4a6258]">Roles</dt>
-                    <dd className="font-medium text-[#132a22]">
+                    <dt className="text-[#5f7068]">Roles</dt>
+                    <dd className="mt-0.5 font-medium text-[#14221d]">
                       {biz.business_roles.join(', ')}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#4a6258]">Representative</dt>
-                    <dd className="font-medium text-[#132a22]">{biz.representative_name}</dd>
+                    <dt className="text-[#5f7068]">District</dt>
+                    <dd className="mt-0.5 inline-flex items-center gap-1 font-medium text-[#14221d]">
+                      <MapPin className="h-3 w-3 text-[#5f7068]" aria-hidden="true" />
+                      <span>{biz.district}</span>
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-[#4a6258]">Contact email</dt>
-                    <dd className="font-medium text-[#132a22]">{biz.contact_email}</dd>
+                    <dt className="text-[#5f7068]">Representative</dt>
+                    <dd className="mt-0.5 inline-flex items-center gap-1 font-medium text-[#14221d]">
+                      <UserCheck className="h-3 w-3 text-[#5f7068]" aria-hidden="true" />
+                      <span>{biz.representative_name}</span>
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-[#4a6258]">Registration no.</dt>
-                    <dd className="font-medium text-[#132a22]">
-                      {biz.registration_number ?? 'Not provided'}
+                    <dt className="text-[#5f7068]">Contact</dt>
+                    <dd className="mt-0.5 inline-flex items-center gap-1 font-medium text-[#14221d]">
+                      <Phone className="h-3 w-3 text-[#5f7068]" aria-hidden="true" />
+                      <span className="truncate">{biz.contact_number}</span>
                     </dd>
                   </div>
                 </dl>
@@ -170,33 +213,32 @@ export function OnboardingPage() {
         )}
       </section>
 
-      <section
-        aria-labelledby="register-business-heading"
-        className="rounded-xl border border-[#d4ddd6] bg-white p-6"
-      >
-        <h2 id="register-business-heading" className="text-lg font-semibold text-[#132a22]">
-          Register a new business organisation
-        </h2>
+      {/* Register New Organisation Form */}
+      <section aria-labelledby="onboarding-form-heading" className="rv-card p-6 space-y-5">
+        <div>
+          <h2 id="onboarding-form-heading" className="text-base font-semibold text-[#14221d]">
+            Register a new organisation
+          </h2>
+          <p className="mt-1 text-xs text-[#5f7068]">
+            Supply accurate legal entity metadata for governance review and audit traceability.
+          </p>
+        </div>
 
         {createdBanner && (
           <div
             role="status"
-            className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950"
+            className="rounded-lg border border-[#b8dac6] bg-[#ecf6f0] p-4 text-xs text-[#145338]"
           >
             {createdBanner}
           </div>
         )}
 
-        {createMutation.isError && (
-          <div className="mt-4">
-            <ErrorAlert error={createMutation.error} />
-          </div>
-        )}
+        {createMutation.isError && <ErrorAlert error={createMutation.error} />}
 
-        <form onSubmit={handleSubmit} className="mt-5 grid gap-4 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="biz-legal-name" className="block text-sm font-medium text-[#132a22]">
-              Legal business name
+            <label htmlFor="biz-legal-name" className="block text-xs font-medium text-[#14221d]">
+              Legal organisation name
             </label>
             <input
               id="biz-legal-name"
@@ -206,48 +248,43 @@ export function OnboardingPage() {
               value={legalName}
               onChange={(e) => setLegalName(e.target.value)}
               placeholder="Lanka Rice Mills (Pvt) Ltd"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="biz-type" className="block text-sm font-medium text-[#132a22]">
-              Business type
+            <label htmlFor="biz-type" className="block text-xs font-medium text-[#14221d]">
+              Primary business type
             </label>
             <select
               id="biz-type"
               value={businessType}
-              onChange={(e) => {
-                const nextType = e.target.value as BusinessType
-                setBusinessType(nextType)
-                if (nextType === 'SUPPLIER' || nextType === 'BUYER' || nextType === 'LABORATORY') {
-                  setBusinessRoles([nextType])
-                  setMembershipRole(nextType)
-                } else {
-                  setBusinessRoles(['SUPPLIER', 'BUYER'])
-                  setMembershipRole('SUPPLIER')
-                }
-              }}
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              onChange={(e) => setBusinessType(e.target.value as BusinessType)}
+              className="rv-input mt-1"
             >
-              {BUSINESS_TYPES.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+              {BUSINESS_TYPES.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
           </div>
 
           <div>
-            <span className="block text-sm font-medium text-[#132a22]">Business roles</span>
+            <span className="block text-xs font-medium text-[#14221d]">
+              Capabilities / Roles requested
+            </span>
             <div className="mt-2 flex flex-wrap gap-3">
               {ALL_ROLES.map((role) => (
-                <label key={role} className="inline-flex items-center gap-2 text-sm text-[#132a22]">
+                <label
+                  key={role}
+                  className="inline-flex min-h-8 items-center gap-2 rounded-md border border-[#e3e7e3] bg-[#fafbf9] px-2.5 py-1 text-xs font-medium text-[#14221d] cursor-pointer"
+                >
                   <input
                     type="checkbox"
                     checked={businessRoles.includes(role)}
                     onChange={() => handleToggleRole(role)}
-                    className="h-4 w-4 accent-[#185a3f]"
+                    className="h-4 w-4 accent-[#164e36]"
                   />
                   <span>{role}</span>
                 </label>
@@ -256,14 +293,14 @@ export function OnboardingPage() {
           </div>
 
           <div>
-            <label htmlFor="biz-member-role" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="biz-member-role" className="block text-xs font-medium text-[#14221d]">
               Your primary membership role
             </label>
             <select
               id="biz-member-role"
               value={membershipRole}
               onChange={(e) => setMembershipRole(e.target.value as MembershipRole)}
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             >
               {businessRoles.map((role) => (
                 <option key={role} value={role}>
@@ -274,7 +311,7 @@ export function OnboardingPage() {
           </div>
 
           <div>
-            <label htmlFor="biz-reg-number" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="biz-reg-number" className="block text-xs font-medium text-[#14221d]">
               Registration number (optional)
             </label>
             <input
@@ -283,12 +320,12 @@ export function OnboardingPage() {
               value={registrationNumber}
               onChange={(e) => setRegistrationNumber(e.target.value)}
               placeholder="PV-00214598"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="biz-industry" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="biz-industry" className="block text-xs font-medium text-[#14221d]">
               Industry sector (optional)
             </label>
             <input
@@ -297,12 +334,12 @@ export function OnboardingPage() {
               value={industryCategory}
               onChange={(e) => setIndustryCategory(e.target.value)}
               placeholder="Agro-processing & Rice Milling"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="biz-district" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="biz-district" className="block text-xs font-medium text-[#14221d]">
               District
             </label>
             <input
@@ -313,12 +350,12 @@ export function OnboardingPage() {
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
               placeholder="Kurunegala"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="biz-rep" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="biz-rep" className="block text-xs font-medium text-[#14221d]">
               Representative full name
             </label>
             <input
@@ -329,12 +366,12 @@ export function OnboardingPage() {
               value={representativeName}
               onChange={(e) => setRepresentativeName(e.target.value)}
               placeholder="Anura Jayasinghe"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="biz-address" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="biz-address" className="block text-xs font-medium text-[#14221d]">
               Facility street address
             </label>
             <input
@@ -345,12 +382,12 @@ export function OnboardingPage() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Plot 14, Industrial Estate, Kurunegala"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="biz-email" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="biz-email" className="block text-xs font-medium text-[#14221d]">
               Business contact email
             </label>
             <input
@@ -360,12 +397,12 @@ export function OnboardingPage() {
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
               placeholder="compliance@lankaricemills.lk"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="biz-phone" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="biz-phone" className="block text-xs font-medium text-[#14221d]">
               Contact phone number
             </label>
             <input
@@ -376,18 +413,20 @@ export function OnboardingPage() {
               value={contactNumber}
               onChange={(e) => setContactNumber(e.target.value)}
               placeholder="+94 37 222 4190"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div className="sm:col-span-2 flex justify-end pt-2">
-            <button
+            <Button
               type="submit"
-              disabled={createMutation.isPending}
-              className="rounded-md bg-[#185a3f] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#114430] disabled:opacity-55"
+              variant="primary"
+              size="md"
+              isLoading={createMutation.isPending}
+              loadingText="Submitting onboarding..."
             >
-              {createMutation.isPending ? 'Submitting onboarding...' : 'Register business'}
-            </button>
+              Register business
+            </Button>
           </div>
         </form>
       </section>

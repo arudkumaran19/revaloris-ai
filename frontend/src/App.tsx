@@ -1,9 +1,13 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { ErrorAlert, LoadingState } from './components/FeedbackStates'
+import { ToastProvider } from './components/ui/Toast'
+import { ApiClientError } from './lib/api'
 import { ApplicationsPage } from './features/applications/ApplicationsPage'
-import { useAuth } from './features/auth/authContextStore'
 import { AuthGate } from './features/auth/AuthGate'
+import { AuthProvider } from './features/auth/AuthProvider'
+import { useAuth } from './features/auth/authContextStore'
 import { MfaChallengeCard } from './features/auth/MfaChallengeCard'
 import { OnboardingPage } from './features/businesses/OnboardingPage'
 import { CategoriesPage, OverviewPage } from './features/categories/OverviewAndCategoriesPage'
@@ -13,28 +17,48 @@ import { MaterialsPage } from './features/materials/MaterialsPage'
 import { ModerationPage } from './features/moderation/ModerationPage'
 import { RequirementsPage } from './features/requirements/RequirementsPage'
 import { ValueCalculatorPage } from './features/value/ValueCalculatorPage'
-import { ApiClientError } from './lib/api'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+    },
+  },
+})
 
 function AuthenticatedWorkspace() {
-  const { isSessionLoading, isProfileLoading, session, profile, profileError, refreshProfile } =
-    useAuth()
+  const {
+    session,
+    profile,
+    isSessionLoading,
+    isProfileLoading,
+    profileError,
+    isPasswordRecovery,
+    refreshProfile,
+    signOut,
+  } = useAuth()
 
   if (isSessionLoading) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <LoadingState label="Checking authentication session..." />
+      <div className="min-h-screen bg-[#f7f8f6] flex items-center justify-center p-6">
+        <div className="w-full max-w-md">
+          <LoadingState label="Checking browser session..." />
+        </div>
       </div>
     )
   }
 
-  if (!session) {
+  if (!session || isPasswordRecovery) {
     return <AuthGate />
   }
 
   if (isProfileLoading) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <LoadingState label="Loading your REVALORIS profile..." />
+      <div className="min-h-screen bg-[#f7f8f6] flex items-center justify-center p-6">
+        <div className="w-full max-w-md">
+          <LoadingState label="Validating RBAC profile via FastAPI..." />
+        </div>
       </div>
     )
   }
@@ -45,8 +69,17 @@ function AuthenticatedWorkspace() {
 
   if (profileError || !profile) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <ErrorAlert error={profileError} onRetry={() => void refreshProfile()} />
+      <div className="min-h-screen bg-[#f7f8f6] flex items-center justify-center p-6">
+        <div className="w-full max-w-lg space-y-4">
+          <ErrorAlert error={profileError} onRetry={() => void refreshProfile()} />
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="text-xs font-medium text-[#164e36] hover:underline cursor-pointer"
+          >
+            Sign out and switch account
+          </button>
+        </div>
       </div>
     )
   }
@@ -70,10 +103,18 @@ function AuthenticatedWorkspace() {
   )
 }
 
-export default function App() {
+export function App() {
   return (
-    <BrowserRouter>
-      <AuthenticatedWorkspace />
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <AuthenticatedWorkspace />
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
+    </QueryClientProvider>
   )
 }
+
+export default App

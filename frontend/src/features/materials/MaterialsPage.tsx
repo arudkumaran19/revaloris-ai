@@ -1,9 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, CheckCircle2, Download, FileText, Sparkles, UploadCloud } from 'lucide-react'
+import {
+  Bot,
+  CheckCircle2,
+  Download,
+  FileText,
+  MapPin,
+  Search,
+  Sparkles,
+  UploadCloud,
+} from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { StepProgress } from '../../components/EnterprisePrimitives'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
+import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { MaterialImage } from '../../components/ui/MaterialImage'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { useToast } from '../../components/ui/toastStore'
 import type {
   AttributeUnit,
   AvailabilityFrequency,
@@ -57,6 +71,7 @@ const DEMO_PRESETS = [
 
 export function MaterialsPage() {
   const { accessToken, profile } = useAuth()
+  const { pushToast } = useToast()
   const queryClient = useQueryClient()
 
   const isSupplier = profile?.memberships.some((m) => m.role === 'SUPPLIER') ?? false
@@ -89,6 +104,7 @@ export function MaterialsPage() {
   const [evidenceIssuer, setEvidenceIssuer] = useState('')
   const [evidenceFile, setEvidenceFile] = useState<File | null>(null)
   const [evidenceBanner, setEvidenceBanner] = useState<string | null>(null)
+  const [pendingPublishId, setPendingPublishId] = useState<string | null>(null)
 
   const categoriesQuery = useQuery({
     queryKey: ['categories', accessToken],
@@ -115,6 +131,11 @@ export function MaterialsPage() {
       }),
     onSuccess: (draft) => {
       setAiDraft(draft)
+      pushToast({
+        tone: 'info',
+        title: 'AI draft ready for review',
+        description: 'Confirm extracted fields before saving as a supplier draft.',
+      })
     },
   })
 
@@ -148,9 +169,9 @@ export function MaterialsPage() {
       })
     },
     onSuccess: async (res) => {
-      setCreatedBanner(
-        `Created material passport draft ${res.passport_id} (${res.listing_status} · ${res.verification_status}).`,
-      )
+      const msg = `Created material passport draft ${res.passport_id} (${res.listing_status} · ${res.verification_status}).`
+      setCreatedBanner(msg)
+      pushToast({ tone: 'success', title: 'Material passport saved', description: msg })
       setMaterialName('')
       setSourceProcess('')
       setDescription('')
@@ -163,7 +184,16 @@ export function MaterialsPage() {
   const publishMutation = useMutation({
     mutationFn: (passportId: string) => publishMaterialPassport(accessToken!, passportId),
     onSuccess: async () => {
+      setPendingPublishId(null)
+      pushToast({
+        tone: 'success',
+        title: 'Listing published',
+        description: 'Passport is now discoverable in buyer matching.',
+      })
       await queryClient.invalidateQueries({ queryKey: ['materials'] })
+    },
+    onError: () => {
+      setPendingPublishId(null)
     },
   })
 
@@ -181,6 +211,7 @@ export function MaterialsPage() {
     if (moistureAttr && moistureAttr.numeric_value !== null) {
       setMoisturePercent(String(moistureAttr.numeric_value))
     }
+    pushToast({ tone: 'info', title: 'Draft copied to passport form' })
   }
 
   function handleExtractSubmit(event: FormEvent<HTMLFormElement>) {
@@ -202,9 +233,9 @@ export function MaterialsPage() {
         issuer: evidenceIssuer,
       }),
     onSuccess: (res) => {
-      setEvidenceBanner(
-        `Attached ${res.evidence_type} (${Math.max(1, Math.round(res.file_size_bytes / 1024))} KB) to private storage.`,
-      )
+      const msg = `Attached ${res.evidence_type} (${Math.max(1, Math.round(res.file_size_bytes / 1024))} KB) to private storage.`
+      setEvidenceBanner(msg)
+      pushToast({ tone: 'success', title: 'Evidence uploaded', description: msg })
       setUploadPassportId(null)
       setEvidenceFile(null)
       setEvidenceIssuer('')
@@ -228,24 +259,18 @@ export function MaterialsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-xl border border-[#d4ddd6] bg-white p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#132a22]">
-          Material passports &amp; AI extraction
-        </h1>
-        <p className="mt-1.5 text-sm text-[#4a6258]">
-          Extract draft passport fields from plain descriptions with Gemini, confirm every attribute
-          before saving, and manage supplier listings or browse published materials.
-        </p>
-      </header>
+      <PageHeader
+        breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Marketplace & AI Drafts' }]}
+        title="Material passports &amp; AI extraction"
+        description="Extract draft passport fields from plain descriptions with Gemini, confirm every attribute before saving, and manage supplier listings or browse verified circular feedstocks."
+      />
 
-      <section
-        aria-labelledby="ai-extract-heading"
-        className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ebf0ec] pb-4">
+      {/* AI-Assisted Draft Extractor */}
+      <section aria-labelledby="ai-extract-heading" className="rv-card p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef1ee] pb-4">
           <div className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-[#36498f]" aria-hidden="true" />
-            <h2 id="ai-extract-heading" className="text-lg font-semibold text-[#132a22]">
+            <Bot className="h-5 w-5 text-[#164e36]" aria-hidden="true" />
+            <h2 id="ai-extract-heading" className="text-base font-semibold text-[#14221d]">
               AI-assisted draft extractor
             </h2>
           </div>
@@ -255,17 +280,14 @@ export function MaterialsPage() {
         <StepProgress
           steps={[
             {
-              number: 1,
               label: 'Describe by-product stream',
               state: aiDraft || createdBanner ? 'done' : 'active',
             },
             {
-              number: 2,
               label: 'Review & confirm Gemini draft',
               state: createdBanner ? 'done' : aiDraft ? 'active' : 'pending',
             },
             {
-              number: 3,
               label: 'Save passport & attach evidence',
               state: createdBanner ? 'done' : 'pending',
             },
@@ -278,7 +300,7 @@ export function MaterialsPage() {
               key={preset.label}
               type="button"
               onClick={() => setAiDescription(preset.text)}
-              className="rounded-md border border-[#d4ddd6] bg-[#f8faf8] px-2.5 py-1 text-xs font-medium text-[#132a22] hover:bg-[#eaf0eb]"
+              className="rounded-md border border-[#d3dbd4] bg-[#fafbf9] px-3 py-1.5 text-xs font-medium text-[#14221d] hover:bg-[#eaf2ee] hover:border-[#b8dac6] cursor-pointer"
             >
               Preset: {preset.label}
             </button>
@@ -287,7 +309,7 @@ export function MaterialsPage() {
 
         <form onSubmit={handleExtractSubmit} className="space-y-3">
           <div>
-            <label htmlFor="ai-desc" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="ai-desc" className="block text-xs font-medium text-[#14221d]">
               Supplier material description
             </label>
             <textarea
@@ -298,11 +320,11 @@ export function MaterialsPage() {
               value={aiDescription}
               onChange={(e) => setAiDescription(e.target.value)}
               placeholder="Describe your by-product quantity, frequency, origin process, and observed properties..."
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1 min-h-[84px]"
             />
           </div>
           <div>
-            <label htmlFor="ai-ctx" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="ai-ctx" className="block text-xs font-medium text-[#14221d]">
               Additional storage or process notes (optional)
             </label>
             <input
@@ -311,42 +333,44 @@ export function MaterialsPage() {
               value={aiContext}
               onChange={(e) => setAiContext(e.target.value)}
               placeholder="e.g., Covered dry shed storage in Kurunegala"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           {extractMutation.isError && <ErrorAlert error={extractMutation.error} />}
 
           <div className="flex justify-end">
-            <button
+            <Button
               type="submit"
-              disabled={extractMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-md bg-[#36498f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2a3972] disabled:opacity-55"
+              variant="secondary"
+              size="md"
+              leftIcon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
+              isLoading={extractMutation.isPending}
+              loadingText="Extracting draft..."
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>{extractMutation.isPending ? 'Extracting draft…' : 'Generate AI draft'}</span>
-            </button>
+              Generate AI draft
+            </Button>
           </div>
         </form>
 
         {aiDraft && (
-          <div className="rv-panel-reveal rounded-lg border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
+          <div className="rounded-xl border border-[#f0d2a2] bg-[#fef7ec] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <TrustBadge variant="AI_EXTRACTED" />
-                <span className="text-xs font-medium text-indigo-950">
+                <span className="text-xs font-medium text-[#8c5008]">
                   Requires human review and confirmation before saving
                 </span>
               </div>
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={() => applyAiDraftToForm(aiDraft)}
-                className="rounded-md bg-[#185a3f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#114430]"
               >
                 Apply draft to passport form
-              </button>
+              </Button>
             </div>
-            <div className="grid gap-2 text-xs text-indigo-950 sm:grid-cols-3">
+            <div className="grid gap-2 text-xs text-[#14221d] sm:grid-cols-3">
               <div>
                 <span className="font-semibold">Material:</span> {aiDraft.material_name}
               </div>
@@ -362,7 +386,7 @@ export function MaterialsPage() {
               </div>
             </div>
             {aiDraft.missing_fields.length > 0 && (
-              <p className="text-xs text-indigo-900">
+              <p className="text-xs text-[#8c5008]">
                 <span className="font-semibold">Missing fields to fill manually:</span>{' '}
                 {aiDraft.missing_fields.join(', ')}
               </p>
@@ -371,12 +395,10 @@ export function MaterialsPage() {
         )}
       </section>
 
-      <section
-        aria-labelledby="create-passport-heading"
-        className="rounded-xl border border-[#d4ddd6] bg-white p-6"
-      >
+      {/* Create Material Passport Draft */}
+      <section aria-labelledby="create-passport-heading" className="rv-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="create-passport-heading" className="text-lg font-semibold text-[#132a22]">
+          <h2 id="create-passport-heading" className="text-base font-semibold text-[#14221d]">
             Confirm &amp; create material passport draft
           </h2>
           <TrustBadge variant="SUPPLIER_DECLARED" />
@@ -385,22 +407,18 @@ export function MaterialsPage() {
         {createdBanner && (
           <div
             role="status"
-            className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-950"
+            className="flex items-center gap-2 rounded-lg border border-[#b8dac6] bg-[#ecf6f0] p-3 text-xs font-medium text-[#145338]"
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#164e36]" aria-hidden="true" />
             <span>{createdBanner}</span>
           </div>
         )}
 
-        {createMutation.isError && (
-          <div className="mt-4">
-            <ErrorAlert error={createMutation.error} />
-          </div>
-        )}
+        {createMutation.isError && <ErrorAlert error={createMutation.error} />}
 
-        <form onSubmit={handleCreateSubmit} className="mt-4 grid gap-4 sm:grid-cols-2">
+        <form onSubmit={handleCreateSubmit} className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="mat-name" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-name" className="block text-xs font-medium text-[#14221d]">
               Material name
             </label>
             <input
@@ -411,19 +429,19 @@ export function MaterialsPage() {
               value={materialName}
               onChange={(e) => setMaterialName(e.target.value)}
               placeholder="Rice Husk"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="mat-cat" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-cat" className="block text-xs font-medium text-[#14221d]">
               Material category
             </label>
             <select
               id="mat-cat"
               value={categoryCode}
               onChange={(e) => setCategoryCode(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             >
               {(categoriesQuery.data?.categories ?? []).length > 0 ? (
                 categoriesQuery.data!.categories.map((cat) => (
@@ -438,7 +456,7 @@ export function MaterialsPage() {
           </div>
 
           <div>
-            <label htmlFor="mat-proc" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-proc" className="block text-xs font-medium text-[#14221d]">
               Source process
             </label>
             <input
@@ -449,13 +467,13 @@ export function MaterialsPage() {
               value={sourceProcess}
               onChange={(e) => setSourceProcess(e.target.value)}
               placeholder="Rice milling"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label htmlFor="mat-qty" className="block text-sm font-medium text-[#132a22]">
+              <label htmlFor="mat-qty" className="block text-xs font-medium text-[#14221d]">
                 Quantity
               </label>
               <input
@@ -466,18 +484,18 @@ export function MaterialsPage() {
                 step="any"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-2.5 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
             <div>
-              <label htmlFor="mat-unit" className="block text-sm font-medium text-[#132a22]">
+              <label htmlFor="mat-unit" className="block text-xs font-medium text-[#14221d]">
                 Unit
               </label>
               <select
                 id="mat-unit"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value as QuantityUnit)}
-                className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-2 py-2 text-sm"
+                className="rv-input mt-1"
               >
                 {UNITS.map((u) => (
                   <option key={u} value={u}>
@@ -487,14 +505,14 @@ export function MaterialsPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="mat-freq" className="block text-sm font-medium text-[#132a22]">
+              <label htmlFor="mat-freq" className="block text-xs font-medium text-[#14221d]">
                 Frequency
               </label>
               <select
                 id="mat-freq"
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value as AvailabilityFrequency)}
-                className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-2 py-2 text-sm"
+                className="rv-input mt-1"
               >
                 {FREQUENCIES.map((f) => (
                   <option key={f} value={f}>
@@ -506,7 +524,7 @@ export function MaterialsPage() {
           </div>
 
           <div>
-            <label htmlFor="mat-loc" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-loc" className="block text-xs font-medium text-[#14221d]">
               Facility location
             </label>
             <input
@@ -517,12 +535,12 @@ export function MaterialsPage() {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Kurunegala Industrial Zone"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="mat-district" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-district" className="block text-xs font-medium text-[#14221d]">
               District
             </label>
             <input
@@ -533,12 +551,12 @@ export function MaterialsPage() {
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
               placeholder="Kurunegala"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="mat-moisture" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-moisture" className="block text-xs font-medium text-[#14221d]">
               Moisture content % (supplier declared, optional)
             </label>
             <input
@@ -550,13 +568,13 @@ export function MaterialsPage() {
               value={moisturePercent}
               onChange={(e) => setMoisturePercent(e.target.value)}
               placeholder="11.5"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm tabular-nums"
+              className="rv-input mt-1 tabular-nums"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor="mat-price" className="block text-sm font-medium text-[#132a22]">
+              <label htmlFor="mat-price" className="block text-xs font-medium text-[#14221d]">
                 Unit price (optional)
               </label>
               <input
@@ -567,11 +585,11 @@ export function MaterialsPage() {
                 value={unitPrice}
                 onChange={(e) => setUnitPrice(e.target.value)}
                 placeholder="12.50"
-                className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
             <div>
-              <label htmlFor="mat-curr" className="block text-sm font-medium text-[#132a22]">
+              <label htmlFor="mat-curr" className="block text-xs font-medium text-[#14221d]">
                 Currency (3-letter)
               </label>
               <input
@@ -580,13 +598,13 @@ export function MaterialsPage() {
                 maxLength={3}
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-                className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm uppercase"
+                className="rv-input mt-1 uppercase"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="mat-storage" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-storage" className="block text-xs font-medium text-[#14221d]">
               Storage conditions (optional)
             </label>
             <input
@@ -595,12 +613,12 @@ export function MaterialsPage() {
               value={storageConditions}
               onChange={(e) => setStorageConditions(e.target.value)}
               placeholder="Covered dry shed"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div>
-            <label htmlFor="mat-contam" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-contam" className="block text-xs font-medium text-[#14221d]">
               Contamination notes (optional)
             </label>
             <input
@@ -609,12 +627,12 @@ export function MaterialsPage() {
               value={contaminationNotes}
               onChange={(e) => setContaminationNotes(e.target.value)}
               placeholder="Free from plastic or chemical binders"
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="mat-desc" className="block text-sm font-medium text-[#132a22]">
+            <label htmlFor="mat-desc" className="block text-xs font-medium text-[#14221d]">
               Detailed description
             </label>
             <textarea
@@ -625,63 +643,67 @@ export function MaterialsPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Detailed description of material characteristics, moisture, and generation stream..."
-              className="mt-1.5 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1 min-h-[72px]"
             />
           </div>
 
           <div className="sm:col-span-2 flex justify-end">
-            <button
+            <Button
               type="submit"
-              disabled={createMutation.isPending}
-              className="rounded-md bg-[#185a3f] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
+              variant="primary"
+              size="md"
+              isLoading={createMutation.isPending}
+              loadingText="Saving draft..."
             >
-              {createMutation.isPending ? 'Saving draft...' : 'Save passport draft'}
-            </button>
+              Save passport draft
+            </Button>
           </div>
         </form>
       </section>
 
+      {/* Marketplace Listings Catalog */}
       <section aria-labelledby="listings-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="listings-heading" className="text-lg font-semibold text-[#132a22]">
-            Material listings
-          </h2>
+        <div className="rv-card p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
+            <h2 id="listings-heading" className="mr-2 text-base font-semibold text-[#14221d]">
+              Material listings
+            </h2>
+            <Button
+              variant={!scopeMine ? 'primary' : 'outline'}
+              size="sm"
               onClick={() => setScopeMine(false)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                !scopeMine
-                  ? 'bg-[#185a3f] text-white'
-                  : 'border border-[#c3d0c6] bg-white text-[#132a22]'
-              }`}
             >
               Published catalog
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant={scopeMine ? 'primary' : 'outline'}
+              size="sm"
               onClick={() => setScopeMine(true)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                scopeMine
-                  ? 'bg-[#185a3f] text-white'
-                  : 'border border-[#c3d0c6] bg-white text-[#132a22]'
-              }`}
             >
               My organisation listings
-            </button>
-            <input
-              type="search"
-              aria-label="Search materials"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter name/process..."
-              className="rounded-md border border-[#c3d0c6] bg-white px-3 py-1.5 text-xs"
-            />
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#5f7068]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                aria-label="Search materials"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter name/process..."
+                className="rv-input min-h-9 pl-8 text-xs sm:w-48"
+              />
+            </div>
             <select
               aria-label="Filter by category"
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="rounded-md border border-[#c3d0c6] bg-white px-2.5 py-1.5 text-xs"
+              className="rv-input min-h-9 text-xs sm:w-44"
             >
               <option value="">All categories</option>
               {(categoriesQuery.data?.categories ?? []).map((cat) => (
@@ -696,7 +718,10 @@ export function MaterialsPage() {
         {publishMutation.isError && <ErrorAlert error={publishMutation.error} />}
         {materialsQuery.isLoading && <LoadingState label="Loading material passports..." />}
         {materialsQuery.isError && (
-          <ErrorAlert error={materialsQuery.error} onRetry={() => void materialsQuery.refetch()} />
+          <ErrorAlert
+            error={materialsQuery.error}
+            onRetry={() => void materialsQuery.refetch()}
+          />
         )}
 
         {materialsQuery.data && materialsQuery.data.items.length === 0 && (
@@ -711,224 +736,260 @@ export function MaterialsPage() {
         )}
 
         {materialsQuery.data && materialsQuery.data.items.length > 0 && (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {materialsQuery.data.items.map((item) => (
               <article
                 key={item.passport_id}
-                className="rv-interactive-card rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
+                className="group rv-card rv-interactive-card overflow-hidden flex flex-col"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-base font-semibold text-[#132a22]">{item.material_name}</h3>
-                    <p className="text-xs text-[#4a6258]">
-                      {item.category_code} · {item.district} · {item.listing_status}
-                    </p>
-                  </div>
-                  <TrustBadge
-                    variant={
-                      item.verification_status === 'LAB_VERIFIED'
-                        ? 'LAB_VERIFIED'
-                        : item.verification_status === 'EVIDENCE_ATTACHED'
-                          ? 'EVIDENCE_ATTACHED'
-                          : 'SUPPLIER_DECLARED'
-                    }
-                  />
-                </div>
-
-                <p className="text-sm text-[#324b42]">{item.description}</p>
-
-                <div className="grid grid-cols-2 gap-2 border-t border-[#ebf0ec] pt-3 text-xs">
-                  <div>
-                    <span className="text-[#4a6258]">Supply:</span>{' '}
-                    <span className="font-medium tabular-nums">
-                      {item.quantity} {item.unit} ({item.availability_frequency})
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#4a6258]">Price:</span>{' '}
-                    <span className="font-medium tabular-nums">
-                      {item.unit_price !== null
-                        ? `${item.unit_price} ${item.price_currency ?? ''}`
-                        : 'On enquiry'}
-                    </span>
-                  </div>
-                </div>
-
-                {item.attributes.length > 0 && (
-                  <div className="space-y-1.5 border-t border-[#ebf0ec] pt-3">
-                    <p className="text-xs font-semibold text-[#132a22]">Attributes</p>
-                    <div className="flex flex-wrap gap-2">
-                      {item.attributes.map((attr) => (
-                        <div
-                          key={attr.attribute_id}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#d4ddd6] bg-[#f8faf8] px-2.5 py-1 text-xs"
-                        >
-                          <span className="font-medium">
-                            {attr.name}: {attr.numeric_value ?? attr.text_value}{' '}
-                            {attr.unit ?? ''}
+                <MaterialImage
+                  title={item.material_name}
+                  categoryCode={item.category_code}
+                  aspectClass="aspect-[16/8]"
+                />
+                <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-base font-semibold text-[#14221d]">
+                          {item.material_name}
+                        </h3>
+                        <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-[#5f7068]">
+                          <span className="font-mono text-[11px]">{item.category_code}</span>
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-0.5">
+                            <MapPin className="h-3 w-3" aria-hidden="true" />
+                            {item.district}
                           </span>
-                          <TrustBadge
-                            variant={
-                              attr.verification_status === 'LAB_VERIFIED'
-                                ? 'LAB_VERIFIED'
-                                : attr.source_type === 'AI_EXTRACTED'
-                                  ? 'AI_EXTRACTED'
-                                  : 'SUPPLIER_DECLARED'
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-2 border-t border-[#ebf0ec] pt-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-[#132a22]">
-                      Private Evidence Files ({item.evidence.length})
-                    </p>
-                    {scopeMine &&
-                      item.listing_status !== 'SUSPENDED' &&
-                      item.listing_status !== 'ARCHIVED' && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEvidenceBanner(null)
-                            setEvidenceFile(null)
-                            setUploadPassportId(
-                              uploadPassportId === item.passport_id ? null : item.passport_id,
-                            )
-                          }}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#c3d0c6] px-2.5 py-1 text-xs font-medium text-[#132a22] hover:bg-[#f3f5f1]"
-                        >
-                          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>
-                            {uploadPassportId === item.passport_id
-                              ? 'Close upload'
-                              : 'Attach evidence'}
-                          </span>
-                        </button>
-                      )}
-                  </div>
-
-                  {evidenceBanner && uploadPassportId === null && (
-                    <div
-                      role="status"
-                      className="rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-950"
-                    >
-                      {evidenceBanner}
-                    </div>
-                  )}
-
-                  {downloadMutation.isError && <ErrorAlert error={downloadMutation.error} />}
-
-                  {item.evidence.length > 0 && (
-                    <div className="space-y-1.5">
-                      {item.evidence.map((ev) => (
-                        <div
-                          key={ev.evidence_id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#d4ddd6] bg-[#f8faf8] px-2.5 py-1.5 text-xs"
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <TrustBadge variant="EVIDENCE_ATTACHED" />
-                            <span className="font-medium text-[#132a22]">{ev.evidence_type}</span>
-                            <span className="text-[#4a6258]">
-                              {ev.mime_type} · {Math.max(1, Math.round(ev.file_size_bytes / 1024))}{' '}
-                              KB
-                              {ev.issuer ? ` · ${ev.issuer}` : ''}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            disabled={downloadMutation.isPending}
-                            onClick={() => downloadMutation.mutate(ev.evidence_id)}
-                            className="inline-flex items-center gap-1 rounded border border-[#185a3f] px-2 py-1 text-xs font-semibold text-[#185a3f] hover:bg-emerald-50 disabled:opacity-55"
-                          >
-                            <Download className="h-3 w-3" aria-hidden="true" />
-                            <span>Signed download</span>
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {uploadPassportId === item.passport_id && (
-                    <form
-                      onSubmit={(e) => handleEvidenceUploadSubmit(e, item.passport_id)}
-                      className="space-y-2 rounded-lg border border-[#d4ddd6] bg-[#f8faf7] p-3 text-xs"
-                    >
-                      {evidenceUploadMutation.isError && (
-                        <ErrorAlert error={evidenceUploadMutation.error} />
-                      )}
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        <label className="block">
-                          <span className="font-medium text-[#132a22]">Evidence type</span>
-                          <select
-                            value={evidenceType}
-                            onChange={(e) => setEvidenceType(e.target.value as EvidenceType)}
-                            className="mt-1 w-full rounded border border-[#c3d0c6] bg-white px-2 py-1.5"
-                          >
-                            {EVIDENCE_TYPES.map((t) => (
-                              <option key={t} value={t}>
-                                {t}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label className="block">
-                          <span className="font-medium text-[#132a22]">Issuer (optional)</span>
-                          <input
-                            type="text"
-                            value={evidenceIssuer}
-                            onChange={(e) => setEvidenceIssuer(e.target.value)}
-                            placeholder="e.g. Accredited Lab"
-                            className="mt-1 w-full rounded border border-[#c3d0c6] bg-white px-2 py-1.5"
-                          />
-                        </label>
+                          <span>·</span>
+                          <span className="font-medium text-[#14221d]">{item.listing_status}</span>
+                        </p>
                       </div>
-                      <label className="block">
-                        <span className="font-medium text-[#132a22]">
-                          File (PDF, PNG, or JPEG up to 10 MB)
+                      <TrustBadge
+                        variant={
+                          item.verification_status === 'LAB_VERIFIED'
+                            ? 'LAB_VERIFIED'
+                            : item.verification_status === 'EVIDENCE_ATTACHED'
+                              ? 'EVIDENCE_ATTACHED'
+                              : 'SUPPLIER_DECLARED'
+                        }
+                      />
+                    </div>
+
+                    <p className="text-sm leading-relaxed text-[#43534c]">{item.description}</p>
+
+                    <div className="grid grid-cols-2 gap-2 border-t border-[#eef1ee] pt-3 text-xs">
+                      <div>
+                        <span className="text-[#5f7068]">Supply:</span>{' '}
+                        <span className="font-semibold text-[#14221d] tabular-nums">
+                          {item.quantity} {item.unit} ({item.availability_frequency})
                         </span>
-                        <input
-                          type="file"
-                          required
-                          accept="application/pdf,image/png,image/jpeg"
-                          onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
-                          className="mt-1 block w-full text-xs"
-                        />
-                      </label>
-                      <div className="flex justify-end">
-                        <button
-                          type="submit"
-                          disabled={!evidenceFile || evidenceUploadMutation.isPending}
-                          className="rounded-md bg-[#185a3f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
-                        >
-                          {evidenceUploadMutation.isPending ? 'Uploading...' : 'Upload evidence'}
-                        </button>
                       </div>
-                    </form>
+                      <div>
+                        <span className="text-[#5f7068]">Price:</span>{' '}
+                        <span className="font-semibold text-[#14221d] tabular-nums">
+                          {item.unit_price !== null
+                            ? `${item.unit_price} ${item.price_currency ?? ''}`
+                            : 'On enquiry'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {item.attributes.length > 0 && (
+                      <div className="space-y-1.5 border-t border-[#eef1ee] pt-3">
+                        <p className="text-xs font-semibold text-[#14221d]">Attributes</p>
+                        <div className="flex flex-wrap gap-2">
+                          {item.attributes.map((attr) => (
+                            <div
+                              key={attr.attribute_id}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-[#e3e7e3] bg-[#fafbf9] px-2.5 py-1 text-xs"
+                            >
+                              <span className="font-medium text-[#14221d] tabular-nums">
+                                {attr.name}: {attr.numeric_value ?? attr.text_value}{' '}
+                                {attr.unit ?? ''}
+                              </span>
+                              <TrustBadge
+                                variant={
+                                  attr.verification_status === 'LAB_VERIFIED'
+                                    ? 'LAB_VERIFIED'
+                                    : attr.source_type === 'AI_EXTRACTED'
+                                      ? 'AI_EXTRACTED'
+                                      : 'SUPPLIER_DECLARED'
+                                }
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-2 border-t border-[#eef1ee] pt-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#14221d]">
+                          Private Evidence Files ({item.evidence.length})
+                        </p>
+                        {scopeMine &&
+                          item.listing_status !== 'SUSPENDED' &&
+                          item.listing_status !== 'ARCHIVED' && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              leftIcon={<FileText className="h-3.5 w-3.5" aria-hidden="true" />}
+                              onClick={() => {
+                                setEvidenceBanner(null)
+                                setEvidenceFile(null)
+                                setUploadPassportId(
+                                  uploadPassportId === item.passport_id
+                                    ? null
+                                    : item.passport_id,
+                                )
+                              }}
+                            >
+                              {uploadPassportId === item.passport_id
+                                ? 'Close upload'
+                                : 'Attach evidence'}
+                            </Button>
+                          )}
+                      </div>
+
+                      {evidenceBanner && uploadPassportId === null && (
+                        <div
+                          role="status"
+                          className="rounded-md border border-[#b8dac6] bg-[#ecf6f0] px-2.5 py-1.5 text-xs text-[#145338]"
+                        >
+                          {evidenceBanner}
+                        </div>
+                      )}
+
+                      {downloadMutation.isError && <ErrorAlert error={downloadMutation.error} />}
+
+                      {item.evidence.length > 0 && (
+                        <div className="space-y-1.5">
+                          {item.evidence.map((ev) => (
+                            <div
+                              key={ev.evidence_id}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#e3e7e3] bg-[#fafbf9] px-2.5 py-1.5 text-xs"
+                            >
+                              <div className="flex flex-wrap items-center gap-2">
+                                <TrustBadge variant="EVIDENCE_ATTACHED" />
+                                <span className="font-medium text-[#14221d]">
+                                  {ev.evidence_type}
+                                </span>
+                                <span className="text-[#5f7068]">
+                                  {ev.mime_type} · {Math.max(1, Math.round(ev.file_size_bytes / 1024))}{' '}
+                                  KB
+                                  {ev.issuer ? ` · ${ev.issuer}` : ''}
+                                </span>
+                              </div>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Download className="h-3 w-3" aria-hidden="true" />}
+                                disabled={downloadMutation.isPending}
+                                onClick={() => downloadMutation.mutate(ev.evidence_id)}
+                              >
+                                Signed download
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {uploadPassportId === item.passport_id && (
+                        <form
+                          onSubmit={(e) => handleEvidenceUploadSubmit(e, item.passport_id)}
+                          className="space-y-2.5 rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-3 text-xs"
+                        >
+                          {evidenceUploadMutation.isError && (
+                            <ErrorAlert error={evidenceUploadMutation.error} />
+                          )}
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <label className="block">
+                              <span className="font-medium text-[#14221d]">Evidence type</span>
+                              <select
+                                value={evidenceType}
+                                onChange={(e) => setEvidenceType(e.target.value as EvidenceType)}
+                                className="rv-input mt-1 min-h-8 text-xs"
+                              >
+                                {EVIDENCE_TYPES.map((t) => (
+                                  <option key={t} value={t}>
+                                    {t}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label className="block">
+                              <span className="font-medium text-[#14221d]">Issuer (optional)</span>
+                              <input
+                                type="text"
+                                value={evidenceIssuer}
+                                onChange={(e) => setEvidenceIssuer(e.target.value)}
+                                placeholder="e.g. Accredited Lab"
+                                className="rv-input mt-1 min-h-8 text-xs"
+                              />
+                            </label>
+                          </div>
+                          <label className="block">
+                            <span className="font-medium text-[#14221d]">
+                              File (PDF, PNG, or JPEG up to 10 MB)
+                            </span>
+                            <input
+                              type="file"
+                              required
+                              accept="application/pdf,image/png,image/jpeg"
+                              onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
+                              className="mt-1 block w-full text-xs"
+                            />
+                          </label>
+                          <div className="flex justify-end">
+                            <Button
+                              type="submit"
+                              variant="primary"
+                              size="sm"
+                              disabled={!evidenceFile}
+                              isLoading={evidenceUploadMutation.isPending}
+                              loadingText="Uploading..."
+                            >
+                              Upload evidence
+                            </Button>
+                          </div>
+                        </form>
+                      )}
+                    </div>
+                  </div>
+
+                  {scopeMine && (item.listing_status === 'DRAFT' || item.listing_status === 'PAUSED') && (
+                    <div className="flex justify-end border-t border-[#eef1ee] pt-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        leftIcon={<UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />}
+                        onClick={() => setPendingPublishId(item.passport_id)}
+                      >
+                        Publish listing
+                      </Button>
+                    </div>
                   )}
                 </div>
-
-                {scopeMine && (item.listing_status === 'DRAFT' || item.listing_status === 'PAUSED') && (
-                  <div className="flex justify-end border-t border-[#ebf0ec] pt-3">
-                    <button
-                      type="button"
-                      disabled={publishMutation.isPending}
-                      onClick={() => publishMutation.mutate(item.passport_id)}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#185a3f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
-                    >
-                      <UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Publish listing</span>
-                    </button>
-                  </div>
-                )}
               </article>
             ))}
           </div>
         )}
       </section>
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingPublishId)}
+        title="Publish material passport to marketplace?"
+        description="Publishing makes this verified or supplier-declared passport visible in buyer matching queries. Supplier claims remain clearly distinct from LAB_VERIFIED measurements."
+        confirmLabel="Publish listing"
+        isPending={publishMutation.isPending}
+        onConfirm={() => {
+          if (pendingPublishId) {
+            publishMutation.mutate(pendingPublishId)
+          }
+        }}
+        onCancel={() => setPendingPublishId(null)}
+      />
     </div>
   )
 }

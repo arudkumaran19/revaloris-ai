@@ -4,6 +4,10 @@ import { type FormEvent, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
+import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { useToast } from '../../components/ui/toastStore'
 import type { EnquiryStatus, ExchangeCompletionResult, QuantityUnit } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import {
@@ -18,8 +22,15 @@ import {
 
 const UNITS: QuantityUnit[] = ['KG', 'TONNE', 'LITER', 'CUBIC_METER', 'UNIT']
 
+interface ExchangeConfirmPayload {
+  enquiryId: string
+  qty: number
+  unit: QuantityUnit
+}
+
 export function EnquiriesPage() {
   const { accessToken, profile } = useAuth()
+  const { pushToast } = useToast()
   const queryClient = useQueryClient()
   const [searchParams] = useSearchParams()
   const myBusinessIds = new Set(profile?.memberships.map((m) => m.business_id) ?? [])
@@ -36,6 +47,7 @@ export function EnquiriesPage() {
   const [baselineRoute, setBaselineRoute] = useState('Open burning / landfill disposal')
   const [lastCompletion, setLastCompletion] = useState<ExchangeCompletionResult | null>(null)
   const [actionBanner, setActionBanner] = useState<string | null>(null)
+  const [pendingExchange, setPendingExchange] = useState<ExchangeConfirmPayload | null>(null)
 
   const enquiriesQuery = useQuery({
     queryKey: ['enquiries', accessToken],
@@ -54,9 +66,18 @@ export function EnquiriesPage() {
         currency: currency.trim().toUpperCase(),
       }),
     onSuccess: async (res) => {
-      setActionBanner(`Created enquiry ${res.enquiry_id} (${res.status}).`)
+      const msg = `Created enquiry ${res.enquiry_id} (${res.status}).`
+      setActionBanner(msg)
+      pushToast({ tone: 'success', title: 'Enquiry submitted', description: msg })
       setMatchId('')
       await queryClient.invalidateQueries({ queryKey: ['enquiries'] })
+    },
+    onError: (err) => {
+      pushToast({
+        tone: 'error',
+        title: 'Unable to submit enquiry',
+        description: err instanceof Error ? err.message : undefined,
+      })
     },
   })
 
@@ -64,7 +85,9 @@ export function EnquiriesPage() {
     mutationFn: ({ enquiryId, status }: { enquiryId: string; status: EnquiryStatus }) =>
       updateEnquiryStatus(accessToken!, enquiryId, { status }),
     onSuccess: async (updated) => {
-      setActionBanner(`Enquiry ${updated.enquiry_id} updated to ${updated.status}.`)
+      const msg = `Enquiry ${updated.enquiry_id} updated to ${updated.status}.`
+      setActionBanner(msg)
+      pushToast({ tone: 'success', title: 'Enquiry transitioned', description: msg })
       await queryClient.invalidateQueries({ queryKey: ['enquiries'] })
     },
   })
@@ -73,9 +96,9 @@ export function EnquiriesPage() {
     mutationFn: (enquiryId: string) => requestSample(accessToken!, enquiryId, sampleRefInput),
     onSuccess: async (sample) => {
       setSampleIdInput(sample.sample_id)
-      setActionBanner(
-        `Sample requested: ${sample.sample_reference} (sample_id: ${sample.sample_id}, status: ${sample.status}).`,
-      )
+      const msg = `Sample requested: ${sample.sample_reference} (status: ${sample.status}).`
+      setActionBanner(msg)
+      pushToast({ tone: 'success', title: 'Sample request recorded', description: msg })
       await queryClient.invalidateQueries({ queryKey: ['enquiries'] })
     },
   })
@@ -84,7 +107,9 @@ export function EnquiriesPage() {
     mutationFn: ({ sampleId, status }: { sampleId: string; status: 'DISPATCHED' | 'RECEIVED' }) =>
       updateSampleStatus(accessToken!, sampleId, status),
     onSuccess: async (sample) => {
-      setActionBanner(`Sample ${sample.sample_reference} transitioned to ${sample.status}.`)
+      const msg = `Sample ${sample.sample_reference} transitioned to ${sample.status}.`
+      setActionBanner(msg)
+      pushToast({ tone: 'success', title: 'Sample chain updated', description: msg })
       await queryClient.invalidateQueries({ queryKey: ['enquiries'] })
     },
   })
@@ -110,21 +135,15 @@ export function EnquiriesPage() {
         currency: curr,
       }),
     onSuccess: async (ex) => {
-      setActionBanner(`Commercial agreement recorded (exchange ${ex.exchange_id}, ${ex.status}).`)
+      const msg = `Commercial agreement recorded (exchange ${ex.exchange_id}, ${ex.status}).`
+      setActionBanner(msg)
+      pushToast({ tone: 'success', title: 'Agreement recorded', description: msg })
       await queryClient.invalidateQueries({ queryKey: ['enquiries'] })
     },
   })
 
   const completeMutation = useMutation({
-    mutationFn: ({
-      enquiryId,
-      qty,
-      unit,
-    }: {
-      enquiryId: string
-      qty: number
-      unit: QuantityUnit
-    }) =>
+    mutationFn: ({ enquiryId, qty, unit }: ExchangeConfirmPayload) =>
       completeExchange(accessToken!, enquiryId, {
         confirmed_quantity: qty,
         quantity_unit: unit,
@@ -132,11 +151,16 @@ export function EnquiriesPage() {
         baseline_disposal_route: baselineRoute.trim() || null,
       }),
     onSuccess: async (res) => {
+      setPendingExchange(null)
       setLastCompletion(res)
-      setActionBanner(
-        `Exchange ${res.exchange.exchange_id} completed with ${res.impact_record.verification_status} impact record.`,
-      )
+      const msg = `Exchange ${res.exchange.exchange_id} completed with ${res.impact_record.verification_status} impact record.`
+      setActionBanner(msg)
+      pushToast({ tone: 'success', title: 'Exchange attested', description: msg })
       await queryClient.invalidateQueries({ queryKey: ['enquiries'] })
+      await queryClient.invalidateQueries({ queryKey: ['analytics'] })
+    },
+    onError: () => {
+      setPendingExchange(null)
     },
   })
 
@@ -148,54 +172,49 @@ export function EnquiriesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-xl border border-[#d4ddd6] bg-white p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#132a22]">
-          Enquiries, samples &amp; completed exchanges
-        </h1>
-        <p className="mt-1.5 text-sm text-[#4a6258]">
-          Progress qualified buyer-supplier matches through enquiry submission, traceable sample
-          handling, agreement recording, and attested exchange completion (
-          <code className="rounded bg-[#ebf0ec] px-1 py-0.5 font-mono text-xs text-[#132a22]">
-            EXCHANGE_RECORDED
-          </code>
-          ).
-        </p>
-      </header>
+      <PageHeader
+        breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Enquiries & Exchanges' }]}
+        title="Enquiries, samples &amp; completed exchanges"
+        description="Progress qualified buyer-supplier matches through enquiry submission, traceable sample handling, agreement recording, and attested exchange completion (EXCHANGE_RECORDED)."
+      />
 
       {actionBanner && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950"
+          className="flex items-center gap-2 rounded-xl border border-[#b8dac6] bg-[#ecf6f0] p-4 text-xs font-medium text-[#145338]"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#164e36]" aria-hidden="true" />
           <span>{actionBanner}</span>
         </div>
       )}
 
       {lastCompletion && (
-        <section className="rv-panel-reveal rounded-xl border border-emerald-300 bg-emerald-50/70 p-5 space-y-2">
+        <section className="rv-card border-[#b8dac6] bg-[#f7fbf9] p-5 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-emerald-950">Latest recorded exchange</h2>
+            <h2 className="text-sm font-semibold text-[#14221d]">Latest recorded exchange</h2>
             <TrustBadge variant="EXCHANGE_RECORDED" />
           </div>
-          <p className="text-sm text-emerald-900 tabular-nums">
-            Confirmed quantity: {lastCompletion.impact_record.material_quantity}{' '}
-            {lastCompletion.impact_record.quantity_unit} · Status:{' '}
-            {lastCompletion.impact_record.verification_status}
+          <p className="text-xs text-[#43534c] tabular-nums">
+            Confirmed quantity:{' '}
+            <span className="font-semibold text-[#14221d]">
+              {lastCompletion.impact_record.material_quantity}{' '}
+              {lastCompletion.impact_record.quantity_unit}
+            </span>{' '}
+            · Verification status: {lastCompletion.impact_record.verification_status}
           </p>
         </section>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4 lg:col-span-6">
+        <section className="rv-card p-6 space-y-4 lg:col-span-6">
           <div className="flex items-center gap-2">
-            <Handshake className="h-4 w-4 text-[#185a3f]" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#132a22]">Create buyer enquiry</h2>
+            <Handshake className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-[#14221d]">Create buyer enquiry</h2>
           </div>
           {createMutation.isError && <ErrorAlert error={createMutation.error} />}
           <form onSubmit={handleCreateSubmit} className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="enq-match-id" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="enq-match-id" className="block text-xs font-medium text-[#14221d]">
                 Authorised Match UUID (ELIGIBLE or PROVISIONAL)
               </label>
               <input
@@ -205,12 +224,12 @@ export function EnquiriesPage() {
                 spellCheck={false}
                 value={matchId}
                 onChange={(e) => setMatchId(e.target.value)}
-                placeholder="Paste match_id from Requirements & Matching"
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 font-mono text-xs"
+                placeholder="Paste match_id from Buyer Matching"
+                className="rv-input mt-1 font-mono text-xs"
               />
             </div>
             <div>
-              <label htmlFor="enq-qty" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="enq-qty" className="block text-xs font-medium text-[#14221d]">
                 Requested quantity
               </label>
               <input
@@ -221,18 +240,18 @@ export function EnquiriesPage() {
                 step="any"
                 value={requestedQuantity}
                 onChange={(e) => setRequestedQuantity(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
             <div>
-              <label htmlFor="enq-unit" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="enq-unit" className="block text-xs font-medium text-[#14221d]">
                 Unit
               </label>
               <select
                 id="enq-unit"
                 value={quantityUnit}
                 onChange={(e) => setQuantityUnit(e.target.value as QuantityUnit)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+                className="rv-input mt-1"
               >
                 {UNITS.map((u) => (
                   <option key={u} value={u}>
@@ -242,7 +261,7 @@ export function EnquiriesPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="enq-price" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="enq-price" className="block text-xs font-medium text-[#14221d]">
                 Proposed unit price (optional)
               </label>
               <input
@@ -252,11 +271,11 @@ export function EnquiriesPage() {
                 step="any"
                 value={proposedPrice}
                 onChange={(e) => setProposedPrice(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
             <div>
-              <label htmlFor="enq-curr" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="enq-curr" className="block text-xs font-medium text-[#14221d]">
                 Currency (3-letter)
               </label>
               <input
@@ -266,32 +285,34 @@ export function EnquiriesPage() {
                 maxLength={3}
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm uppercase"
+                className="rv-input mt-1 uppercase"
               />
             </div>
-            <div className="sm:col-span-2 flex justify-end">
-              <button
+            <div className="sm:col-span-2 flex justify-end pt-1">
+              <Button
                 type="submit"
-                disabled={createMutation.isPending}
-                className="rounded-md bg-[#185a3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
+                variant="primary"
+                size="md"
+                isLoading={createMutation.isPending}
+                loadingText="Submitting enquiry..."
               >
-                {createMutation.isPending ? 'Submitting enquiry...' : 'Submit enquiry'}
-              </button>
+                Submit enquiry
+              </Button>
             </div>
           </form>
         </section>
 
-        <section className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4 lg:col-span-6">
+        <section className="rv-card p-6 space-y-4 lg:col-span-6">
           <div className="flex items-center gap-2">
-            <PackageCheck className="h-4 w-4 text-[#185a3f]" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#132a22]">
+            <PackageCheck className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-[#14221d]">
               Sample dispatch / receipt &amp; completion settings
             </h2>
           </div>
           {sampleStatusMutation.isError && <ErrorAlert error={sampleStatusMutation.error} />}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="sample-id" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="sample-id" className="block text-xs font-medium text-[#14221d]">
                 Sample UUID (for dispatch / receipt transition)
               </label>
               <input
@@ -300,11 +321,11 @@ export function EnquiriesPage() {
                 value={sampleIdInput}
                 onChange={(e) => setSampleIdInput(e.target.value)}
                 placeholder="Auto-filled when you request a sample below"
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 font-mono text-xs"
+                className="rv-input mt-1 font-mono text-xs"
               />
             </div>
             <div>
-              <label htmlFor="sample-ref" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="sample-ref" className="block text-xs font-medium text-[#14221d]">
                 Optional custom sample ref
               </label>
               <input
@@ -313,11 +334,11 @@ export function EnquiriesPage() {
                 value={sampleRefInput}
                 onChange={(e) => setSampleRefInput(e.target.value)}
                 placeholder="SMP-2026-001"
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+                className="rv-input mt-1"
               />
             </div>
             <div>
-              <label htmlFor="comp-date" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="comp-date" className="block text-xs font-medium text-[#14221d]">
                 Completion date
               </label>
               <input
@@ -325,11 +346,11 @@ export function EnquiriesPage() {
                 type="date"
                 value={completionDate}
                 onChange={(e) => setCompletionDate(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+                className="rv-input mt-1"
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="comp-baseline" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="comp-baseline" className="block text-xs font-medium text-[#14221d]">
                 Stated baseline disposal route (recorded verbatim)
               </label>
               <input
@@ -337,13 +358,14 @@ export function EnquiriesPage() {
                 type="text"
                 value={baselineRoute}
                 onChange={(e) => setBaselineRoute(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+                className="rv-input mt-1"
               />
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Button
+              variant="outline"
+              size="sm"
               disabled={!sampleIdInput.trim() || sampleStatusMutation.isPending}
               onClick={() =>
                 sampleStatusMutation.mutate({
@@ -351,12 +373,12 @@ export function EnquiriesPage() {
                   status: 'DISPATCHED',
                 })
               }
-              className="rounded-md border border-[#c3d0c6] bg-white px-3 py-1.5 text-xs font-semibold text-[#132a22] hover:bg-[#f3f5f1] disabled:opacity-50"
             >
-              Supplier: mark sample DISPATCHED
-            </button>
-            <button
-              type="button"
+              Supplier: mark DISPATCHED
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
               disabled={!sampleIdInput.trim() || sampleStatusMutation.isPending}
               onClick={() =>
                 sampleStatusMutation.mutate({
@@ -364,16 +386,22 @@ export function EnquiriesPage() {
                   status: 'RECEIVED',
                 })
               }
-              className="rounded-md bg-[#185a3f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#114430] disabled:opacity-50"
             >
-              Buyer: mark sample RECEIVED
-            </button>
+              Buyer: mark RECEIVED
+            </Button>
           </div>
         </section>
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-[#132a22]">Active organisation enquiries</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-[#14221d]">Active organisation enquiries</h2>
+          {enquiriesQuery.data && (
+            <span className="text-xs font-medium text-[#5f7068] tabular-nums">
+              {enquiriesQuery.data.items.length} record(s)
+            </span>
+          )}
+        </div>
         {(statusMutation.isError ||
           requestSampleMutation.isError ||
           agreementMutation.isError ||
@@ -398,27 +426,24 @@ export function EnquiriesPage() {
           />
         )}
         {enquiriesQuery.data && enquiriesQuery.data.items.length > 0 && (
-          <div className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
             {enquiriesQuery.data.items.map((enq) => {
               const isSupplierParty = myBusinessIds.has(enq.supplier_business_id)
               const isBuyerParty = myBusinessIds.has(enq.buyer_business_id)
               return (
-                <article
-                  key={enq.enquiry_id}
-                  className="rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
-                >
+                <article key={enq.enquiry_id} className="rv-card p-5 space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <span className="font-mono text-xs text-[#4a6258]">{enq.enquiry_id}</span>
-                      <h3 className="text-base font-semibold text-[#132a22] tabular-nums">
+                      <span className="font-mono text-[11px] text-[#5f7068]">{enq.enquiry_id}</span>
+                      <h3 className="mt-0.5 text-base font-semibold text-[#14221d] tabular-nums">
                         {enq.requested_quantity} {enq.quantity_unit} ·{' '}
                         {enq.proposed_price !== null
                           ? `${enq.proposed_price} ${enq.currency}`
                           : enq.currency}
                       </h3>
-                      <p className="text-xs text-[#4a6258]">
-                        {isSupplierParty ? 'Supplier side' : ''}{' '}
-                        {isBuyerParty ? 'Buyer side' : ''}
+                      <p className="mt-0.5 text-xs text-[#5f7068]">
+                        {isSupplierParty ? 'Supplier party' : ''}{' '}
+                        {isBuyerParty ? 'Buyer party' : ''}
                       </p>
                     </div>
                     <TrustBadge
@@ -427,43 +452,44 @@ export function EnquiriesPage() {
                     />
                   </div>
 
-                  <div className="flex flex-wrap gap-2 border-t border-[#ebf0ec] pt-3">
+                  <div className="flex flex-wrap gap-2 border-t border-[#eef1ee] pt-3">
                     {enq.status === 'SUBMITTED' && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() =>
                           statusMutation.mutate({ enquiryId: enq.enquiry_id, status: 'RECEIVED' })
                         }
-                        className="rounded-md border border-[#c3d0c6] px-3 py-1.5 text-xs font-semibold hover:bg-[#f3f5f1]"
                       >
                         Mark RECEIVED
-                      </button>
+                      </Button>
                     )}
                     {(enq.status === 'RECEIVED' || enq.status === 'UNDER_DISCUSSION') && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => requestSampleMutation.mutate(enq.enquiry_id)}
-                        className="rounded-md border border-[#c3d0c6] px-3 py-1.5 text-xs font-semibold hover:bg-[#f3f5f1]"
                       >
                         Request sample
-                      </button>
+                      </Button>
                     )}
                     {(enq.status === 'SAMPLE_REQUESTED' ||
                       enq.status === 'SAMPLE_RECEIVED' ||
                       enq.status === 'TECHNICAL_REVIEW') && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() =>
                           statusMutation.mutate({ enquiryId: enq.enquiry_id, status: 'ACCEPTED' })
                         }
-                        className="rounded-md border border-[#c3d0c6] px-3 py-1.5 text-xs font-semibold hover:bg-[#f3f5f1]"
                       >
                         Accept terms
-                      </button>
+                      </Button>
                     )}
                     {(enq.status === 'ACCEPTED' || enq.status === 'TECHNICAL_REVIEW') && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="sm"
                         onClick={() =>
                           agreementMutation.mutate({
                             enquiryId: enq.enquiry_id,
@@ -474,25 +500,24 @@ export function EnquiriesPage() {
                             curr: enq.currency,
                           })
                         }
-                        className="rounded-md bg-[#185a3f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#114430]"
                       >
                         Record agreement
-                      </button>
+                      </Button>
                     )}
                     {enq.status === 'AGREEMENT_REACHED' && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="sm"
                         onClick={() =>
-                          completeMutation.mutate({
+                          setPendingExchange({
                             enquiryId: enq.enquiry_id,
                             qty: Number(enq.requested_quantity),
                             unit: enq.quantity_unit,
                           })
                         }
-                        className="rounded-md bg-[#185a3f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#114430]"
                       >
                         Attest completed exchange
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </article>
@@ -501,6 +526,24 @@ export function EnquiriesPage() {
           </div>
         )}
       </section>
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingExchange)}
+        title="Attest completed circular exchange?"
+        description={
+          pendingExchange
+            ? `Recording completion on ${completionDate} will create an immutable EXCHANGE_RECORDED impact ledger entry for ${pendingExchange.qty} ${pendingExchange.unit}.`
+            : ''
+        }
+        confirmLabel="Attest completed exchange"
+        isPending={completeMutation.isPending}
+        onConfirm={() => {
+          if (pendingExchange) {
+            completeMutation.mutate(pendingExchange)
+          }
+        }}
+        onCancel={() => setPendingExchange(null)}
+      />
     </div>
   )
 }
