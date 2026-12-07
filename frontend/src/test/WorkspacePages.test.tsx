@@ -514,13 +514,28 @@ describe('Enterprise workspace pages and AppShell', () => {
     expect(screen.getByRole('heading', { name: /Register testing laboratory scope/i })).toBeInTheDocument()
   })
 
-  it('renders ModerationPage verification queues, reports table, and immutable audit trail', async () => {
+  it('renders ModerationPage summary metrics, labeled forms, report filters, and audit trail', async () => {
     renderWithProviders(<ModerationPage />)
 
     await waitFor(() => {
       expect(screen.getByText('Platform moderation & audit trail')).toBeInTheDocument()
+      expect(screen.getByText('Open reports')).toBeInTheDocument()
       expect(screen.getByText('Verify attached silica ash certificate date.')).toBeInTheDocument()
       expect(screen.getByText('BUSINESS_VERIFIED')).toBeInTheDocument()
     })
+
+    expect(screen.getByLabelText('Business ID')).toBeInTheDocument()
+    expect(screen.getByLabelText('Lab profile ID')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText(/Filter by report status/i), {
+      target: { value: 'DISMISSED' },
+    })
+    expect(screen.queryByText('Verify attached silica ash certificate date.')).not.toBeInTheDocument()
+    expect(screen.getByText('No matching moderation reports')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText(/Filter audit events/i), {
+      target: { value: 'LAB_UNKNOWN' },
+    })
+    expect(screen.queryByText('BUSINESS_VERIFIED')).not.toBeInTheDocument()
   })
 })

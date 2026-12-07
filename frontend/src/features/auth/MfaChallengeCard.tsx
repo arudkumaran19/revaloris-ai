@@ -121,7 +121,7 @@ export function MfaChallengeCard() {
         )}
 
         {factorsQuery.isLoading ? (
-          <p className="text-xs text-[#5f7068]">Checking enrolled authenticator factors...</p>
+          <p className="text-xs text-[#5f7068]">Checking enrolled authenticator factors…</p>
         ) : !activeFactorId ? (
           <div className="space-y-3 rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-4 text-xs">
             <div className="flex items-center gap-2 font-medium text-[#14221d]">
@@ -170,7 +170,7 @@ export function MfaChallengeCard() {
               size="lg"
               disabled={code.trim().length < 6}
               isLoading={submitting}
-              loadingText="Verifying..."
+              loadingText="Verifying…"
               className="w-full"
             >
               Verify MFA &amp; continue

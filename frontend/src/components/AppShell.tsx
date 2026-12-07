@@ -4,19 +4,19 @@ import {
   Building2,
   Calculator,
   ClipboardCheck,
+  Compass,
   FlaskConical,
   Layers,
   LayoutDashboard,
-  Leaf,
   LogOut,
   Menu,
   PackageSearch,
   Scale,
   ShieldCheck,
-  Sparkles,
   X,
 } from 'lucide-react'
 import { useAuth } from '../features/auth/authContextStore'
+import { BrandMark } from './BrandMark'
 import { TrustBadge } from './TrustBadge'
 
 interface NavItem {
@@ -39,22 +39,22 @@ const NAV_GROUPS: NavGroup[] = [
       {
         to: '/',
         label: 'Overview',
-        icon: <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/materials',
         label: 'Materials & AI Drafts',
-        icon: <PackageSearch className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <PackageSearch className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/applications',
         label: 'Application Discovery',
-        icon: <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <Compass className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/categories',
         label: 'Material Taxonomy',
-        icon: <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <Layers className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
     ],
   },
@@ -64,22 +64,22 @@ const NAV_GROUPS: NavGroup[] = [
       {
         to: '/requirements',
         label: 'Buyer Matching',
-        icon: <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <Scale className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/value',
         label: 'Value Calculator',
-        icon: <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <Calculator className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/enquiries',
         label: 'Enquiries & Exchanges',
-        icon: <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <ClipboardCheck className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/labs',
         label: 'Laboratory Workspace',
-        icon: <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <FlaskConical className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
         labFocus: true,
       },
     ],
@@ -90,12 +90,12 @@ const NAV_GROUPS: NavGroup[] = [
       {
         to: '/onboarding',
         label: 'Organisations',
-        icon: <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <Building2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/moderation',
         label: 'Moderation & Audit',
-        icon: <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        icon: <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
         adminOnly: true,
       },
     ],
@@ -137,9 +137,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex h-full flex-col bg-[#fafbf9] text-[#14221d]">
       <div className="flex items-center justify-between border-b border-[#e3e7e3] px-4 py-4">
         <NavLink to="/" className="flex items-center gap-2.5 min-w-0">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0f2e21] text-white">
-            <Leaf className="h-4 w-4" aria-hidden="true" />
-          </span>
+          <BrandMark className="h-8 w-8 shrink-0" />
           <span className="min-w-0">
             <span translate="no" className="block truncate text-sm font-semibold tracking-tight text-[#14221d]">
               REVALORIS
@@ -159,7 +157,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Primary workspace navigation">
+      <nav
+        className="flex-1 overflow-y-auto overscroll-contain px-3 py-4"
+        aria-label="Primary workspace navigation"
+      >
         {NAV_GROUPS.map((group, groupIdx) => {
           const items = group.items.filter((item) => !item.adminOnly || isAdmin)
           if (items.length === 0) return null
@@ -259,7 +260,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="fixed inset-0 bg-[#14221d]/40 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="rv-drawer-enter relative z-10 w-72 max-w-[85vw] border-r border-[#e3e7e3] shadow-2xl">
+          <div className="rv-drawer-enter relative z-10 w-72 max-w-[85vw] border-r border-[#e3e7e3] shadow-2xl overscroll-contain">
             {sidebarContent}
           </div>
         </div>

@@ -33,10 +33,12 @@ export function MaterialImage({
         <img
           src={src}
           alt={alt}
+          width={1200}
+          height={750}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+          className="h-full w-full object-cover outline-1 -outline-offset-1 outline-black/10 transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:scale-[1.02]"
         />
       ) : (
         <div

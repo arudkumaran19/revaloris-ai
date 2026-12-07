@@ -17,7 +17,7 @@ Before coding, read:
 8. `docs/TEAM-OWNERSHIP.md`
 9. `docs/DEVELOPMENT_PLAN.md`
 
-**Nested instructions:** Not all AI coding tools automatically load nested instruction files. Explicitly read the closest nested `AGENTS.md` (`backend/AGENTS.md`, `backend/app/ai/AGENTS.md`, `frontend/AGENTS.md`, `knowledge/AGENTS.md`, `contracts/AGENTS.md`)—or `supabase/migrations/README.md` for `supabase/`—before editing files in that directory.
+**Nested instructions:** Not all AI coding tools automatically load nested instruction files. Explicitly read the closest nested `AGENTS.md` (`backend/AGENTS.md`, `backend/app/ai/AGENTS.md`, `frontend/AGENTS.md`, `knowledge/AGENTS.md`, `contracts/AGENTS.md`), or `supabase/migrations/README.md` for `supabase/`, before editing files in that directory.
 
 ## Non-negotiable product rules
 - Support extensible agricultural and industrial by-product categories (`knowledge/material_categories.json`).

@@ -31,9 +31,9 @@ Decision: Category taxonomy plus attribute records and structured JSON specifica
 Reason: Support diverse material families without one table per material.
 
 ## ADR-007: MFA Enforcement Scope for MVP vs Commercial Launch
-Status: **Accepted (Option A — ADMIN `aal2` MFA Implemented)** (2026-12-06).
+Status: **Accepted (Option A: ADMIN `aal2` MFA Implemented)** (2026-12-06).
 Context: `docs/SECURITY_THREAT_MODEL.md` requires MFA for privileged users and `docs/RELEASE_CHECKLIST.md` lists Admin MFA.  
-Decision: Adopted **Option A** — `backend/app/security/current_user.py` requires the Supabase JWT claim `aal == "aal2"` for any authenticated `ADMIN` user (returning `HTTP 403` with `code: "MFA_REQUIRED"` otherwise), and `frontend/src/features/auth/MfaChallengeCard.tsx` handles TOTP enrollment and verification challenges. Extending `aal2` enforcement to `LABORATORY` accounts remains a **pre-commercial release gate** before production onboarding.
+Decision: Adopted **Option A**: `backend/app/security/current_user.py` requires the Supabase JWT claim `aal == "aal2"` for any authenticated `ADMIN` user (returning `HTTP 403` with `code: "MFA_REQUIRED"` otherwise), and `frontend/src/features/auth/MfaChallengeCard.tsx` handles TOTP enrollment and verification challenges. Extending `aal2` enforcement to `LABORATORY` accounts remains a **pre-commercial release gate** before production onboarding.
 Consequences: Protects platform administration immediately against single-factor password compromise without delaying laboratory demo onboarding.  
 Affected files: `docs/SECURITY_THREAT_MODEL.md`, `docs/RELEASE_CHECKLIST.md`, `backend/app/security/current_user.py`, `backend/tests/security/test_authentication.py`, `backend/tests/security/test_rate_limit_and_mfa.py`, `frontend/src/features/auth/MfaChallengeCard.tsx`.
 

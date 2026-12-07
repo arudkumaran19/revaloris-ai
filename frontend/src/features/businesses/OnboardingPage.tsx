@@ -425,7 +425,7 @@ export function OnboardingPage() {
               variant="primary"
               size="md"
               isLoading={createMutation.isPending}
-              loadingText="Submitting onboarding..."
+              loadingText="Submitting onboarding…"
             >
               Register business
             </Button>

@@ -141,7 +141,7 @@ export function ApplicationsPage() {
                     <div>
                       <span className="font-mono text-[11px] text-[#5f7068]">{appItem.id}</span>
                       <h2 className="mt-0.5 text-base font-semibold text-[#14221d]">
-                        {appItem.material} — {appItem.application}
+                        {appItem.material}: {appItem.application}
                       </h2>
                       <p className="font-mono text-[11px] text-[#5f7068]">
                         {appItem.category_code}
