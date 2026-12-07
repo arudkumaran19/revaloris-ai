@@ -1,232 +1,278 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import {
   Building2,
   Calculator,
-  Compass,
+  ClipboardCheck,
   FlaskConical,
-  FolderTree,
-  GitCompare,
-  Handshake,
+  Layers,
   LayoutDashboard,
+  Leaf,
   LogOut,
   Menu,
-  Package,
+  PackageSearch,
+  Scale,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContextStore'
-import { BrandMark } from './BrandMark'
 import { TrustBadge } from './TrustBadge'
 
 interface NavItem {
   to: string
   label: string
   icon: ReactNode
-  visible: boolean
+  adminOnly?: boolean
+  labFocus?: boolean
 }
+
+const NAV_ITEMS: NavItem[] = [
+  {
+    to: '/',
+    label: 'Overview',
+    icon: <LayoutDashboard className="h-[18px] w-[18px]" aria-hidden="true" />,
+  },
+  {
+    to: '/onboarding',
+    label: 'Organisations',
+    icon: <Building2 className="h-[18px] w-[18px]" aria-hidden="true" />,
+  },
+  {
+    to: '/materials',
+    label: 'Marketplace & AI Drafts',
+    icon: <PackageSearch className="h-[18px] w-[18px]" aria-hidden="true" />,
+  },
+  {
+    to: '/applications',
+    label: 'Application Discovery',
+    icon: <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />,
+  },
+  {
+    to: '/requirements',
+    label: 'Buyer Matching',
+    icon: <Scale className="h-[18px] w-[18px]" aria-hidden="true" />,
+  },
+  {
+    to: '/value',
+    label: 'Value Calculator',
+    icon: <Calculator className="h-[18px] w-[18px]" aria-hidden="true" />,
+  },
+  {
+    to: '/enquiries',
+    label: 'Enquiries & Exchanges',
+    icon: <ClipboardCheck className="h-[18px] w-[18px]" aria-hidden="true" />,
+  },
+  {
+    to: '/labs',
+    label: 'Laboratory Workspace',
+    icon: <FlaskConical className="h-[18px] w-[18px]" aria-hidden="true" />,
+    labFocus: true,
+  },
+  {
+    to: '/categories',
+    label: 'Material Taxonomy',
+    icon: <Layers className="h-[18px] w-[18px]" aria-hidden="true" />,
+  },
+  {
+    to: '/moderation',
+    label: 'Moderation & Audit',
+    icon: <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />,
+    adminOnly: true,
+  },
+]
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth()
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
-
   const roles = new Set(profile?.memberships.map((m) => m.role) ?? [])
   const isAdmin = profile?.platform_role === 'ADMIN'
-  const hasAnyBusiness = (profile?.memberships.length ?? 0) > 0
-  const primaryRoleLabel = isAdmin
-    ? 'Platform Admin'
-    : roles.has('LABORATORY')
-      ? 'Laboratory Workspace'
-      : roles.has('BUYER') && roles.has('SUPPLIER')
-        ? 'Hybrid Organisation'
-        : roles.has('BUYER')
-          ? 'Buyer Workspace'
-          : roles.has('SUPPLIER')
-            ? 'Supplier Workspace'
-            : 'Onboarding Pending'
+  const isLab = roles.has('LABORATORY')
+  const displayRoles = [
+    ...(profile?.platform_role ? [profile.platform_role] : []),
+    ...Array.from(roles),
+  ]
 
-  const navItems: NavItem[] = [
-    {
-      to: '/',
-      label: 'Dashboard Overview',
-      icon: <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: true,
-    },
-    {
-      to: '/onboarding',
-      label: 'Business Profile',
-      icon: <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: true,
-    },
-    {
-      to: '/materials',
-      label: 'Materials & AI Assistant',
-      icon: <Package className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: roles.has('SUPPLIER') || !hasAnyBusiness || isAdmin,
-    },
-    {
-      to: '/requirements',
-      label: 'Matches & Requirements',
-      icon: <GitCompare className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: roles.has('BUYER') || !hasAnyBusiness || isAdmin,
-    },
-    {
-      to: '/applications',
-      label: 'Suggested Applications',
-      icon: <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: true,
-    },
-    {
-      to: '/enquiries',
-      label: 'Enquiries & Exchanges',
-      icon: <Handshake className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: roles.has('BUYER') || roles.has('SUPPLIER') || isAdmin,
-    },
-    {
-      to: '/labs',
-      label: 'Samples & Lab Tests',
-      icon: <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: roles.has('LABORATORY') || isAdmin,
-    },
-    {
-      to: '/value',
-      label: 'Value Calculator',
-      icon: <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: true,
-    },
-    {
-      to: '/categories',
-      label: 'Material Taxonomy',
-      icon: <FolderTree className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: true,
-    },
-    {
-      to: '/moderation',
-      label: 'Platform Moderation',
-      icon: <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      visible: isAdmin,
-    },
-  ].filter((item) => item.visible)
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [mobileMenuOpen])
 
-  const currentNavTitle =
-    navItems.find((item) =>
-      item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to),
-    )?.label ?? 'REVALORIS Workspace'
+  const visibleNav = NAV_ITEMS.filter((item) => {
+    if (item.adminOnly && !isAdmin) return false
+    return true
+  })
 
-  const linkClasses = ({ isActive }: { isActive: boolean }) =>
-    `rv-btn flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium ${
-      isActive
-        ? 'bg-[#1e6a4b] text-white shadow-xs'
-        : 'text-[#d5e4da] hover:bg-white/10 hover:text-white'
-    }`
+  const currentNav = visibleNav.find((item) =>
+    item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to),
+  )
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col bg-[#fafbf9] text-[#14221d]">
+      <div className="flex items-center justify-between border-b border-[#e3e7e3] px-4 py-4">
+        <NavLink to="/" className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#164e36] text-white shadow-xs">
+            <Leaf className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span>
+            <span className="block text-sm font-semibold tracking-tight text-[#14221d]">
+              REVALORIS
+            </span>
+            <span className="block text-[11px] font-medium text-[#5f7068]">
+              Circular Exchange
+            </span>
+          </span>
+        </NavLink>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-label="Close navigation menu"
+          className="rounded-md p-1.5 text-[#5f7068] hover:bg-[#eef2ee] lg:hidden cursor-pointer"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary workspace navigation">
+        {visibleNav.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === '/'}
+            onClick={() => setMobileMenuOpen(false)}
+            className={({ isActive }) =>
+              `flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-[#eaf2ee] text-[#164e36] ring-1 ring-inset ring-[#c7ddd0]'
+                  : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
+              }`
+            }
+          >
+            {item.icon}
+            <span className="truncate">{item.label}</span>
+            {item.labFocus && !isLab && !isAdmin && (
+              <span className="ml-auto rounded border border-[#e3e7e3] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#5f7068]">
+                Verify
+              </span>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="border-t border-[#e3e7e3] p-3.5 text-xs space-y-2.5 bg-white/70">
+        {profile && (
+          <div className="space-y-1.5 px-1">
+            <div className="truncate font-semibold text-[#14221d]">{profile.full_name}</div>
+            <div className="truncate text-[11px] text-[#5f7068]">{profile.email}</div>
+            <div className="flex flex-wrap gap-1 pt-0.5">
+              {displayRoles.length > 0 ? (
+                displayRoles.map((r) => (
+                  <span
+                    key={r}
+                    className="rounded border border-[#dce4dd] bg-[#f4f6f4] px-1.5 py-0.5 text-[10px] font-medium text-[#43534c]"
+                  >
+                    {r}
+                  </span>
+                ))
+              ) : (
+                <span className="rounded border border-[#dce4dd] bg-[#f4f6f4] px-1.5 py-0.5 text-[10px] font-medium text-[#5f7068]">
+                  MEMBER
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className="rv-btn flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#d3dbd4] bg-white px-3 py-1.5 text-xs font-medium text-[#14221d] hover:bg-[#f1f4f1] cursor-pointer"
+        >
+          <LogOut className="h-3.5 w-3.5 text-[#5f7068]" aria-hidden="true" />
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>
+  )
 
   return (
-    <div className="min-h-screen bg-[#f2f5f1] text-[#132a22] lg:flex">
-      <a href="#workspace-content" className="skip-link">
+    <div className="min-h-screen bg-[#f7f8f6] text-[#14221d] lg:flex">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#164e36] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
         Skip to workspace content
       </a>
 
-      <aside
-        aria-label="Workspace sidebar"
-        className={`${
-          mobileOpen ? 'fixed inset-0 z-40 flex flex-col bg-[#0f3426]' : 'hidden'
-        } w-full shrink-0 flex-col justify-between bg-[#0f3426] p-4 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:border-r lg:border-[#0a251b]`}
-      >
-        <div className="space-y-5 overflow-y-auto">
-          <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3.5">
-            <div className="flex items-center gap-2.5">
-              <BrandMark className="h-7 w-7 shrink-0" />
-              <div>
-                <span className="block text-base font-bold tracking-tight text-white">
-                  REVALORIS
-                </span>
-                <span className="block text-[10px] font-medium tracking-wider text-[#9ec4ae] uppercase">
-                  Circular Exchange
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close workspace menu"
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-[#d5e4da] hover:bg-white/10 lg:hidden"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="rounded-lg border border-white/15 bg-white/8 px-3 py-2.5">
-            <p className="text-[11px] font-medium text-[#9ec4ae] uppercase tracking-wide">
-              Active scope
-            </p>
-            <p className="mt-0.5 text-sm font-semibold text-white">{primaryRoleLabel}</p>
-            {profile && (
-              <p className="truncate text-xs text-[#cde0d4]">{profile.full_name}</p>
-            )}
-          </div>
-
-          <nav aria-label="Workspace navigation" className="space-y-1">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className={linkClasses}
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-
-        <div className="mt-4 space-y-3 border-t border-white/12 pt-3 text-[11px] leading-relaxed text-[#a8cbb6]">
-          <p>Server RBAC and verified laboratory evidence gates are enforced via FastAPI.</p>
-        </div>
+      {/* Desktop persistent left rail */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-[#e3e7e3]">
+        {sidebarContent}
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-[#d9e2da] bg-white/95 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-expanded={mobileOpen}
-                aria-label="Open workspace menu"
-                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#d4ddd6] text-[#132a22] lg:hidden"
-              >
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              </button>
-              <h2 className="text-sm font-semibold text-[#132a22] sm:text-base">
-                {currentNavTitle}
-              </h2>
-            </div>
+      {/* Mobile slide-over drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Workspace navigation"
+        >
+          <div
+            className="fixed inset-0 bg-[#14221d]/40 backdrop-blur-[1px]"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative z-10 w-72 max-w-[85vw] border-r border-[#e3e7e3] shadow-2xl">
+            {sidebarContent}
+          </div>
+        </div>
+      )}
 
-            <div className="flex items-center gap-3">
-              {isAdmin && (
-                <div className="hidden sm:block">
-                  <TrustBadge variant="IMPACT_SUPPORTED" customLabel="Platform Admin" />
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                className="rv-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#c3d0c6] bg-white px-3 py-1.5 text-xs font-semibold text-[#132a22] hover:bg-[#f2f5f1]"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sign out</span>
-              </button>
+      {/* Main viewport container */}
+      <div className="flex min-h-screen flex-1 flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[#e3e7e3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="flex min-h-10 min-w-10 items-center justify-center rounded-md border border-[#d3dbd4] text-[#14221d] hover:bg-[#f1f4f1] lg:hidden cursor-pointer"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <div className="flex items-center gap-2 text-xs text-[#5f7068] truncate">
+              <span className="hidden sm:inline font-medium text-[#5f7068]">REVALORIS</span>
+              <span className="hidden sm:inline text-[#c7d1ca]">/</span>
+              <span className="truncate font-semibold text-[#14221d]">
+                {currentNav?.label ?? 'Workspace'}
+              </span>
             </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {profile && (
+              <TrustBadge
+                variant={isAdmin || profile.memberships.length > 0 ? 'ACTIVE' : 'PENDING_VERIFICATION'}
+                customLabel={
+                  isAdmin
+                    ? 'Platform Admin'
+                    : profile.memberships.length > 0
+                      ? `${profile.memberships.length} Organisation(s)`
+                      : 'Onboarding pending'
+                }
+              />
+            )}
           </div>
         </header>
 
         <main
-          id="workspace-content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6"
+          id="main-content"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         >
           {children}
         </main>

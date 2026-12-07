@@ -1,9 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, ShieldAlert } from 'lucide-react'
+import { CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
-import type { BusinessVerificationStatus, LabVerificationStatus } from '../../lib/types'
+import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { useToast } from '../../components/ui/toastStore'
+import type {
+  AdminReportRecord,
+  AuditLogRecord,
+  BusinessVerificationStatus,
+  LabVerificationStatus,
+} from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import {
   assignLabToVerificationRequest,
@@ -14,8 +24,17 @@ import {
   verifyLabAdmin,
 } from './moderationApi'
 
+interface PendingConfirm {
+  title: string
+  description: string
+  confirmLabel: string
+  tone: 'primary' | 'danger'
+  execute: () => void
+}
+
 export function ModerationPage() {
   const { accessToken, profile } = useAuth()
+  const { pushToast } = useToast()
   const queryClient = useQueryClient()
   const isAdmin = profile?.platform_role === 'ADMIN'
 
@@ -32,6 +51,7 @@ export function ModerationPage() {
   const [assignReqId, setAssignReqId] = useState('')
   const [assignLabId, setAssignLabId] = useState('')
   const [banner, setBanner] = useState<string | null>(null)
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null)
 
   const reportsQuery = useQuery({
     queryKey: ['admin', 'reports', accessToken],
@@ -51,20 +71,42 @@ export function ModerationPage() {
     mutationFn: () =>
       verifyBusinessAdmin(accessToken!, bizId.trim(), bizDecision, bizReason.trim()),
     onSuccess: async (res) => {
-      setBanner(`Business ${res.business_id} updated to ${res.verification_status}.`)
+      const msg = `Business ${res.business_id} updated to ${res.verification_status}.`
+      setBanner(msg)
+      pushToast({ tone: 'success', title: 'Business decision recorded', description: msg })
       setBizId('')
       setBizReason('')
+      setPendingConfirm(null)
       await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+    onError: (err) => {
+      setPendingConfirm(null)
+      pushToast({
+        tone: 'error',
+        title: 'Business verification failed',
+        description: err instanceof Error ? err.message : undefined,
+      })
     },
   })
 
   const verifyLabMutation = useMutation({
     mutationFn: () => verifyLabAdmin(accessToken!, labId.trim(), labDecision, labReason.trim()),
     onSuccess: async (res) => {
-      setBanner(`Lab profile ${res.lab_id} updated to ${res.verification_status}.`)
+      const msg = `Lab profile ${res.lab_id} updated to ${res.verification_status}.`
+      setBanner(msg)
+      pushToast({ tone: 'success', title: 'Laboratory decision recorded', description: msg })
       setLabId('')
       setLabReason('')
+      setPendingConfirm(null)
       await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+    onError: (err) => {
+      setPendingConfirm(null)
+      pushToast({
+        tone: 'error',
+        title: 'Lab verification failed',
+        description: err instanceof Error ? err.message : undefined,
+      })
     },
   })
 
@@ -72,9 +114,9 @@ export function ModerationPage() {
     mutationFn: () =>
       assignLabToVerificationRequest(accessToken!, assignReqId.trim(), assignLabId.trim()),
     onSuccess: async (res) => {
-      setBanner(
-        `Assigned lab ${res.lab_id ?? '-'} to verification request ${res.verification_request_id}.`,
-      )
+      const msg = `Assigned lab ${res.lab_id ?? '-'} to verification request ${res.verification_request_id}.`
+      setBanner(msg)
+      pushToast({ tone: 'success', title: 'Verification request assigned', description: msg })
       setAssignReqId('')
       await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
     },
@@ -89,20 +131,31 @@ export function ModerationPage() {
       status: 'UNDER_REVIEW' | 'RESOLVED_ACTION_TAKEN' | 'DISMISSED'
     }) => updateAdminReportStatus(accessToken!, reportId, status, `Admin action: ${status}`),
     onSuccess: async (res) => {
-      setBanner(`Report ${res.report_id} transitioned to ${res.status}.`)
+      const msg = `Report ${res.report_id} transitioned to ${res.status}.`
+      setBanner(msg)
+      pushToast({ tone: 'success', title: 'Report updated', description: msg })
+      setPendingConfirm(null)
       await queryClient.invalidateQueries({ queryKey: ['admin', 'reports'] })
       await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+    onError: (err) => {
+      setPendingConfirm(null)
+      pushToast({
+        tone: 'error',
+        title: 'Report update failed',
+        description: err instanceof Error ? err.message : undefined,
+      })
     },
   })
 
   if (!isAdmin) {
     return (
-      <div className="rounded-xl border border-rose-300 bg-rose-50 p-6 text-sm text-rose-950">
+      <div className="rounded-xl border border-[#fecdd3] bg-[#fff1f2] p-6 text-sm text-[#881337]">
         <div className="flex items-center gap-2 font-semibold">
-          <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+          <ShieldAlert className="h-5 w-5 text-[#9f1239]" aria-hidden="true" />
           <span>Platform administrator role required</span>
         </div>
-        <p className="mt-1">
+        <p className="mt-1.5 text-xs">
           Moderation routes and audit logs are strictly enforced server-side for ADMIN accounts.
         </p>
       </div>
@@ -111,11 +164,31 @@ export function ModerationPage() {
 
   function handleBizSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (bizDecision === 'REJECTED' || bizDecision === 'SUSPENDED') {
+      setPendingConfirm({
+        title: `Confirm ${bizDecision} decision?`,
+        description: `Business ${bizId.trim()} will be restricted (${bizDecision}). Audit reason: "${bizReason.trim()}"`,
+        confirmLabel: `Apply ${bizDecision}`,
+        tone: 'danger',
+        execute: () => verifyBizMutation.mutate(),
+      })
+      return
+    }
     verifyBizMutation.mutate()
   }
 
   function handleLabSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (labDecision === 'REJECTED' || labDecision === 'SUSPENDED') {
+      setPendingConfirm({
+        title: `Confirm ${labDecision} laboratory status?`,
+        description: `Lab profile ${labId.trim()} will be blocked from verification submissions.`,
+        confirmLabel: `Apply ${labDecision}`,
+        tone: 'danger',
+        execute: () => verifyLabMutation.mutate(),
+      })
+      return
+    }
     verifyLabMutation.mutate()
   }
 
@@ -124,34 +197,139 @@ export function ModerationPage() {
     assignLabMutation.mutate()
   }
 
+  const reportColumns: DataTableColumn<AdminReportRecord>[] = [
+    {
+      key: 'resource',
+      header: 'Resource',
+      render: (rep) => (
+        <div>
+          <span className="font-semibold text-[#14221d]">{rep.resource_type}</span>
+          <p className="mt-0.5 font-mono text-[11px] text-[#5f7068]">{rep.resource_id}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'reason',
+      header: 'Reported reason',
+      render: (rep) => <span className="text-[#43534c]">{rep.reason}</span>,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (rep) => (
+        <TrustBadge
+          variant={rep.status === 'OPEN' ? 'PENDING_VERIFICATION' : 'ACTIVE'}
+          customLabel={rep.status}
+        />
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Moderation actions',
+      align: 'right',
+      render: (rep) => (
+        <div className="inline-flex flex-wrap justify-end gap-1.5">
+          {rep.status === 'OPEN' && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                resolveReportMutation.mutate({
+                  reportId: rep.report_id,
+                  status: 'UNDER_REVIEW',
+                })
+              }
+            >
+              Start review
+            </Button>
+          )}
+          {rep.status === 'UNDER_REVIEW' && (
+            <>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() =>
+                  resolveReportMutation.mutate({
+                    reportId: rep.report_id,
+                    status: 'RESOLVED_ACTION_TAKEN',
+                  })
+                }
+              >
+                Resolve action
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setPendingConfirm({
+                    title: 'Dismiss moderation report?',
+                    description: `Report ${rep.report_id} (${rep.resource_type}) will be closed as DISMISSED and recorded in audit logs.`,
+                    confirmLabel: 'Dismiss report',
+                    tone: 'danger',
+                    execute: () =>
+                      resolveReportMutation.mutate({
+                        reportId: rep.report_id,
+                        status: 'DISMISSED',
+                      }),
+                  })
+                }
+              >
+                Dismiss
+              </Button>
+            </>
+          )}
+        </div>
+      ),
+    },
+  ]
+
+  const auditColumns: DataTableColumn<AuditLogRecord>[] = [
+    {
+      key: 'timestamp',
+      header: 'Timestamp (UTC)',
+      render: (log) => <span className="font-mono text-[#5f7068] tabular-nums">{log.timestamp}</span>,
+    },
+    {
+      key: 'action',
+      header: 'Action',
+      render: (log) => <span className="font-semibold text-[#14221d]">{log.action}</span>,
+    },
+    {
+      key: 'resource',
+      header: 'Target resource',
+      render: (log) => (
+        <span className="font-mono text-[#5f7068]">
+          {log.resource_type} {log.resource_id ?? ''}
+        </span>
+      ),
+    },
+  ]
+
   return (
     <div className="space-y-6">
-      <header className="rounded-xl border border-[#d4ddd6] bg-white p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#132a22]">
-          Platform moderation &amp; audit trail
-        </h1>
-        <p className="mt-1.5 text-sm text-[#4a6258]">
-          Verify pending organisations and laboratories with mandatory audit reasons, assign
-          accredited labs, review reports, and inspect immutable platform audit logs.
-        </p>
-      </header>
+      <PageHeader
+        breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Moderation & Audit' }]}
+        title="Platform moderation &amp; audit trail"
+        description="Verify pending organisations and laboratories with mandatory audit reasons, assign accredited labs, review reports, and inspect immutable platform audit logs."
+        badge={<TrustBadge variant="ACTIVE" customLabel="ADMIN aal2" />}
+      />
 
       {banner && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950"
+          className="flex items-center gap-2 rounded-xl border border-[#b8dac6] bg-[#ecf6f0] p-4 text-xs font-medium text-[#145338]"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#164e36]" aria-hidden="true" />
           <span>{banner}</span>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <form
-          onSubmit={handleBizSubmit}
-          className="rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
-        >
-          <h2 className="text-base font-semibold text-[#132a22]">Verify business</h2>
+      <div className="grid gap-5 lg:grid-cols-3">
+        <form onSubmit={handleBizSubmit} className="rv-card p-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-[#14221d]">Verify business</h2>
+          </div>
           {verifyBizMutation.isError && <ErrorAlert error={verifyBizMutation.error} />}
           <input
             type="text"
@@ -160,7 +338,7 @@ export function ModerationPage() {
             value={bizId}
             onChange={(e) => setBizId(e.target.value)}
             placeholder="Business UUID"
-            className="w-full rounded-md border border-[#c3d0c6] px-3 py-2 font-mono text-xs"
+            className="rv-input font-mono text-xs"
           />
           <select
             aria-label="Business decision"
@@ -170,7 +348,7 @@ export function ModerationPage() {
                 e.target.value as Exclude<BusinessVerificationStatus, 'PENDING_VERIFICATION'>,
               )
             }
-            className="w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+            className="rv-input"
           >
             <option value="ACTIVE">ACTIVE</option>
             <option value="INFO_REQUESTED">INFO_REQUESTED</option>
@@ -184,22 +362,24 @@ export function ModerationPage() {
             value={bizReason}
             onChange={(e) => setBizReason(e.target.value)}
             placeholder="Mandatory audit reason"
-            className="w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+            className="rv-input"
           />
-          <button
+          <Button
             type="submit"
-            disabled={verifyBizMutation.isPending}
-            className="w-full rounded-md bg-[#185a3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#114430]"
+            variant="primary"
+            size="sm"
+            isLoading={verifyBizMutation.isPending}
+            className="w-full"
           >
             Apply business decision
-          </button>
+          </Button>
         </form>
 
-        <form
-          onSubmit={handleLabSubmit}
-          className="rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
-        >
-          <h2 className="text-base font-semibold text-[#132a22]">Verify lab profile</h2>
+        <form onSubmit={handleLabSubmit} className="rv-card p-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-[#14221d]">Verify lab profile</h2>
+          </div>
           {verifyLabMutation.isError && <ErrorAlert error={verifyLabMutation.error} />}
           <input
             type="text"
@@ -208,7 +388,7 @@ export function ModerationPage() {
             value={labId}
             onChange={(e) => setLabId(e.target.value)}
             placeholder="Lab Profile UUID"
-            className="w-full rounded-md border border-[#c3d0c6] px-3 py-2 font-mono text-xs"
+            className="rv-input font-mono text-xs"
           />
           <select
             aria-label="Lab decision"
@@ -218,7 +398,7 @@ export function ModerationPage() {
                 e.target.value as Exclude<LabVerificationStatus, 'PENDING_VERIFICATION'>,
               )
             }
-            className="w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+            className="rv-input"
           >
             <option value="APPROVED">APPROVED</option>
             <option value="REJECTED">REJECTED</option>
@@ -231,22 +411,24 @@ export function ModerationPage() {
             value={labReason}
             onChange={(e) => setLabReason(e.target.value)}
             placeholder="Mandatory accreditation review note"
-            className="w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+            className="rv-input"
           />
-          <button
+          <Button
             type="submit"
-            disabled={verifyLabMutation.isPending}
-            className="w-full rounded-md bg-[#185a3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#114430]"
+            variant="primary"
+            size="sm"
+            isLoading={verifyLabMutation.isPending}
+            className="w-full"
           >
             Apply lab decision
-          </button>
+          </Button>
         </form>
 
-        <form
-          onSubmit={handleAssignSubmit}
-          className="rounded-xl border border-[#d4ddd6] bg-white p-5 space-y-3"
-        >
-          <h2 className="text-base font-semibold text-[#132a22]">Assign verification request</h2>
+        <form onSubmit={handleAssignSubmit} className="rv-card p-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-[#14221d]">Assign verification request</h2>
+          </div>
           {assignLabMutation.isError && <ErrorAlert error={assignLabMutation.error} />}
           <input
             type="text"
@@ -255,7 +437,7 @@ export function ModerationPage() {
             value={assignReqId}
             onChange={(e) => setAssignReqId(e.target.value)}
             placeholder="Verification Request UUID"
-            className="w-full rounded-md border border-[#c3d0c6] px-3 py-2 font-mono text-xs"
+            className="rv-input font-mono text-xs"
           />
           <input
             type="text"
@@ -264,108 +446,75 @@ export function ModerationPage() {
             value={assignLabId}
             onChange={(e) => setAssignLabId(e.target.value)}
             placeholder="Approved Lab UUID"
-            className="w-full rounded-md border border-[#c3d0c6] px-3 py-2 font-mono text-xs"
+            className="rv-input font-mono text-xs"
           />
-          <button
+          <Button
             type="submit"
-            disabled={assignLabMutation.isPending}
-            className="w-full rounded-md bg-[#185a3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#114430]"
+            variant="primary"
+            size="sm"
+            isLoading={assignLabMutation.isPending}
+            className="w-full"
           >
             Assign laboratory
-          </button>
+          </Button>
         </form>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[#132a22]">Moderation reports</h2>
+        <h2 className="text-base font-semibold text-[#14221d]">Moderation reports</h2>
         {resolveReportMutation.isError && <ErrorAlert error={resolveReportMutation.error} />}
         {reportsQuery.isLoading && <LoadingState label="Loading moderation reports..." />}
         {reportsQuery.isError && <ErrorAlert error={reportsQuery.error} />}
-        {reportsQuery.data && reportsQuery.data.items.length === 0 && (
-          <EmptyState
-            title="No moderation reports submitted"
-            description="User-reported listings, businesses, or requirements appear here for review."
+        {reportsQuery.data && (
+          <DataTable
+            columns={reportColumns}
+            rows={reportsQuery.data.items}
+            getRowKey={(rep) => rep.report_id}
+            caption="Platform moderation reports"
+            emptyState={
+              <EmptyState
+                title="No moderation reports submitted"
+                description="User-reported listings, businesses, or requirements appear here for review."
+              />
+            }
           />
-        )}
-        {reportsQuery.data && reportsQuery.data.items.length > 0 && (
-          <div className="space-y-3">
-            {reportsQuery.data.items.map((rep) => (
-              <article
-                key={rep.report_id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d4ddd6] bg-white p-4"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-[#132a22]">
-                    {rep.resource_type} · {rep.reason}
-                  </p>
-                  <p className="font-mono text-xs text-[#4a6258]">{rep.resource_id}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <TrustBadge variant="ACTIVE" customLabel={rep.status} />
-                  {rep.status === 'OPEN' && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        resolveReportMutation.mutate({
-                          reportId: rep.report_id,
-                          status: 'UNDER_REVIEW',
-                        })
-                      }
-                      className="rounded-md border border-[#c3d0c6] px-2.5 py-1 text-xs font-semibold"
-                    >
-                      Start review
-                    </button>
-                  )}
-                  {rep.status === 'UNDER_REVIEW' && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        resolveReportMutation.mutate({
-                          reportId: rep.report_id,
-                          status: 'DISMISSED',
-                        })
-                      }
-                      className="rounded-md border border-[#c3d0c6] px-2.5 py-1 text-xs font-semibold"
-                    >
-                      Dismiss
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
         )}
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[#132a22]">Recent audit log events</h2>
+        <h2 className="text-base font-semibold text-[#14221d]">Recent audit log events</h2>
         {auditLogsQuery.isLoading && <LoadingState label="Loading platform audit logs..." />}
         {auditLogsQuery.isError && <ErrorAlert error={auditLogsQuery.error} />}
-        {auditLogsQuery.data && auditLogsQuery.data.items.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-[#d4ddd6] bg-white">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead className="border-b border-[#d4ddd6] bg-[#f7f9f6] font-semibold text-[#4a6258]">
-                <tr>
-                  <th className="px-3 py-2.5">Timestamp</th>
-                  <th className="px-3 py-2.5">Action</th>
-                  <th className="px-3 py-2.5">Resource</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#ebf0ec]">
-                {auditLogsQuery.data.items.map((log) => (
-                  <tr key={log.audit_log_id}>
-                    <td className="px-3 py-2 tabular-nums text-[#4a6258]">{log.timestamp}</td>
-                    <td className="px-3 py-2 font-medium text-[#132a22]">{log.action}</td>
-                    <td className="px-3 py-2 font-mono text-[#4a6258]">
-                      {log.resource_type} {log.resource_id ?? ''}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {auditLogsQuery.data && (
+          <DataTable
+            columns={auditColumns}
+            rows={auditLogsQuery.data.items}
+            getRowKey={(log) => log.audit_log_id}
+            caption="Platform immutable audit logs"
+            emptyState={
+              <EmptyState
+                title="No audit events recorded"
+                description="Governance decisions and role verification changes appear here automatically."
+              />
+            }
+          />
         )}
       </section>
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingConfirm)}
+        title={pendingConfirm?.title ?? ''}
+        description={pendingConfirm?.description ?? ''}
+        confirmLabel={pendingConfirm?.confirmLabel ?? 'Confirm'}
+        tone={pendingConfirm?.tone ?? 'primary'}
+        isPending={
+          verifyBizMutation.isPending ||
+          verifyLabMutation.isPending ||
+          resolveReportMutation.isPending
+        }
+        onConfirm={() => pendingConfirm?.execute()}
+        onCancel={() => setPendingConfirm(null)}
+      />
     </div>
   )
 }

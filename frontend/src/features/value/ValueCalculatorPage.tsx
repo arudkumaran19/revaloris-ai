@@ -1,8 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { Calculator } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { CompositorBar } from '../../components/EnterprisePrimitives'
 import { ErrorAlert } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
+import { Button } from '../../components/ui/Button'
+import { PageHeader } from '../../components/ui/PageHeader'
 import type { QuantityUnit } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import { calculateCircularValue } from './valueApi'
@@ -48,33 +51,21 @@ export function ValueCalculatorPage() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-xl border border-[#d4ddd6] bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-[#132a22]">
-            Circular value estimate calculator
-          </h1>
-          <TrustBadge variant="ESTIMATE" />
-        </div>
-        <p className="mt-1.5 text-sm text-[#4a6258]">
-          Deterministic functional-unit economic comparison (
-          <code className="rounded bg-[#ebf0ec] px-1 py-0.5 font-mono text-xs text-[#132a22]">
-            C_a = (C_m + C_t + C_p + C_q + C_h + C_s) / Y
-          </code>
-          ). Inputs are user-supplied estimates and are not independently verified.
-        </p>
-      </header>
+      <PageHeader
+        breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Value Calculator' }]}
+        title="Circular value estimate calculator"
+        description="Deterministic functional-unit economic comparison: C_a = (C_m + C_t + C_p + C_q + C_h + C_s) / Y. Inputs remain user-supplied estimates for commercial decision support."
+        badge={<TrustBadge variant="ESTIMATE" />}
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4 lg:col-span-6"
-        >
-          <h2 className="text-base font-semibold text-[#132a22]">Cost &amp; yield inputs</h2>
+        <form onSubmit={handleSubmit} className="rv-card p-6 space-y-4 lg:col-span-6">
+          <h2 className="text-base font-semibold text-[#14221d]">Cost &amp; yield inputs</h2>
           {calcMutation.isError && <ErrorAlert error={calcMutation.error} />}
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="val-conv" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="val-conv" className="block text-xs font-medium text-[#14221d]">
                 Conventional cost / functional unit
               </label>
               <input
@@ -85,12 +76,12 @@ export function ValueCalculatorPage() {
                 step="any"
                 value={conventionalCost}
                 onChange={(e) => setConventionalCost(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="val-mat" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="val-mat" className="block text-xs font-medium text-[#14221d]">
                 Material purchase cost / input unit
               </label>
               <input
@@ -101,12 +92,12 @@ export function ValueCalculatorPage() {
                 step="any"
                 value={materialCost}
                 onChange={(e) => setMaterialCost(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="val-trans" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="val-trans" className="block text-xs font-medium text-[#14221d]">
                 Transport cost / input unit
               </label>
               <input
@@ -117,12 +108,12 @@ export function ValueCalculatorPage() {
                 step="any"
                 value={transportCost}
                 onChange={(e) => setTransportCost(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="val-proc" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="val-proc" className="block text-xs font-medium text-[#14221d]">
                 Processing cost / input unit
               </label>
               <input
@@ -133,12 +124,12 @@ export function ValueCalculatorPage() {
                 step="any"
                 value={processingCost}
                 onChange={(e) => setProcessingCost(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="val-test" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="val-test" className="block text-xs font-medium text-[#14221d]">
                 Testing cost / input unit
               </label>
               <input
@@ -149,12 +140,12 @@ export function ValueCalculatorPage() {
                 step="any"
                 value={testingCost}
                 onChange={(e) => setTestingCost(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="val-hand" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="val-hand" className="block text-xs font-medium text-[#14221d]">
                 Handling cost / input unit
               </label>
               <input
@@ -165,12 +156,12 @@ export function ValueCalculatorPage() {
                 step="any"
                 value={handlingCost}
                 onChange={(e) => setHandlingCost(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="val-stor" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="val-stor" className="block text-xs font-medium text-[#14221d]">
                 Storage cost / input unit
               </label>
               <input
@@ -181,13 +172,13 @@ export function ValueCalculatorPage() {
                 step="any"
                 value={storageCost}
                 onChange={(e) => setStorageCost(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="val-yield" className="block text-xs font-medium text-[#132a22]">
-                Usable yield ratio (0 &lt; Y &lt;= 1)
+              <label htmlFor="val-yield" className="block text-xs font-medium text-[#14221d]">
+                Usable yield ratio (0 &lt; Y &le; 1)
               </label>
               <input
                 id="val-yield"
@@ -198,19 +189,19 @@ export function ValueCalculatorPage() {
                 step="0.01"
                 value={usableYieldRatio}
                 onChange={(e) => setUsableYieldRatio(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="val-unit" className="block text-xs font-medium text-[#132a22]">
-                Shared quantity unit
+              <label htmlFor="val-unit" className="block text-xs font-medium text-[#14221d]">
+                Functional unit
               </label>
               <select
                 id="val-unit"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value as QuantityUnit)}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+                className="rv-input mt-1"
               >
                 {UNITS.map((u) => (
                   <option key={u} value={u}>
@@ -221,7 +212,7 @@ export function ValueCalculatorPage() {
             </div>
 
             <div>
-              <label htmlFor="val-curr" className="block text-xs font-medium text-[#132a22]">
+              <label htmlFor="val-curr" className="block text-xs font-medium text-[#14221d]">
                 Currency (3-letter)
               </label>
               <input
@@ -231,74 +222,121 @@ export function ValueCalculatorPage() {
                 maxLength={3}
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-                className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm uppercase"
+                className="rv-input mt-1 uppercase"
               />
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={calcMutation.isPending}
-            className="rv-btn inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#185a3f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
-          >
-            <Calculator className="h-4 w-4" aria-hidden="true" />
-            <span>{calcMutation.isPending ? 'Calculating…' : 'Calculate functional value'}</span>
-          </button>
+          <div className="flex justify-end pt-2">
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              leftIcon={<Calculator className="h-4 w-4" aria-hidden="true" />}
+              isLoading={calcMutation.isPending}
+              loadingText="Calculating..."
+            >
+              Run deterministic calculation
+            </Button>
+          </div>
         </form>
 
-        <section className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4 lg:col-span-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#132a22]">Estimate output</h2>
+        <section className="rv-card p-6 space-y-5 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-[#14221d]">Estimated economic breakdown</h2>
             <TrustBadge variant="ESTIMATE" />
           </div>
 
           {!res ? (
-            <p className="text-sm text-[#4a6258]">
-              Submit the inputs on the left to calculate yield-adjusted functional unit cost and
-              break-even material price.
-            </p>
+            <div className="rounded-xl border border-dashed border-[#c7d1ca] bg-[#fafbf9] p-6 text-xs leading-relaxed text-[#5f7068]">
+              Submit cost and yield parameters to calculate functional-unit adjusted cost{' '}
+              <span className="font-mono font-semibold text-[#14221d]">C_a</span> and net circular
+              savings relative to your conventional input cost baseline.
+            </div>
           ) : (
-            <div className="rv-panel-reveal space-y-4">
-              <div className="rounded-xl bg-gradient-to-br from-[#0e3425] to-[#174f39] p-5 text-white">
-                <p className="text-xs font-medium text-[#b5d6c2]">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[#b8dac6] bg-[#f7fbf9] p-4">
+                <p className="text-xs font-medium text-[#5f7068]">
                   Estimated net savings per functional {res.unit}
                 </p>
-                <p className="mt-1 text-2xl font-bold tracking-tight text-white tabular-nums">
+                <p className="mt-1 text-2xl font-semibold text-[#164e36] tabular-nums">
                   {res.estimated_savings_per_functional_unit} {res.currency}
                 </p>
-                <p className="mt-1.5 text-xs text-[#cde0d4]">
+                <p className="mt-1 text-xs text-[#43534c]">
                   Break-even material price / input {res.unit}:{' '}
-                  <span className="font-semibold text-white tabular-nums">
+                  <span className="font-semibold text-[#14221d] tabular-nums">
                     {res.break_even_material_price} {res.currency}
                   </span>
                 </p>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#e0e8e2] bg-[#f8faf8] p-4">
-                  <p className="text-xs text-[#4a6258]">Alternative cost / functional {res.unit}</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums text-[#132a22]">
+                <div className="rounded-xl border border-[#e3e7e3] bg-[#fafbf9] p-4">
+                  <p className="text-xs font-medium text-[#5f7068]">
+                    Alternative cost / functional {res.unit}
+                  </p>
+                  <p className="mt-1 text-xl font-semibold text-[#14221d] tabular-nums">
                     {res.alternative_cost_per_functional_unit} {res.currency}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#e0e8e2] bg-[#f8faf8] p-4">
-                  <p className="text-xs text-[#4a6258]">Conventional cost / functional {res.unit}</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums text-[#132a22]">
+                <div className="rounded-xl border border-[#e3e7e3] bg-[#fafbf9] p-4">
+                  <p className="text-xs font-medium text-[#5f7068]">
+                    Conventional cost / functional {res.unit}
+                  </p>
+                  <p className="mt-1 text-xl font-semibold text-[#14221d] tabular-nums">
                     {res.conventional_cost_per_functional_unit} {res.currency}
                   </p>
                 </div>
               </div>
 
-              {res.calculation_breakdown.break_even_note && (
-                <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-                  {res.calculation_breakdown.break_even_note}
+              {(() => {
+                const conv = Number(res.conventional_cost_per_functional_unit) || 0
+                const alt = Number(res.alternative_cost_per_functional_unit) || 0
+                const maxVal = Math.max(conv, alt, 1)
+                return (
+                  <div className="space-y-3 rounded-xl border border-[#e3e7e3] p-4">
+                    <CompositorBar
+                      label="Conventional input cost"
+                      value={conv}
+                      max={maxVal}
+                      displayValue={`${res.conventional_cost_per_functional_unit} ${res.currency}`}
+                      tone="warning"
+                    />
+                    <CompositorBar
+                      label="Alternative cost (yield-normalised)"
+                      value={alt}
+                      max={maxVal}
+                      displayValue={`${res.alternative_cost_per_functional_unit} ${res.currency}`}
+                    />
+                  </div>
+                )
+              })()}
+
+              <dl className="grid grid-cols-2 gap-3 border-t border-[#eef1ee] pt-4 text-xs">
+                <div>
+                  <dt className="text-[#5f7068]">Total alternative input unit cost</dt>
+                  <dd className="mt-0.5 font-semibold text-[#14221d] tabular-nums">
+                    {res.calculation_breakdown.total_alternative_cost_per_input_unit} {res.currency}
+                  </dd>
                 </div>
+                <div>
+                  <dt className="text-[#5f7068]">Yield ratio</dt>
+                  <dd className="mt-0.5 font-semibold text-[#14221d] tabular-nums">
+                    {res.calculation_breakdown.usable_yield_ratio.value}
+                  </dd>
+                </div>
+              </dl>
+
+              {res.calculation_breakdown.break_even_note && (
+                <p className="rounded-lg border border-[#f0d2a2] bg-[#fef7ec] p-3 text-xs leading-relaxed text-[#8c5008]">
+                  {res.calculation_breakdown.break_even_note}
+                </p>
               )}
 
               {res.missing_assumptions.length > 0 && (
-                <div className="border-t border-[#ebf0ec] pt-3">
-                  <p className="text-xs font-semibold text-[#132a22]">Assumptions &amp; caveats</p>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-[#4a6258]">
+                <div className="border-t border-[#eef1ee] pt-3">
+                  <p className="text-xs font-semibold text-[#14221d]">Assumptions &amp; caveats</p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-[#5f7068]">
                     {res.missing_assumptions.map((note, idx) => (
                       <li key={idx}>{note}</li>
                     ))}

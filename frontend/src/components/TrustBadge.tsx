@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   AlertTriangle,
   Bot,
@@ -9,122 +10,124 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
 
-export type TrustBadgeVariant =
-  | 'AI_EXTRACTED'
+export type TrustVariant =
   | 'SUPPLIER_DECLARED'
+  | 'AI_EXTRACTED'
   | 'EVIDENCE_ATTACHED'
-  | 'LAB_VERIFIED'
-  | 'EXCHANGE_RECORDED'
-  | 'IMPACT_SUPPORTED'
-  | 'PROVISIONAL'
-  | 'ESTIMATE'
-  | 'ELIGIBLE'
-  | 'INELIGIBLE'
   | 'PENDING_VERIFICATION'
   | 'INFO_REQUESTED'
+  | 'LAB_VERIFIED'
+  | 'PROVISIONAL'
+  | 'ESTIMATE'
+  | 'EXCHANGE_RECORDED'
+  | 'IMPACT_SUPPORTED'
+  | 'ELIGIBLE'
+  | 'INELIGIBLE'
   | 'ACTIVE'
   | 'SUSPENDED'
   | 'REJECTED'
 
-interface BadgeConfig {
+interface BadgeMeta {
   label: string
-  className: string
+  classes: string
   icon: ReactNode
 }
 
-const BADGE_STYLES: Record<TrustBadgeVariant, BadgeConfig> = {
+const BADGE_META: Record<TrustVariant, BadgeMeta> = {
   AI_EXTRACTED: {
     label: 'AI extracted (draft)',
-    className: 'border-indigo-300 bg-indigo-50 text-indigo-900',
-    icon: <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+    classes: 'bg-[#fef7ec] text-[#8c5008] border-[#f0d2a2]',
+    icon: <Bot className="h-3 w-3 shrink-0" aria-hidden="true" />,
   },
   SUPPLIER_DECLARED: {
     label: 'Supplier declared (unverified)',
-    className: 'border-amber-300 bg-amber-50 text-amber-900',
-    icon: <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+    classes: 'bg-[#f4f6f4] text-[#43534c] border-[#d3dbd4]',
+    icon: <UserCheck className="h-3 w-3 shrink-0" aria-hidden="true" />,
   },
   EVIDENCE_ATTACHED: {
     label: 'Evidence attached (not lab certified)',
-    className: 'border-sky-300 bg-sky-50 text-sky-900',
-    icon: <FileCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-  },
-  LAB_VERIFIED: {
-    label: 'Laboratory verified',
-    className: 'border-emerald-400 bg-emerald-50 text-emerald-950',
-    icon: <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-  },
-  EXCHANGE_RECORDED: {
-    label: 'Exchange recorded',
-    className: 'border-teal-300 bg-teal-50 text-teal-950',
-    icon: <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-  },
-  IMPACT_SUPPORTED: {
-    label: 'Impact supported',
-    className: 'border-emerald-500 bg-emerald-100 text-emerald-950',
-    icon: <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-  },
-  PROVISIONAL: {
-    label: 'Provisional (missing evidence)',
-    className: 'border-amber-400 bg-amber-50 text-amber-950',
-    icon: <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-  },
-  ESTIMATE: {
-    label: 'Estimate (unverified assumptions)',
-    className: 'border-amber-400 bg-amber-50 text-amber-950',
-    icon: <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-  },
-  ELIGIBLE: {
-    label: 'Eligible (gate passed)',
-    className: 'border-emerald-400 bg-emerald-50 text-emerald-950',
-    icon: <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-  },
-  INELIGIBLE: {
-    label: 'Ineligible',
-    className: 'border-rose-300 bg-rose-50 text-rose-950',
-    icon: <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+    classes: 'bg-[#f4f6f4] text-[#43534c] border-[#d3dbd4]',
+    icon: <FileCheck2 className="h-3 w-3 shrink-0" aria-hidden="true" />,
   },
   PENDING_VERIFICATION: {
     label: 'Pending verification',
-    className: 'border-amber-300 bg-amber-50 text-amber-950',
-    icon: <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+    classes: 'bg-[#fef7ec] text-[#8c5008] border-[#f0d2a2]',
+    icon: <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />,
   },
   INFO_REQUESTED: {
-    label: 'Information requested',
-    className: 'border-sky-300 bg-sky-50 text-sky-950',
-    icon: <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+    label: 'Additional info requested',
+    classes: 'bg-[#fef7ec] text-[#8c5008] border-[#f0d2a2]',
+    icon: <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />,
+  },
+  LAB_VERIFIED: {
+    label: 'Laboratory verified',
+    classes: 'bg-[#ecf6f0] text-[#145338] border-[#b8dac6]',
+    icon: <FlaskConical className="h-3 w-3 shrink-0" aria-hidden="true" />,
+  },
+  PROVISIONAL: {
+    label: 'Provisional (missing evidence)',
+    classes: 'bg-[#fef7ec] text-[#8c5008] border-[#f0d2a2]',
+    icon: <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />,
+  },
+  ESTIMATE: {
+    label: 'Estimate (unverified assumptions)',
+    classes: 'bg-[#fef7ec] text-[#8c5008] border-[#f0d2a2]',
+    icon: <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />,
+  },
+  EXCHANGE_RECORDED: {
+    label: 'Exchange recorded',
+    classes: 'bg-[#ecf6f0] text-[#145338] border-[#b8dac6]',
+    icon: <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />,
+  },
+  IMPACT_SUPPORTED: {
+    label: 'Impact supported',
+    classes: 'bg-[#ecf6f0] text-[#145338] border-[#b8dac6]',
+    icon: <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />,
+  },
+  ELIGIBLE: {
+    label: 'Eligible (gate passed)',
+    classes: 'bg-[#ecf6f0] text-[#145338] border-[#b8dac6]',
+    icon: <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />,
+  },
+  INELIGIBLE: {
+    label: 'Ineligible',
+    classes: 'bg-[#fff1f2] text-[#9f1239] border-[#fecdd3]',
+    icon: <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />,
   },
   ACTIVE: {
-    label: 'Active business',
-    className: 'border-emerald-400 bg-emerald-50 text-emerald-950',
-    icon: <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+    label: 'Verified account',
+    classes: 'bg-[#ecf6f0] text-[#145338] border-[#b8dac6]',
+    icon: <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />,
   },
   SUSPENDED: {
     label: 'Suspended',
-    className: 'border-rose-300 bg-rose-50 text-rose-950',
-    icon: <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+    classes: 'bg-[#fff1f2] text-[#9f1239] border-[#fecdd3]',
+    icon: <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />,
   },
   REJECTED: {
     label: 'Rejected',
-    className: 'border-rose-300 bg-rose-50 text-rose-950',
-    icon: <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+    classes: 'bg-[#fff1f2] text-[#9f1239] border-[#fecdd3]',
+    icon: <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />,
   },
 }
 
-interface TrustBadgeProps {
-  variant: TrustBadgeVariant
-  customLabel?: string
-}
+export type TrustBadgeVariant = TrustVariant
 
-export function TrustBadge({ variant, customLabel }: TrustBadgeProps) {
-  const config = BADGE_STYLES[variant]
+export function TrustBadge({
+  variant,
+  customLabel,
+}: {
+  variant: TrustVariant
+  customLabel?: string
+}) {
+  const meta = BADGE_META[variant]
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium ${config.className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium tracking-tight ${meta.classes}`}
     >
-      {config.icon}
-      <span>{customLabel ?? config.label}</span>
+      {meta.icon}
+      <span>{customLabel ?? meta.label}</span>
     </span>
   )
 }

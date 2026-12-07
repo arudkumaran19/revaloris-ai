@@ -10,8 +10,12 @@ export interface AuthContextValue {
   isProfileLoading: boolean
   profileError: unknown
   isConfigured: boolean
+  isPasswordRecovery?: boolean
   signIn: (email: string, password: string) => Promise<void>
   signUp: (email: string, password: string, fullName: string) => Promise<string>
+  requestPasswordReset?: (email: string) => Promise<string>
+  completePasswordRecovery?: (newPassword: string) => Promise<string>
+  cancelPasswordRecovery?: () => void
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
 }

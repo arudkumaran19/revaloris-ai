@@ -1,15 +1,27 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { CheckCircle2, GitCompare, Handshake, Package } from 'lucide-react'
+import {
+  Building2,
+  CheckCircle2,
+  Flag,
+  GitCompare,
+  Handshake,
+  Package,
+  Search,
+} from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CircularScoreRing,
   CompositorBar,
-  KpiMetricTile,
+  MetricCard,
 } from '../../components/EnterprisePrimitives'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
-import type { ReportResourceType } from '../../lib/types'
+import { Button } from '../../components/ui/Button'
+import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { useToast } from '../../components/ui/toastStore'
+import type { MaterialCategory, ReportResourceType } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import { fetchMaterialCategories, fetchMyBusinesses } from '../businesses/businessApi'
 import { submitModerationReport } from '../moderation/moderationApi'
@@ -17,6 +29,8 @@ import { fetchDashboardAnalytics, fetchImpactAnalytics } from './analyticsApi'
 
 export function OverviewPage() {
   const { accessToken, profile } = useAuth()
+  const { pushToast } = useToast()
+
   const [resourceType, setResourceType] = useState<ReportResourceType>('MATERIAL_PASSPORT')
   const [resourceId, setResourceId] = useState('')
   const [reportReason, setReportReason] = useState('')
@@ -50,10 +64,19 @@ export function OverviewPage() {
         details: reportDetails.trim() || null,
       }),
     onSuccess: (res) => {
-      setReportBanner(`Submitted report ${res.report_id} (${res.status}) for platform moderation review.`)
+      const msg = `Submitted report ${res.report_id} (${res.status}) for platform moderation review.`
+      setReportBanner(msg)
+      pushToast({ tone: 'success', title: 'Moderation report logged', description: msg })
       setResourceId('')
       setReportReason('')
       setReportDetails('')
+    },
+    onError: (err) => {
+      pushToast({
+        tone: 'error',
+        title: 'Unable to submit moderation report',
+        description: err instanceof Error ? err.message : undefined,
+      })
     },
   })
 
@@ -65,109 +88,98 @@ export function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-xl border border-[#d4ddd6] bg-white p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#132a22]">
-          Welcome, {profile?.full_name ?? 'Member'}
-        </h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#4a6258]">
-          REVALORIS separates AI extraction drafts, supplier declarations, laboratory measurements,
-          deterministic compatibility scores, and verified circular exchanges into distinct lifecycle
-          states.
-        </p>
+      <PageHeader
+        title={`Welcome, ${profile?.full_name ?? 'Member'}`}
+        description="REVALORIS separates AI extraction drafts, supplier declarations, laboratory measurements, deterministic compatibility scores, and verified circular exchanges into distinct lifecycle states."
+        actions={
+          <>
+            <Link
+              to="/materials"
+              className="rv-btn inline-flex min-h-10 items-center justify-center rounded-md bg-[#164e36] px-4 py-2 text-sm font-medium text-white hover:bg-[#0f3b28]"
+            >
+              Browse marketplace
+            </Link>
+            <Link
+              to="/onboarding"
+              className="rv-btn inline-flex min-h-10 items-center justify-center rounded-md border border-[#c7d1ca] bg-white px-4 py-2 text-sm font-medium text-[#14221d] hover:bg-[#f1f4f1]"
+            >
+              Manage organisations
+            </Link>
+            <Link
+              to="/categories"
+              className="rv-btn inline-flex min-h-10 items-center justify-center rounded-md border border-[#c7d1ca] bg-white px-4 py-2 text-sm font-medium text-[#14221d] hover:bg-[#f1f4f1]"
+            >
+              Taxonomy
+            </Link>
+          </>
+        }
+      />
 
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            to="/onboarding"
-            className="rounded-md bg-[#185a3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#114430]"
-          >
-            Manage business onboarding
-          </Link>
-          <Link
-            to="/categories"
-            className="rounded-md border border-[#c3d0c6] bg-white px-4 py-2 text-sm font-semibold text-[#132a22] hover:bg-[#f3f5f1]"
-          >
-            Browse material taxonomy
-          </Link>
-        </div>
-      </header>
-
-      <section className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-3">
-        <h2 className="text-base font-semibold text-[#132a22]">Verification trust labels</h2>
-        <p className="text-sm text-[#4a6258]">
-          Every listing attribute, application recommendation, and match across REVALORIS uses one of
-          these exact evidence states:
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <TrustBadge variant="AI_EXTRACTED" />
-          <TrustBadge variant="SUPPLIER_DECLARED" />
-          <TrustBadge variant="EVIDENCE_ATTACHED" />
-          <TrustBadge variant="LAB_VERIFIED" />
-          <TrustBadge variant="PROVISIONAL" />
-          <TrustBadge variant="ESTIMATE" />
-          <TrustBadge variant="EXCHANGE_RECORDED" />
-          <TrustBadge variant="IMPACT_SUPPORTED" />
-        </div>
-      </section>
-
-      <section aria-labelledby="dashboard-analytics-heading" className="space-y-4">
+      {/* Operational KPI Summary */}
+      <section aria-labelledby="dashboard-analytics-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="dashboard-analytics-heading" className="text-base font-semibold text-[#132a22]">
+            <h2 id="dashboard-analytics-heading" className="text-base font-semibold text-[#14221d]">
               Operational summary
             </h2>
-            <p className="text-xs text-[#4a6258]">
-              Role-scoped pipeline totals; estimated savings exclude uncompleted enquiries.
+            <p className="text-xs text-[#5f7068]">
+              Role-scoped pipeline totals; estimated savings strictly exclude uncompleted enquiries.
             </p>
           </div>
           <TrustBadge variant={dashboardQuery.data?.savings_status ?? 'ESTIMATE'} />
         </div>
 
         {dashboardQuery.isLoading && <LoadingState label="Loading operational metrics..." />}
-        {dashboardQuery.isError && <ErrorAlert error={dashboardQuery.error} />}
+        {dashboardQuery.isError && (
+          <ErrorAlert
+            error={dashboardQuery.error}
+            onRetry={() => void dashboardQuery.refetch()}
+          />
+        )}
         {dashboardQuery.data && (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiMetricTile
+            <MetricCard
               label="Active Listings"
               value={dashboardQuery.data.listings_count}
-              helper={`${dashboardQuery.data.active_requirements} buyer requirements`}
-              icon={<Package className="h-5 w-5" aria-hidden="true" />}
-              toneClass="bg-[#eaf4ee] text-[#185a3f]"
+              hint={`${dashboardQuery.data.active_requirements} buyer requirements`}
+              icon={<Package className="h-4 w-4" aria-hidden="true" />}
+              tone="accent"
             />
-            <KpiMetricTile
+            <MetricCard
               label="Match Opportunities"
               value={dashboardQuery.data.potential_matches}
-              helper="Eligible & provisional"
-              icon={<GitCompare className="h-5 w-5" aria-hidden="true" />}
-              toneClass="bg-[#edf1fa] text-[#36498f]"
+              hint="Deterministic eligible & provisional"
+              icon={<GitCompare className="h-4 w-4" aria-hidden="true" />}
             />
-            <KpiMetricTile
+            <MetricCard
               label="Open Enquiries"
               value={dashboardQuery.data.open_enquiries}
-              helper="Active negotiation flow"
-              icon={<Handshake className="h-5 w-5" aria-hidden="true" />}
-              toneClass="bg-[#fef4e6] text-[#9b5b13]"
+              hint="Active commercial evaluation flow"
+              icon={<Handshake className="h-4 w-4" aria-hidden="true" />}
+              tone="warning"
             />
-            <KpiMetricTile
+            <MetricCard
               label="Completed Exchanges"
               value={dashboardQuery.data.completed_exchanges}
-              helper={`Est. savings ${Number(dashboardQuery.data.estimated_savings).toLocaleString()} LKR`}
-              icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
-              toneClass="bg-[#e6f5ee] text-[#116843]"
+              hint={`Est. savings ${Number(dashboardQuery.data.estimated_savings).toLocaleString()} LKR`}
+              icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+              tone="accent"
             />
           </div>
         )}
       </section>
 
+      {/* Circular Volume & Impact Separation */}
       <section
         aria-labelledby="impact-analytics-heading"
-        className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-5"
+        className="rv-card p-6 space-y-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="impact-analytics-heading" className="text-base font-semibold text-[#132a22]">
+            <h2 id="impact-analytics-heading" className="text-base font-semibold text-[#14221d]">
               Circular volume &amp; impact separation
             </h2>
-            <p className="text-xs text-[#4a6258]">
+            <p className="text-xs text-[#5f7068]">
               Distinguishes registered supply, deterministic matches, completed exchanges, and
               baseline-supported diversion.
             </p>
@@ -187,23 +199,20 @@ export function OverviewPage() {
             const exchangeRate = reg > 0 ? Math.min(100, Math.round((completed / reg) * 100)) : 0
             return (
               <div className="grid items-center gap-6 lg:grid-cols-12">
-                <div className="flex items-center gap-4 rounded-xl bg-[#f7f9f6] p-4 lg:col-span-5">
+                <div className="flex items-center gap-4 rounded-xl border border-[#e3e7e3] bg-[#fafbf9] p-4 lg:col-span-5">
                   <CircularScoreRing
-                    value={exchangeRate}
-                    size={92}
-                    strokeWidth={9}
-                    label={`${completed.toLocaleString()}`}
-                    sublabel={`${exchangeRate}% rate`}
-                    accentHex="#185a3f"
+                    score={exchangeRate}
+                    label="Rate"
+                    size={84}
                   />
                   <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#4a6258]">Completed exchange volume</p>
-                    <p className="text-lg font-bold text-[#132a22] tabular-nums">
+                    <p className="text-xs font-medium text-[#5f7068]">Completed exchange volume</p>
+                    <p className="text-xl font-semibold text-[#14221d] tabular-nums">
                       {completed.toLocaleString()} units
                     </p>
-                    <p className="text-xs text-[#4a6258]">
+                    <p className="text-xs text-[#43534c]">
                       Baseline-supported diversion:{' '}
-                      <span className="font-semibold text-[#185a3f] tabular-nums">
+                      <span className="font-semibold text-[#164e36] tabular-nums">
                         {supported.toLocaleString()}
                       </span>
                     </p>
@@ -213,27 +222,28 @@ export function OverviewPage() {
                 <div className="space-y-3 lg:col-span-7">
                   <CompositorBar
                     label="Registered Supply"
-                    valueText={reg.toLocaleString()}
-                    ratio={reg / maxVol}
-                    barColorClass="bg-[#8ba896]"
+                    value={reg}
+                    max={maxVol}
+                    displayValue={reg.toLocaleString()}
                   />
                   <CompositorBar
                     label="Matched Volume"
-                    valueText={matched.toLocaleString()}
-                    ratio={matched / maxVol}
-                    barColorClass="bg-[#36498f]"
+                    value={matched}
+                    max={maxVol}
+                    displayValue={matched.toLocaleString()}
+                    tone="warning"
                   />
                   <CompositorBar
                     label="Completed Exchanges"
-                    valueText={completed.toLocaleString()}
-                    ratio={completed / maxVol}
-                    barColorClass="bg-[#185a3f]"
+                    value={completed}
+                    max={maxVol}
+                    displayValue={completed.toLocaleString()}
                   />
                   <CompositorBar
                     label="Baseline-Supported Diversion"
-                    valueText={supported.toLocaleString()}
-                    ratio={supported / maxVol}
-                    barColorClass="bg-[#0f6c47]"
+                    value={supported}
+                    max={maxVol}
+                    displayValue={supported.toLocaleString()}
                   />
                 </div>
               </div>
@@ -241,61 +251,97 @@ export function OverviewPage() {
           })()}
       </section>
 
-      <section className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4">
-        <h2 className="text-base font-semibold text-[#132a22]">Active memberships &amp; status</h2>
-        {businessesQuery.isLoading && <LoadingState label="Checking your business status..." />}
-        {businessesQuery.isError && <ErrorAlert error={businessesQuery.error} />}
-        {businessesQuery.data && businessesQuery.data.businesses.length === 0 && (
-          <EmptyState
-            title="Complete business onboarding first"
-            description="Register your supplier, buyer, or laboratory organisation to unlock draft creation and marketplace verification."
-            action={
-              <Link
-                to="/onboarding"
-                className="inline-block rounded-md bg-[#185a3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#114430]"
-              >
-                Go to onboarding
-              </Link>
-            }
-          />
-        )}
-        {businessesQuery.data && businessesQuery.data.businesses.length > 0 && (
-          <div className="divide-y divide-[#e6ece7]">
-            {businessesQuery.data.businesses.map((biz) => (
-              <div
-                key={biz.business_id}
-                className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-[#132a22]">{biz.legal_name}</p>
-                  <p className="text-xs text-[#4a6258]">
-                    {biz.business_roles.join(', ')} · {biz.district}
-                  </p>
-                </div>
-                <TrustBadge variant={biz.verification_status} />
-              </div>
-            ))}
+      {/* Two-Column Split: Memberships & Verification Trust Labels */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <section className="rv-card p-6 space-y-4 lg:col-span-7">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-[#14221d]">
+                Active memberships &amp; status
+              </h2>
+            </div>
+            <Link to="/onboarding" className="text-xs font-medium text-[#164e36] hover:underline">
+              Manage
+            </Link>
           </div>
-        )}
-      </section>
+          {businessesQuery.isLoading && <LoadingState label="Checking your business status..." />}
+          {businessesQuery.isError && <ErrorAlert error={businessesQuery.error} />}
+          {businessesQuery.data && businessesQuery.data.businesses.length === 0 && (
+            <EmptyState
+              title="Complete business onboarding first"
+              description="Register your supplier, buyer, or laboratory organisation to unlock draft creation and marketplace verification."
+              action={
+                <Link
+                  to="/onboarding"
+                  className="rv-btn inline-flex min-h-9 items-center rounded-md bg-[#164e36] px-4 py-2 text-xs font-medium text-white hover:bg-[#0f3b28]"
+                >
+                  Go to onboarding
+                </Link>
+              }
+            />
+          )}
+          {businessesQuery.data && businessesQuery.data.businesses.length > 0 && (
+            <div className="divide-y divide-[#eef1ee]">
+              {businessesQuery.data.businesses.map((biz) => (
+                <div
+                  key={biz.business_id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-[#14221d]">{biz.legal_name}</p>
+                    <p className="text-xs text-[#5f7068]">
+                      {biz.business_roles.join(', ')} · {biz.district}
+                    </p>
+                  </div>
+                  <TrustBadge variant={biz.verification_status} />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
-      <section
-        aria-labelledby="report-concern-heading"
-        className="rounded-xl border border-[#d4ddd6] bg-white p-6 space-y-4"
-      >
-        <div>
-          <h2 id="report-concern-heading" className="text-base font-semibold text-[#132a22]">
-            Report suspicious listing, business, or requirement
-          </h2>
-          <p className="mt-1 text-xs text-[#4a6258]">
-            Submitted reports enter <code className="rounded bg-[#ebf0ec] px-1 font-mono text-[11px]">OPEN</code> status for platform administrator triage and audit logging (<code className="rounded bg-[#ebf0ec] px-1 font-mono text-[11px]">POST /api/v1/reports</code>).
+        <section className="rv-card p-6 space-y-3 lg:col-span-5">
+          <h2 className="text-base font-semibold text-[#14221d]">Verification trust labels</h2>
+          <p className="text-xs leading-relaxed text-[#43534c]">
+            Every listing attribute, application recommendation, and match across REVALORIS uses
+            one of these exact evidence states:
           </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <TrustBadge variant="AI_EXTRACTED" />
+            <TrustBadge variant="SUPPLIER_DECLARED" />
+            <TrustBadge variant="EVIDENCE_ATTACHED" />
+            <TrustBadge variant="LAB_VERIFIED" />
+            <TrustBadge variant="PROVISIONAL" />
+            <TrustBadge variant="ESTIMATE" />
+            <TrustBadge variant="EXCHANGE_RECORDED" />
+            <TrustBadge variant="IMPACT_SUPPORTED" />
+          </div>
+        </section>
+      </div>
+
+      {/* Report Suspicious Item */}
+      <section aria-labelledby="report-concern-heading" className="rv-card p-6 space-y-4">
+        <div className="flex items-start gap-2.5">
+          <Flag className="mt-0.5 h-4 w-4 text-[#8c5008]" aria-hidden="true" />
+          <div>
+            <h2 id="report-concern-heading" className="text-base font-semibold text-[#14221d]">
+              Report suspicious listing, business, or requirement
+            </h2>
+            <p className="mt-1 text-xs text-[#5f7068]">
+              Submitted reports enter{' '}
+              <code className="rounded bg-[#f1f4f1] px-1.5 py-0.5 font-mono text-[11px]">
+                OPEN
+              </code>{' '}
+              status for platform administrator triage and immutable audit logging.
+            </p>
+          </div>
         </div>
 
         {reportBanner && (
           <div
             role="status"
-            className="rv-panel-reveal rounded-md border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950"
+            className="rounded-lg border border-[#b8dac6] bg-[#ecf6f0] p-3 text-xs text-[#145338]"
           >
             {reportBanner}
           </div>
@@ -304,14 +350,14 @@ export function OverviewPage() {
 
         <form onSubmit={handleReportSubmit} className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="rep-type" className="block text-xs font-medium text-[#132a22]">
+            <label htmlFor="rep-type" className="block text-xs font-medium text-[#14221d]">
               Resource type
             </label>
             <select
               id="rep-type"
               value={resourceType}
               onChange={(e) => setResourceType(e.target.value as ReportResourceType)}
-              className="mt-1 w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
+              className="rv-input mt-1"
             >
               <option value="MATERIAL_PASSPORT">MATERIAL_PASSPORT</option>
               <option value="BUSINESS">BUSINESS</option>
@@ -319,7 +365,7 @@ export function OverviewPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="rep-id" className="block text-xs font-medium text-[#132a22]">
+            <label htmlFor="rep-id" className="block text-xs font-medium text-[#14221d]">
               Resource UUID
             </label>
             <input
@@ -329,12 +375,12 @@ export function OverviewPage() {
               spellCheck={false}
               value={resourceId}
               onChange={(e) => setResourceId(e.target.value)}
-              placeholder="UUID of reported item…"
-              className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 font-mono text-xs"
+              placeholder="UUID of reported item..."
+              className="rv-input mt-1 font-mono text-xs"
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="rep-reason" className="block text-xs font-medium text-[#132a22]">
+            <label htmlFor="rep-reason" className="block text-xs font-medium text-[#14221d]">
               Reason
             </label>
             <input
@@ -344,11 +390,11 @@ export function OverviewPage() {
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Misleading certification claim or restricted hazardous stream"
-              className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="rep-details" className="block text-xs font-medium text-[#132a22]">
+            <label htmlFor="rep-details" className="block text-xs font-medium text-[#14221d]">
               Supporting details (optional)
             </label>
             <input
@@ -356,17 +402,19 @@ export function OverviewPage() {
               type="text"
               value={reportDetails}
               onChange={(e) => setReportDetails(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm"
+              className="rv-input mt-1"
             />
           </div>
           <div className="sm:col-span-2 flex justify-end">
-            <button
+            <Button
               type="submit"
-              disabled={reportMutation.isPending}
-              className="rv-btn rounded-md border border-[#c3d0c6] bg-white px-4 py-2 text-xs font-semibold text-[#132a22] hover:bg-[#f3f5f1] disabled:opacity-55"
+              variant="outline"
+              size="sm"
+              isLoading={reportMutation.isPending}
+              loadingText="Submitting report..."
             >
-              {reportMutation.isPending ? 'Submitting report…' : 'Submit moderation report'}
-            </button>
+              Submit moderation report
+            </Button>
           </div>
         </form>
       </section>
@@ -393,72 +441,76 @@ export function CategoriesPage() {
     )
   }, [categoriesQuery.data, search])
 
+  const columns: DataTableColumn<MaterialCategory>[] = [
+    {
+      key: 'code',
+      header: 'Category code',
+      render: (cat) => <span className="font-mono font-medium text-[#14221d]">{cat.code}</span>,
+    },
+    {
+      key: 'label',
+      header: 'Display label',
+      render: (cat) => <span className="text-sm font-medium text-[#14221d]">{cat.label}</span>,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (cat) => (
+        <TrustBadge
+          variant={cat.is_active ? 'ACTIVE' : 'SUSPENDED'}
+          customLabel={cat.is_active ? 'Active' : 'Inactive'}
+        />
+      ),
+    },
+  ]
+
   return (
-    <div className="space-y-5">
-      <header className="rounded-xl border border-[#d4ddd6] bg-white p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#132a22]">
-          Active material categories
-        </h1>
-        <p className="mt-1.5 text-sm text-[#4a6258]">
-          Canonical extensible categories excluding hazardous, medical, and restricted materials.
-        </p>
-        <div className="mt-4 max-w-sm">
-          <label htmlFor="category-filter" className="sr-only">
-            Filter categories
-          </label>
-          <input
-            id="category-filter"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by code or label..."
-            className="w-full rounded-md border border-[#c3d0c6] bg-white px-3 py-2 text-sm"
-          />
-        </div>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Material Taxonomy' }]}
+        title="Active material categories"
+        description="Canonical extensible categories excluding hazardous, medical, and restricted materials."
+        actions={
+          <div className="relative w-full sm:w-64">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5f7068]"
+              aria-hidden="true"
+            />
+            <label htmlFor="category-filter" className="sr-only">
+              Filter categories
+            </label>
+            <input
+              id="category-filter"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search code or label..."
+              className="rv-input pl-9"
+            />
+          </div>
+        }
+      />
 
       {categoriesQuery.isLoading && <LoadingState label="Loading active taxonomy..." />}
       {categoriesQuery.isError && (
-        <ErrorAlert error={categoriesQuery.error} onRetry={() => void categoriesQuery.refetch()} />
-      )}
-      {categoriesQuery.data && filtered.length === 0 && (
-        <EmptyState
-          title="No matching categories found"
-          description="Clear the search query to inspect all registered circular material categories."
+        <ErrorAlert
+          error={categoriesQuery.error}
+          onRetry={() => void categoriesQuery.refetch()}
         />
       )}
-      {filtered.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-[#d4ddd6] bg-white">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead className="border-b border-[#d4ddd6] bg-[#f7f9f6] text-xs font-semibold text-[#4a6258]">
-              <tr>
-                <th scope="col" className="px-4 py-3">
-                  Category code
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Display label
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Status
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#ebf0ec]">
-              {filtered.map((category) => (
-                <tr key={category.id}>
-                  <td className="px-4 py-3 font-mono text-xs text-[#132a22]">{category.code}</td>
-                  <td className="px-4 py-3 font-medium text-[#132a22]">{category.label}</td>
-                  <td className="px-4 py-3">
-                    <TrustBadge
-                      variant={category.is_active ? 'ACTIVE' : 'SUSPENDED'}
-                      customLabel={category.is_active ? 'Active' : 'Inactive'}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {categoriesQuery.data && (
+        <DataTable
+          columns={columns}
+          rows={filtered}
+          getRowKey={(cat) => cat.id}
+          caption="Active material taxonomy categories"
+          emptyState={
+            <EmptyState
+              title="No matching categories found"
+              description="Clear the search query to inspect all registered circular material categories."
+            />
+          }
+        />
       )}
     </div>
   )

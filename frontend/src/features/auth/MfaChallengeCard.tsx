@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { ShieldCheck } from 'lucide-react'
+import { KeyRound, Leaf, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { Button } from '../../components/ui/Button'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from './authContextStore'
 
@@ -86,16 +87,25 @@ export function MfaChallengeCard() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f3f5f1] px-4 py-12 text-[#132a22]">
-      <section className="mx-auto max-w-md space-y-5 rounded-xl border border-[#d4ddd6] bg-white p-7">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#185a3f]">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f8f6] px-4 py-12 text-[#14221d]">
+      <div className="mb-6 flex items-center gap-2">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#164e36] text-white">
+          <Leaf className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="text-sm font-semibold tracking-tight text-[#14221d]">
+          REVALORIS
+        </span>
+      </div>
+
+      <section className="w-full max-w-md space-y-5 rounded-xl border border-[#e3e7e3] bg-white p-7 shadow-sm">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#164e36]">
           <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           <span>Administrator MFA Required (aal2)</span>
         </div>
 
-        <p className="text-sm text-[#4a6258]">
+        <p className="text-sm leading-relaxed text-[#43534c]">
           Your administrator account requires multi-factor authentication (
-          <code className="rounded bg-[#ebf0ec] px-1 py-0.5 font-mono text-xs text-[#132a22]">
+          <code className="rounded bg-[#f1f4f1] px-1.5 py-0.5 font-mono text-xs text-[#14221d]">
             aal2
           </code>
           ) before accessing REVALORIS moderation, audit, or verification APIs.
@@ -104,39 +114,45 @@ export function MfaChallengeCard() {
         {error && (
           <div
             role="alert"
-            className="rounded-md border border-red-300 bg-red-50 p-3 text-xs text-red-900"
+            className="rounded-lg border border-[#fecdd3] bg-[#fff1f2] p-3 text-xs text-[#881337]"
           >
             {error}
           </div>
         )}
 
         {factorsQuery.isLoading ? (
-          <p className="text-xs text-[#4a6258]">Checking enrolled authenticator factors...</p>
+          <p className="text-xs text-[#5f7068]">Checking enrolled authenticator factors...</p>
         ) : !activeFactorId ? (
-          <div className="space-y-3 rounded-lg border border-[#d4ddd6] bg-[#f8faf8] p-4 text-xs">
-            <p className="font-medium text-[#132a22]">No verified TOTP authenticator found.</p>
-            <button
-              type="button"
-              disabled={submitting}
+          <div className="space-y-3 rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-4 text-xs">
+            <div className="flex items-center gap-2 font-medium text-[#14221d]">
+              <KeyRound className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
+              <span>No verified TOTP authenticator found.</span>
+            </div>
+            <Button
+              variant="primary"
+              size="sm"
+              isLoading={submitting}
               onClick={() => void handleEnrollTotp()}
-              className="rounded-md bg-[#185a3f] px-3 py-2 text-xs font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
             >
               Enroll TOTP authenticator
-            </button>
+            </Button>
           </div>
         ) : (
           <form onSubmit={handleVerify} className="space-y-4">
             {secret && (
-              <div className="space-y-1 rounded-md border border-[#d4ddd6] bg-[#f8faf8] p-3 text-xs">
-                <p className="font-semibold text-[#132a22]">Setup key (add to authenticator app):</p>
-                <p className="break-all font-mono text-[11px]">{secret}</p>
-                {qrUri && <p className="break-all text-[11px] text-[#4a6258]">{qrUri}</p>}
+              <div className="space-y-1 rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-3 text-xs">
+                <p className="font-semibold text-[#14221d]">Setup key (add to authenticator app):</p>
+                <p className="break-all font-mono text-[11px] text-[#43534c]">{secret}</p>
+                {qrUri && <p className="break-all text-[11px] text-[#5f7068]">{qrUri}</p>}
               </div>
             )}
 
-            <label className="block text-sm font-medium text-[#132a22]">
-              <span>6-digit authenticator code</span>
+            <div>
+              <label htmlFor="mfa-code" className="block text-xs font-medium text-[#14221d]">
+                6-digit authenticator code
+              </label>
               <input
+                id="mfa-code"
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]{6}"
@@ -144,25 +160,29 @@ export function MfaChallengeCard() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="123456"
-                className="mt-1.5 w-full rounded-md border border-[#c3d0c6] px-3 py-2 text-sm tabular-nums"
+                className="rv-input mt-1.5 font-mono tabular-nums tracking-widest"
               />
-            </label>
+            </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={submitting || code.trim().length < 6}
-              className="w-full rounded-md bg-[#185a3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#114430] disabled:opacity-55"
+              variant="primary"
+              size="lg"
+              disabled={code.trim().length < 6}
+              isLoading={submitting}
+              loadingText="Verifying..."
+              className="w-full"
             >
-              {submitting ? 'Verifying...' : 'Verify MFA & continue'}
-            </button>
+              Verify MFA &amp; continue
+            </Button>
           </form>
         )}
 
-        <div className="border-t border-[#ebf0ec] pt-3 text-right">
+        <div className="border-t border-[#eef1ee] pt-3 text-right">
           <button
             type="button"
             onClick={() => void signOut()}
-            className="text-xs font-semibold text-[#4a6258] hover:text-[#132a22]"
+            className="text-xs font-medium text-[#5f7068] hover:text-[#14221d] cursor-pointer"
           >
             Sign out
           </button>
