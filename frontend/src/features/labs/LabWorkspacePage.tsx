@@ -180,7 +180,7 @@ export function LabWorkspacePage() {
             title="Accredited Laboratory Testing"
             overrideSrc="/images/lab-testing.jpg"
             overrideAlt="HPLC analytical instrumentation inside a quality-testing laboratory"
-            aspectClass="h-full min-h-[160px] aspect-[16/10] md:aspect-auto"
+            aspectClass="h-full max-h-[168px] aspect-[16/10] md:aspect-auto"
           />
         </div>
         <figcaption className="p-5 md:col-span-8 flex flex-col justify-center space-y-2">
@@ -247,14 +247,14 @@ export function LabWorkspacePage() {
       {(!hasLabRole || activeTab === 'requests_scope') && (
         <div className="rv-panel-reveal grid gap-6 lg:grid-cols-12">
           <section className="rv-card min-w-0 p-6 space-y-4 lg:col-span-6">
-            <h2 className="text-base font-semibold text-[#14221d]">
+            <h2 className="text-lg font-semibold text-[#14221d]">
               Register testing laboratory scope
             </h2>
             {profileMutation.isError && <ErrorAlert error={profileMutation.error} />}
             <form onSubmit={handleProfileSubmit} className="space-y-3">
               <div>
                 <label htmlFor="lab-accred" className="block text-xs font-medium text-[#14221d]">
-                  Accreditation reference (e.g. SLAB-ISO-17025)
+                  Accreditation reference
                 </label>
                 <input
                   id="lab-accred"
@@ -316,7 +316,7 @@ export function LabWorkspacePage() {
           </section>
 
           <section className="rv-card min-w-0 p-6 space-y-4 lg:col-span-6">
-            <h2 className="text-base font-semibold text-[#14221d]">Request material verification</h2>
+            <h2 className="text-lg font-semibold text-[#14221d]">Request material verification</h2>
             {createReqMutation.isError && <ErrorAlert error={createReqMutation.error} />}
             <form onSubmit={handleReqSubmit} className="space-y-3">
               <div>
@@ -329,13 +329,13 @@ export function LabWorkspacePage() {
                   required
                   value={reqPassportId}
                   onChange={(e) => setReqPassportId(e.target.value)}
-                  placeholder="ID of published/owned passport…"
+                  placeholder="ID of published or owned passport…"
                   className="rv-input mt-1 font-mono sm:text-xs"
                 />
               </div>
               <div>
                 <label htmlFor="vr-lab" className="block text-xs font-medium text-[#14221d]">
-                  Approved Lab ID (optional; leave blank for admin assignment)
+                  Approved lab ID (optional)
                 </label>
                 <input
                   id="vr-lab"
@@ -374,7 +374,7 @@ export function LabWorkspacePage() {
 
       {hasLabRole && activeTab === 'queue' && (
         <section className="rv-panel-reveal space-y-5">
-          <h2 className="text-base font-semibold text-[#14221d]">Assigned laboratory requests</h2>
+          <h2 className="text-lg font-semibold text-[#14221d]">Assigned laboratory requests</h2>
           {(sampleAckMutation.isError || startTestMutation.isError) && (
             <ErrorAlert error={sampleAckMutation.error ?? startTestMutation.error} />
           )}

@@ -138,12 +138,11 @@ export function ApplicationsPage() {
             >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <span className="font-mono text-[11px] text-[#5f7068]">{appItem.id}</span>
-                      <h2 className="mt-0.5 text-base font-semibold text-[#14221d]">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-semibold text-[#14221d]">
                         {appItem.material}: {appItem.application}
                       </h2>
-                      <p className="font-mono text-[11px] text-[#5f7068]">
+                      <p className="mt-0.5 font-mono text-[11px] text-[#5f7068]">
                         {appItem.category_code}
                       </p>
                     </div>
@@ -153,15 +152,19 @@ export function ApplicationsPage() {
                           ? 'PENDING_VERIFICATION'
                           : 'LAB_VERIFIED'
                       }
-                      customLabel={appItem.validation_status.replaceAll('_', ' ')}
+                      customLabel={
+                        appItem.validation_status === 'PENDING_SOURCE_VERIFICATION'
+                          ? 'Pending source verification'
+                          : 'Verified reference'
+                      }
                     />
                   </div>
 
-                  <div className="space-y-2.5 text-xs text-[#43534c]">
-                    <div className="rounded-lg border border-[#eef1ee] bg-[#fafbf9] px-3 py-2">
+                  <div className="space-y-2.5 border-t border-[#eef1ee] pt-3 text-xs text-[#43534c]">
+                    <p>
                       <span className="font-semibold text-[#14221d]">Required properties:</span>{' '}
                       {appItem.required_properties.join(', ')}
-                    </div>
+                    </p>
                     <div>
                       <span className="font-semibold text-[#14221d]">Processing requirements:</span>
                       <ul className="mt-1 list-disc pl-5 space-y-0.5">

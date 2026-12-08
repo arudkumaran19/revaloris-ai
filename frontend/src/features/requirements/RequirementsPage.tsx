@@ -488,10 +488,13 @@ export function RequirementsPage() {
                       }
                       const maxDim = weights[dim] ?? 30
                       const numericVal = Number(val)
+                      const prettyDim = dim.replaceAll('_', ' ')
+                      const formattedLabel =
+                        prettyDim.charAt(0).toUpperCase() + prettyDim.slice(1)
                       return (
                         <CompositorBar
                           key={dim}
-                          label={`${dim.replaceAll('_', ' ')} (${maxDim}%)`}
+                          label={`${formattedLabel} (${maxDim}%)`}
                           value={numericVal}
                           max={maxDim}
                           displayValue={numericVal.toFixed(1)}

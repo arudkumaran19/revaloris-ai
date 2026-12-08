@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Menu, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Menu, ShieldCheck, X } from 'lucide-react'
 import { BrandMark } from '../../components/BrandMark'
 import { MaterialImage } from '../../components/ui/MaterialImage'
 import { TrustBadge } from '../../components/TrustBadge'
@@ -146,7 +146,7 @@ export function AuthGate() {
             </p>
           </div>
 
-          <figure className="my-6 overflow-hidden rounded-xl border border-[#244c3b] bg-[#143728]">
+          <figure className="my-4 overflow-hidden rounded-xl border border-[#244c3b] bg-[#143728]">
             <div className="aspect-[16/10] overflow-hidden">
               <img
                 src="/images/hero-agriculture.jpg"
@@ -160,25 +160,15 @@ export function AuthGate() {
               />
             </div>
             <figcaption className="flex items-center justify-between px-4 py-2.5 text-xs text-[#b9cec2]">
-              <span>Regional agro-industrial supply network</span>
+              <span>Regional agro-industrial supply chains</span>
               <span>Photo: Bernard Gagnon · CC BY-SA 3.0</span>
             </figcaption>
           </figure>
 
-          <ul className="space-y-2.5 border-t border-[#244c3b] pt-6 text-xs text-[#d4e3da]">
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 shrink-0 text-[#d8a14a]" aria-hidden="true" />
-              <span>Laboratory test measurements stay strictly separate from supplier drafts</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 shrink-0 text-[#d8a14a]" aria-hidden="true" />
-              <span>Objective compatibility scoring across process fit, moisture, volume &amp; distance</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 shrink-0 text-[#d8a14a]" aria-hidden="true" />
-              <span>Non-hazardous agricultural and industrial by-products only</span>
-            </li>
-          </ul>
+          <p className="border-t border-[#244c3b] pt-4 text-xs text-[#b9cec2]">
+            Audited access for non-hazardous agricultural and industrial by-products. Laboratory
+            measurements stay separate from supplier drafts.
+          </p>
         </aside>
       </div>
     )
@@ -297,17 +287,17 @@ export function AuthGate() {
       </header>
 
       <main id="top" className="flex-1">
-        {/* Deep Forest Editorial Hero */}
-        <section className="bg-[#0f2e21] text-white">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        {/* Screen 1: Deep Forest Editorial Hero (fills 100svh cleanly; zero second-section peek) */}
+        <section className="flex min-h-[calc(100svh-4rem)] items-center bg-[#0f2e21] text-white">
+          <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
             <div className="rv-hero-enter grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-6 lg:col-span-6">
                 <h1 className="font-display text-4xl font-medium tracking-[-0.025em] text-white sm:text-5xl lg:text-[56px] lg:leading-[1.06]">
                   Turn Resources Into Opportunities.
                 </h1>
-                <p className="max-w-[52ch] text-base leading-relaxed text-[#d4e3da]">
-                  Document agro-industrial feedstocks, run deterministic buyer matching, and attach
-                  accredited laboratory measurements before trade commitments.
+                <p className="max-w-[48ch] text-base leading-relaxed text-[#d4e3da]">
+                  Verify agricultural residues, evaluate deterministic buyer matches, and document
+                  laboratory tests before trade commitments.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -346,7 +336,7 @@ export function AuthGate() {
                     />
                   </div>
                   <figcaption className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs text-[#b9cec2]">
-                    <span>Regional agricultural supply chains across South Asia</span>
+                    <span>Regional agricultural supply chains</span>
                     <span>Photo: Bernard Gagnon</span>
                   </figcaption>
                 </figure>
@@ -355,16 +345,19 @@ export function AuthGate() {
           </div>
         </section>
 
-        {/* Three-Step Operational Process */}
-        <section id="how-it-works" className="border-b border-[#e3e7e3] bg-white py-14 lg:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="max-w-2xl">
+        {/* Screen 2: Three-Step Operational Process */}
+        <section
+          id="how-it-works"
+          className="scroll-mt-16 border-b border-[#e3e7e3] bg-white py-14 lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center lg:py-16"
+        >
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="max-w-xl">
               <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#14221d]">
                 Built for physical materials trade
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#43534c]">
-                Commercial claims remain strictly separated from independent laboratory tests until
-                buyers confirm suitability.
+                Commercial claims stay separate from laboratory test measurements until buyers
+                confirm suitability.
               </p>
             </div>
 
@@ -386,8 +379,7 @@ export function AuthGate() {
                   Verify properties independently
                 </h3>
                 <p className="text-sm leading-relaxed text-[#43534c]">
-                  Accredited laboratories append method-attributed moisture, ash, and calorific test
-                  records.
+                  Accredited laboratories record physical moisture, ash, and calorific test results.
                 </p>
               </div>
 
@@ -397,24 +389,27 @@ export function AuthGate() {
                   Match buyers and track exchanges
                 </h3>
                 <p className="text-sm leading-relaxed text-[#43534c]">
-                  Procurement teams score candidates, request samples, and record completed trades.
+                  Buyers score candidates, request samples, and attest completed trades.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Interactive Authentic Feedstock Photography Grid */}
-        <section id="feedstocks" className="py-14 lg:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
+        {/* Screen 3: Interactive Authentic Feedstock Photography Grid */}
+        <section
+          id="feedstocks"
+          className="scroll-mt-16 py-14 lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center lg:py-16"
+        >
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="max-w-2xl">
+              <div className="max-w-xl">
                 <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#14221d]">
                   Eligible industrial &amp; agricultural streams
                 </h2>
                 <p className="mt-2 text-sm text-[#43534c]">
-                  Focused strictly on documented non-hazardous biomass and mill by-products.
-                  Hazardous, medical, and restricted chemical waste are excluded.
+                  Non-hazardous biomass and mill by-products only. Hazardous and medical streams are
+                  excluded.
                 </p>
               </div>
 
@@ -452,7 +447,6 @@ export function AuthGate() {
                 >
                   <MaterialImage title={item.title} categoryCode={item.categoryCode} />
                   <div className="p-4 space-y-1.5">
-                    <p className="text-xs font-medium text-[#5f7068]">{item.origin}</p>
                     <h3 className="text-base font-semibold text-[#14221d]">{item.title}</h3>
                     <p className="text-xs leading-relaxed text-[#43534c]">{item.scope}</p>
                     <p className="pt-1 font-mono text-[11px] text-[#164e36]">{item.specCue}</p>
@@ -463,19 +457,21 @@ export function AuthGate() {
           </div>
         </section>
 
-        {/* Trust Architecture & Laboratory Evidence */}
-        <section id="trust-tiers" className="border-y border-[#e3e7e3] bg-white py-14 lg:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Screen 4: Trust Architecture & Laboratory Evidence */}
+        <section
+          id="trust-tiers"
+          className="scroll-mt-16 border-y border-[#e3e7e3] bg-white py-14 lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center lg:py-16"
+        >
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-5 lg:col-span-7">
                 <div>
                   <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#14221d]">
                     Separation of claims, drafts, and verification
                   </h2>
-                  <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#43534c]">
-                    A supplier claim is never treated as a laboratory certificate. When critical
-                    specifications are missing, matches remain{' '}
-                    <span className="font-semibold text-[#8c5008]">Provisional</span> until verified.
+                  <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-[#43534c]">
+                    Listings missing verified lab specifications remain{' '}
+                    <span className="font-semibold text-[#8c5008]">Provisional</span>.
                   </p>
                 </div>
 
@@ -485,7 +481,7 @@ export function AuthGate() {
                       <TrustBadge variant="SUPPLIER_DECLARED" />
                     </div>
                     <p className="text-xs text-[#43534c] sm:text-right">
-                      Commercial information entered directly by the supplier organisation.
+                      Declared directly by the supplier.
                     </p>
                   </div>
                   <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -493,7 +489,7 @@ export function AuthGate() {
                       <TrustBadge variant="AI_EXTRACTED" />
                     </div>
                     <p className="text-xs text-[#43534c] sm:text-right">
-                      Automated draft fields extracted from documents for human review.
+                      Draft fields awaiting confirmation.
                     </p>
                   </div>
                   <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -501,7 +497,7 @@ export function AuthGate() {
                       <TrustBadge variant="LAB_VERIFIED" />
                     </div>
                     <p className="text-xs text-[#43534c] sm:text-right">
-                      Physical measurements submitted by an accredited testing laboratory.
+                      Submitted by an accredited laboratory.
                     </p>
                   </div>
                 </div>
@@ -530,9 +526,12 @@ export function AuthGate() {
           </div>
         </section>
 
-        {/* Embedded Split Workspace Portal */}
-        <section id="portal" className="py-14 lg:py-16">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        {/* Screen 5: Embedded Split Workspace Portal */}
+        <section
+          id="portal"
+          className="scroll-mt-16 py-14 lg:flex lg:min-h-[calc(100svh-16rem)] lg:items-center lg:py-16"
+        >
+          <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="overflow-hidden rounded-2xl border border-[#d6ded8] bg-white grid lg:grid-cols-12">
               <div className="flex flex-col justify-between bg-[#0f2e21] p-7 sm:p-9 text-white lg:col-span-5">
                 <div className="space-y-3">
