@@ -844,7 +844,9 @@ export function MaterialsPage() {
                           />
                         </div>
 
-                        <p className="text-sm leading-relaxed text-[#43534c]">{item.description}</p>
+                        <p className="line-clamp-2 text-sm leading-relaxed text-[#43534c]">
+                          {item.description}
+                        </p>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[#eef1ee] pt-3 text-xs">
                           <div>
