@@ -162,10 +162,10 @@ const SAMPLE_REQUIREMENTS: RequirementRecord[] = [
 ]
 
 const SAMPLE_VALUE_RESULT: ValueCalculationResult = {
-  alternative_cost_per_functional_unit: '37.65',
-  conventional_cost_per_functional_unit: '45.00',
-  estimated_savings_per_functional_unit: '7.35',
-  break_even_material_price: '18.25',
+  alternative_cost_per_functional_unit: '14282.60869565217391304347826',
+  conventional_cost_per_functional_unit: '37717.39130434782608695652174',
+  estimated_savings_per_functional_unit: '23434.78260869565217391304348',
+  break_even_material_price: '28120.5',
   unit: 'KG',
   currency: 'LKR',
   status: 'ESTIMATE',
@@ -484,7 +484,8 @@ describe('Enterprise workspace pages and AppShell', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Estimated economic breakdown/i)).toBeInTheDocument()
-      expect(screen.getAllByText(/37\.65 LKR/i).length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByText(/14,282\.61 LKR/i).length).toBeGreaterThanOrEqual(1)
+      expect(screen.queryByText(/60869565/)).not.toBeInTheDocument()
     })
   })
 

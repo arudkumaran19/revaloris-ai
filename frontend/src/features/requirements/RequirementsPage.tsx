@@ -134,7 +134,7 @@ export function RequirementsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Buyer Matching' }]}
         title="Buyer requirements &amp; matching"
-        description="Listings are filtered against mandatory safety and quality gates first, then ranked deterministically by process fit, quality, volume, distance, economics, and supply consistency."
+        description="Requirements clear mandatory safety gates first, then rank deterministically by fit, quality, volume, distance, cost, and supply consistency."
         actions={
           <Button
             variant={showCreateForm ? 'outline' : 'primary'}
@@ -150,7 +150,7 @@ export function RequirementsPage() {
 
       {showCreateForm && (
         <section className="rv-card rv-panel-reveal p-6 space-y-4">
-          <h2 className="text-base font-semibold text-[#14221d]">Create buyer requirement</h2>
+          <h2 className="text-lg font-semibold text-[#14221d]">Create buyer requirement</h2>
           {createMutation.isError && <ErrorAlert error={createMutation.error} />}
 
           <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
@@ -329,8 +329,8 @@ export function RequirementsPage() {
                 onChange={(e) => setReqStatus(e.target.value as RequirementStatus)}
                 className="rv-input mt-1"
               >
-                <option value="ACTIVE">ACTIVE (requires verified ACTIVE buyer business)</option>
-                <option value="DRAFT">DRAFT (allowed while business is pending)</option>
+                <option value="ACTIVE">Active (requires verified buyer organisation)</option>
+                <option value="DRAFT">Draft (saved privately while pending review)</option>
               </select>
             </div>
 
@@ -354,7 +354,7 @@ export function RequirementsPage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[#14221d]">Your buyer requirements</h2>
+          <h2 className="text-lg font-semibold text-[#14221d]">Your buyer requirements</h2>
           {requirementsQuery.data && (
             <span className="text-xs font-medium text-[#5f7068] tabular-nums">
               {requirementsQuery.data.items.length} saved
@@ -422,7 +422,7 @@ export function RequirementsPage() {
 
       {selectedReqId && (
         <section className="rv-panel-reveal space-y-4">
-          <h2 className="text-base font-semibold text-[#14221d]">
+          <h2 className="text-lg font-semibold text-[#14221d]">
             Candidate matches ({matchResults.length})
           </h2>
           {explainMutation.isError && <ErrorAlert error={explainMutation.error} />}

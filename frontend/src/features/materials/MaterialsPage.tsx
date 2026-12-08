@@ -274,7 +274,7 @@ export function MaterialsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Materials & AI Drafts' }]}
         title="Material marketplace &amp; passports"
-        description="Browse published by-product streams, inspect laboratory-verified attributes and attached documents, or prepare a new supplier passport draft."
+        description="Browse published feedstocks, manage supplier drafts, and attach laboratory evidence."
         actions={
           <Button
             variant="primary"
@@ -728,28 +728,34 @@ export function MaterialsPage() {
         </div>
       ) : (
         <section aria-labelledby="listings-heading" className="rv-panel-reveal space-y-4">
-          <div className="rv-card p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 id="listings-heading" className="text-sm font-semibold text-[#14221d]">
+          <div className="flex flex-col gap-3 border-b border-[#e3e7e3] pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 id="listings-heading" className="text-lg font-semibold text-[#14221d]">
               {scopeMine ? 'Organisation material drafts & active listings' : 'Published catalog'}
             </h2>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="relative">
+                <label htmlFor="mat-search" className="sr-only">
+                  Search materials
+                </label>
                 <Search
                   className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#5f7068]"
                   aria-hidden="true"
                 />
                 <input
+                  id="mat-search"
                   type="search"
-                  aria-label="Search materials"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter name or process…"
                   className="rv-input min-h-9 pl-8 sm:text-xs sm:w-52"
                 />
               </div>
+              <label htmlFor="mat-filter-cat" className="sr-only">
+                Filter by category
+              </label>
               <select
-                aria-label="Filter by category"
+                id="mat-filter-cat"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="rv-input min-h-9 sm:text-xs sm:w-48"
@@ -886,7 +892,7 @@ export function MaterialsPage() {
                         )}
 
                         {isExpanded && (
-                          <dl className="rv-panel-reveal grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-3 text-xs">
+                          <dl className="rv-panel-reveal grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-[#eef1ee] pt-3 text-xs">
                             <div>
                               <dt className="text-[#5f7068]">Origin process</dt>
                               <dd className="font-medium text-[#14221d]">{item.source_process}</dd>

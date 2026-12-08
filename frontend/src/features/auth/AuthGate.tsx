@@ -302,13 +302,12 @@ export function AuthGate() {
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
             <div className="rv-hero-enter grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-6 lg:col-span-6">
-                <h1 className="font-display text-4xl font-medium tracking-[-0.02em] text-white sm:text-5xl lg:text-[52px] lg:leading-[1.06]">
+                <h1 className="font-display text-4xl font-medium tracking-[-0.025em] text-white sm:text-5xl lg:text-[56px] lg:leading-[1.06]">
                   Turn Resources Into Opportunities.
                 </h1>
-                <p className="max-w-[54ch] text-base leading-relaxed text-[#d4e3da]">
-                  A circular materials marketplace built for agro-processors, industrial
-                  manufacturers, and accredited testing laboratories. Source secondary feedstocks
-                  backed by documented quality tests rather than unverified claims.
+                <p className="max-w-[52ch] text-base leading-relaxed text-[#d4e3da]">
+                  Document agro-industrial feedstocks, run deterministic buyer matching, and attach
+                  accredited laboratory measurements before trade commitments.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -353,34 +352,6 @@ export function AuthGate() {
                 </figure>
               </div>
             </div>
-
-            {/* Quiet Participant Scope Anchor Bar (Real Workflow Roles, Zero Fabricated Stats) */}
-            <dl className="mt-12 grid gap-6 border-t border-[#224837] pt-8 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <dt className="text-xs font-semibold text-white">Suppliers &amp; agro-mills</dt>
-                <dd className="mt-1 text-xs leading-relaxed text-[#b9cec2]">
-                  Publish recurring residue volume, storage conditions, and test certificates.
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold text-white">Industrial buyers</dt>
-                <dd className="mt-1 text-xs leading-relaxed text-[#b9cec2]">
-                  Screen candidates by moisture limits, regional haulage, and delivered unit cost.
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold text-white">Testing laboratories</dt>
-                <dd className="mt-1 text-xs leading-relaxed text-[#b9cec2]">
-                  Record ISO-attributed analytical results without overwriting supplier notes.
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold text-white">Compliance governance</dt>
-                <dd className="mt-1 text-xs leading-relaxed text-[#b9cec2]">
-                  Audit organisation approvals, lab accreditation scope, and safety exclusions.
-                </dd>
-              </div>
-            </dl>
           </div>
         </section>
 
@@ -392,8 +363,8 @@ export function AuthGate() {
                 Built for physical materials trade
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#43534c]">
-                Every step separates commercial declarations from independent laboratory
-                measurements so buyers evaluate industrial suitability before committing volume.
+                Commercial claims remain strictly separated from independent laboratory tests until
+                buyers confirm suitability.
               </p>
             </div>
 
@@ -404,30 +375,29 @@ export function AuthGate() {
                   Document material streams
                 </h3>
                 <p className="text-sm leading-relaxed text-[#43534c]">
-                  Mills and generators list agricultural or timber residues with storage details,
-                  recurring tonnage, and handling specifications.
+                  Mills publish agricultural or wood residues with volume, location, and handling
+                  notes.
                 </p>
               </div>
 
               <div className="space-y-2">
                 <span className="font-mono text-xs font-medium text-[#164e36]">02</span>
                 <h3 className="text-base font-semibold text-[#14221d]">
-                  Verify specifications independently
+                  Verify properties independently
                 </h3>
                 <p className="text-sm leading-relaxed text-[#43534c]">
-                  Accredited laboratories append physical moisture, ash, and calorific measurements
-                  directly alongside initial supplier disclosures.
+                  Accredited laboratories append method-attributed moisture, ash, and calorific test
+                  records.
                 </p>
               </div>
 
               <div className="space-y-2">
                 <span className="font-mono text-xs font-medium text-[#164e36]">03</span>
                 <h3 className="text-base font-semibold text-[#14221d]">
-                  Match buyers and track samples
+                  Match buyers and track exchanges
                 </h3>
                 <p className="text-sm leading-relaxed text-[#43534c]">
-                  Buyers evaluate ranked supplier matches, request dispatch samples, and record
-                  attested circular exchanges in one workflow.
+                  Procurement teams score candidates, request samples, and record completed trades.
                 </p>
               </div>
             </div>
@@ -550,17 +520,9 @@ export function AuthGate() {
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <figcaption className="border-t border-[#e3e7e3] p-4 space-y-1">
-                    <p className="text-sm font-semibold text-[#14221d]">
-                      Traceable laboratory accreditation
-                    </p>
-                    <p className="text-xs leading-relaxed text-[#43534c]">
-                      Approved laboratories submit method-specific physical test records without
-                      overwriting historical declarations.
-                    </p>
-                    <p className="pt-1 text-[11px] text-[#5f7068]">
-                      Photo: Martin Schaier · CC BY 4.0
-                    </p>
+                  <figcaption className="flex items-center justify-between gap-2 border-t border-[#e3e7e3] px-4 py-2.5 text-xs text-[#5f7068]">
+                    <span>Traceable laboratory accreditation</span>
+                    <span>Photo: Martin Schaier · CC BY 4.0</span>
                   </figcaption>
                 </figure>
               </div>
@@ -573,36 +535,19 @@ export function AuthGate() {
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="overflow-hidden rounded-2xl border border-[#d6ded8] bg-white grid lg:grid-cols-12">
               <div className="flex flex-col justify-between bg-[#0f2e21] p-7 sm:p-9 text-white lg:col-span-5">
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h2 className="text-xl font-semibold tracking-tight text-white">
                     Workspace portal
                   </h2>
                   <p className="text-sm leading-relaxed text-[#d4e3da]">
-                    Sign in to publish material listings, evaluate buyer requirements, manage sample
-                    dispatch, or record accredited lab test results.
+                    Sign in or create an account to access your organisation workspace.
                   </p>
                 </div>
 
-                <dl className="mt-8 space-y-3 border-t border-[#244c3b] pt-6 text-xs">
-                  <div>
-                    <dt className="font-semibold text-white">Suppliers &amp; mills</dt>
-                    <dd className="text-[#b9cec2]">
-                      Publish available feedstock &amp; sample history
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-white">Industrial buyers</dt>
-                    <dd className="text-[#b9cec2]">
-                      Compare verified specs &amp; functional unit economics
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-white">Testing laboratories</dt>
-                    <dd className="text-[#b9cec2]">
-                      Submit accredited test certificates &amp; values
-                    </dd>
-                  </div>
-                </dl>
+                <ul className="mt-8 space-y-2 border-t border-[#244c3b] pt-5 text-xs text-[#b9cec2]">
+                  <li>Role-scoped Supplier, Buyer, Laboratory, and Admin views</li>
+                  <li>Immutable audit trail and laboratory evidence custody</li>
+                </ul>
               </div>
 
               <div className="p-7 sm:p-9 lg:col-span-7">

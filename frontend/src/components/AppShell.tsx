@@ -297,7 +297,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   isAdmin
                     ? 'Platform Admin'
                     : profile.memberships.length > 0
-                      ? `${profile.memberships.length} Organisation(s)`
+                      ? profile.memberships.length === 1
+                        ? '1 organisation'
+                        : `${profile.memberships.length} organisations`
                       : 'Onboarding pending'
                 }
               />

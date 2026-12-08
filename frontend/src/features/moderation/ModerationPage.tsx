@@ -562,7 +562,7 @@ export function ModerationPage() {
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-[#14221d]">Moderation reports</h2>
+          <h2 className="text-lg font-semibold text-[#14221d]">Moderation reports</h2>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="mod-rep-search" className="sr-only">
               Filter moderation reports
@@ -621,7 +621,7 @@ export function ModerationPage() {
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-[#14221d]">Recent audit log events</h2>
+          <h2 className="text-lg font-semibold text-[#14221d]">Recent audit log events</h2>
           <div>
             <label htmlFor="mod-audit-search" className="sr-only">
               Filter audit events

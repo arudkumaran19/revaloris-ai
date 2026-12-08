@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Building2, ChevronDown, Flag, Search } from 'lucide-react'
+import { ArrowRight, Building2, ChevronDown, Flag, Search } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -83,7 +83,7 @@ export function OverviewPage() {
     <div className="space-y-6">
       <PageHeader
         title="Operational overview"
-        description="Role-scoped circular exchange pipeline across supplier declarations, deterministic matching, completed exchanges, and moderation review."
+        description="Pipeline totals, circular volume separation, and organisation status."
         actions={
           <>
             <Link
@@ -106,11 +106,11 @@ export function OverviewPage() {
       <section aria-labelledby="dashboard-analytics-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="dashboard-analytics-heading" className="text-base font-semibold text-[#14221d]">
+            <h2 id="dashboard-analytics-heading" className="text-lg font-semibold text-[#14221d]">
               Operational summary
             </h2>
             <p className="text-xs text-[#5f7068]">
-              Role-scoped pipeline totals; estimated savings exclude uncompleted enquiries.
+              Confirmed pipeline totals. Savings estimates exclude open enquiries.
             </p>
           </div>
           <TrustBadge variant={dashboardQuery.data?.savings_status ?? 'ESTIMATE'} />
@@ -158,12 +158,11 @@ export function OverviewPage() {
       <section aria-labelledby="impact-analytics-heading" className="rv-card p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="impact-analytics-heading" className="text-base font-semibold text-[#14221d]">
+            <h2 id="impact-analytics-heading" className="text-lg font-semibold text-[#14221d]">
               Circular volume &amp; impact separation
             </h2>
             <p className="text-xs text-[#5f7068]">
-              Distinguishes registered supply, matched volume, completed exchanges, and
-              baseline-supported diversion.
+              Separates listed supply, matches, completed exchanges, and attested diversion.
             </p>
           </div>
           <TrustBadge variant="EXCHANGE_RECORDED" />
@@ -229,13 +228,13 @@ export function OverviewPage() {
           })()}
       </section>
 
-      {/* Two-Column Split: Memberships & Verification Trust States */}
+      {/* Two-Column Split: Memberships & Workspace Shortcuts */}
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="rv-card p-6 space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Building2 className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-[#14221d]">
+              <h2 className="text-lg font-semibold text-[#14221d]">
                 Active memberships &amp; status
               </h2>
             </div>
@@ -248,7 +247,7 @@ export function OverviewPage() {
           {businessesQuery.data && businessesQuery.data.businesses.length === 0 && (
             <EmptyState
               title="Complete business onboarding first"
-              description="Register your supplier, buyer, or laboratory organisation to unlock draft creation and marketplace verification."
+              description="Register your organisation to create drafts and participate in verification."
               action={
                 <Link
                   to="/onboarding"
@@ -280,42 +279,52 @@ export function OverviewPage() {
         </section>
 
         <section className="rv-card p-6 space-y-3 lg:col-span-5">
-          <h2 className="text-base font-semibold text-[#14221d]">Verification trust states</h2>
-          <p className="text-xs leading-relaxed text-[#43534c]">
-            Claims, estimates, and measurements stay isolated by provenance across every route:
+          <h2 className="text-lg font-semibold text-[#14221d]">Next steps</h2>
+          <p className="text-xs leading-relaxed text-[#5f7068]">
+            Continue active workflows across catalog, matching, lab testing, and trade tracking.
           </p>
-          <dl className="divide-y divide-[#eef1ee] text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <dt>
-                <TrustBadge variant="AI_EXTRACTED" />
-              </dt>
-              <dd className="text-[#5f7068]">Draft, unconfirmed</dd>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <dt>
-                <TrustBadge variant="SUPPLIER_DECLARED" />
-              </dt>
-              <dd className="text-[#5f7068]">Commercial declaration</dd>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <dt>
-                <TrustBadge variant="LAB_VERIFIED" />
-              </dt>
-              <dd className="text-[#5f7068]">ISO method attributed</dd>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <dt>
-                <TrustBadge variant="ESTIMATE" />
-              </dt>
-              <dd className="text-[#5f7068]">Commercial support only</dd>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <dt>
-                <TrustBadge variant="EXCHANGE_RECORDED" />
-              </dt>
-              <dd className="text-[#5f7068]">Attested completion</dd>
-            </div>
-          </dl>
+          <div className="divide-y divide-[#eef1ee]">
+            <Link
+              to="/materials"
+              className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+            >
+              <span>Create or review material passports</span>
+              <ArrowRight
+                className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              to="/requirements"
+              className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+            >
+              <span>Evaluate buyer requirements &amp; matches</span>
+              <ArrowRight
+                className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              to="/enquiries"
+              className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+            >
+              <span>Track samples &amp; completed exchanges</span>
+              <ArrowRight
+                className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              to="/value"
+              className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+            >
+              <span>Model functional unit economics</span>
+              <ArrowRight
+                className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </section>
       </div>
 
@@ -325,11 +334,11 @@ export function OverviewPage() {
           <div className="flex items-start gap-2.5 min-w-0">
             <Flag className="mt-0.5 h-4 w-4 shrink-0 text-[#8c5008]" aria-hidden="true" />
             <div>
-              <h2 id="report-concern-heading" className="text-base font-semibold text-[#14221d]">
-                Report suspicious listing, business, or requirement
+              <h2 id="report-concern-heading" className="text-lg font-semibold text-[#14221d]">
+                Report a listing or compliance issue
               </h2>
               <p className="mt-0.5 text-xs text-[#5f7068]">
-                Flag unverified claims or prohibited materials for moderator review.
+                Flag misleading claims or restricted streams for moderation review.
               </p>
             </div>
           </div>
