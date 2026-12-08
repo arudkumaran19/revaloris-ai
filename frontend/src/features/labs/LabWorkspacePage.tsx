@@ -169,7 +169,7 @@ export function LabWorkspacePage() {
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Laboratory Workspace' }]}
         title="Laboratory accreditation &amp; verification results"
-        description="Lab measurements are append-only, method-attributed records that never silently promote prior AI drafts or supplier declarations."
+        description="Method-attributed measurements append alongside supplier notes without altering prior declarations."
         badge={<TrustBadge variant="LAB_VERIFIED" />}
       />
 
@@ -189,12 +189,11 @@ export function LabWorkspacePage() {
             <span>Chain-of-custody verification protocol</span>
           </div>
           <p className="text-sm leading-relaxed text-[#43534c]">
-            Each verification request tracks custody from{' '}
-            <span className="font-mono text-xs font-medium text-[#14221d]">ASSIGNED</span> →{' '}
-            <span className="font-mono text-xs font-medium text-[#14221d]">SAMPLE_RECEIVED</span> →{' '}
-            <span className="font-mono text-xs font-medium text-[#14221d]">TESTING_IN_PROGRESS</span>{' '}
-            → <span className="font-mono text-xs font-medium text-[#164e36]">RESULTS_SUBMITTED</span>
-            , keeping prior declarations visible alongside verified test methods.
+            Custody progresses from <span className="font-medium text-[#14221d]">Assigned</span> to{' '}
+            <span className="font-medium text-[#14221d]">Sample received</span>,{' '}
+            <span className="font-medium text-[#14221d]">Testing in progress</span>, and{' '}
+            <span className="font-medium text-[#164e36]">Results submitted</span>, keeping prior
+            supplier claims separate from verified methods.
           </p>
           <p className="text-[11px] text-[#5f7068]">Photo: Martin Schaier · CC BY 4.0</p>
         </figcaption>
@@ -247,7 +246,7 @@ export function LabWorkspacePage() {
 
       {(!hasLabRole || activeTab === 'requests_scope') && (
         <div className="rv-panel-reveal grid gap-6 lg:grid-cols-12">
-          <section className="rv-card p-6 space-y-4 lg:col-span-6">
+          <section className="rv-card min-w-0 p-6 space-y-4 lg:col-span-6">
             <h2 className="text-base font-semibold text-[#14221d]">
               Register testing laboratory scope
             </h2>
@@ -316,7 +315,7 @@ export function LabWorkspacePage() {
             </form>
           </section>
 
-          <section className="rv-card p-6 space-y-4 lg:col-span-6">
+          <section className="rv-card min-w-0 p-6 space-y-4 lg:col-span-6">
             <h2 className="text-base font-semibold text-[#14221d]">Request material verification</h2>
             {createReqMutation.isError && <ErrorAlert error={createReqMutation.error} />}
             <form onSubmit={handleReqSubmit} className="space-y-3">

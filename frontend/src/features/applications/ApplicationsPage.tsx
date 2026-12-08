@@ -39,7 +39,7 @@ export function ApplicationsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Application Discovery' }]}
         title="Curated application knowledge"
-        description="Industrial application profiles strictly backed by verified literature references. Pending unverified drafts are withheld from marketplace discovery."
+        description="Literature-backed application profiles. Unverified drafts are excluded from marketplace discovery."
         badge={
           appsQuery.data && (
             <span className="rounded-md border border-[#e3e7e3] bg-[#fafbf9] px-2.5 py-0.5 text-xs font-semibold text-[#14221d] tabular-nums">

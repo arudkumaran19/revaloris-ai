@@ -12,6 +12,17 @@ import { calculateCircularValue } from './valueApi'
 
 const UNITS: QuantityUnit[] = ['KG', 'TONNE', 'LITER', 'CUBIC_METER', 'UNIT']
 
+function formatMoney(raw: string | number | null | undefined, currency: string): string {
+  const num = Number(raw)
+  if (!Number.isFinite(num)) {
+    return `${raw ?? '-'} ${currency}`.trim()
+  }
+  return `${new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num)} ${currency}`.trim()
+}
+
 const VALUE_SCENARIOS = [
   {
     label: 'Rice husk fuel',
@@ -105,7 +116,7 @@ export function ValueCalculatorPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Value Calculator' }]}
         title="Circular value estimate calculator"
-        description="Compare total yield-adjusted alternative material cost per functional unit against your conventional input baseline. Results remain estimates based on your entered cost assumptions."
+        description="Compare yield-adjusted alternative material cost per functional unit against your baseline assumptions."
         badge={<TrustBadge variant="ESTIMATE" />}
       />
 
@@ -124,8 +135,8 @@ export function ValueCalculatorPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <form onSubmit={handleSubmit} className="rv-card p-6 space-y-4 lg:col-span-6">
-          <h2 className="text-base font-semibold text-[#14221d]">Cost &amp; yield inputs</h2>
+        <form onSubmit={handleSubmit} className="rv-card min-w-0 p-6 space-y-4 lg:col-span-6">
+          <h2 className="text-lg font-semibold text-[#14221d]">Cost &amp; yield inputs</h2>
           {calcMutation.isError && <ErrorAlert error={calcMutation.error} />}
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -306,16 +317,15 @@ export function ValueCalculatorPage() {
           </div>
         </form>
 
-        <section className="rv-card p-6 space-y-5 lg:col-span-6">
+        <section className="rv-card min-w-0 p-6 space-y-5 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-[#14221d]">Estimated economic breakdown</h2>
+            <h2 className="text-lg font-semibold text-[#14221d]">Estimated economic breakdown</h2>
             <TrustBadge variant="ESTIMATE" />
           </div>
 
           {!res ? (
             <div className="rounded-xl border border-dashed border-[#c7d1ca] bg-[#fafbf9] p-6 text-xs leading-relaxed text-[#5f7068]">
-              Select a scenario or enter cost and yield parameters to calculate yield-normalised
-              alternative material costs and estimated net unit savings.
+              Select a scenario or enter cost and yield parameters to estimate unit savings.
             </div>
           ) : (
             <div className="rv-panel-reveal space-y-4">
@@ -323,67 +333,76 @@ export function ValueCalculatorPage() {
                 <p className="text-xs font-medium text-[#5f7068]">
                   Estimated net savings per functional {res.unit}
                 </p>
-                <p className="mt-1 text-2xl font-semibold text-[#164e36] tabular-nums">
-                  {res.estimated_savings_per_functional_unit} {res.currency}
+                <p className="mt-1 text-2xl font-semibold text-[#164e36] tabular-nums break-words">
+                  {formatMoney(res.estimated_savings_per_functional_unit, res.currency)}
                 </p>
                 <p className="mt-1 text-xs text-[#43534c]">
                   Break-even material price / input {res.unit}:{' '}
                   <span className="font-semibold text-[#14221d] tabular-nums">
-                    {res.break_even_material_price} {res.currency}
+                    {formatMoney(res.break_even_material_price, res.currency)}
                   </span>
                 </p>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#e3e7e3] bg-[#fafbf9] p-4">
-                  <p className="text-xs font-medium text-[#5f7068]">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[#eef1ee] pt-4">
+                <div className="min-w-0">
+                  <dt className="text-xs font-medium text-[#5f7068]">
                     Alternative cost / functional {res.unit}
-                  </p>
-                  <p className="mt-1 text-xl font-semibold text-[#14221d] tabular-nums">
-                    {res.alternative_cost_per_functional_unit} {res.currency}
-                  </p>
+                  </dt>
+                  <dd className="mt-1 text-xl font-semibold text-[#14221d] tabular-nums break-words">
+                    {formatMoney(res.alternative_cost_per_functional_unit, res.currency)}
+                  </dd>
                 </div>
-                <div className="rounded-xl border border-[#e3e7e3] bg-[#fafbf9] p-4">
-                  <p className="text-xs font-medium text-[#5f7068]">
+                <div className="min-w-0">
+                  <dt className="text-xs font-medium text-[#5f7068]">
                     Conventional cost / functional {res.unit}
-                  </p>
-                  <p className="mt-1 text-xl font-semibold text-[#14221d] tabular-nums">
-                    {res.conventional_cost_per_functional_unit} {res.currency}
-                  </p>
+                  </dt>
+                  <dd className="mt-1 text-xl font-semibold text-[#14221d] tabular-nums break-words">
+                    {formatMoney(res.conventional_cost_per_functional_unit, res.currency)}
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
               {(() => {
                 const conv = Number(res.conventional_cost_per_functional_unit) || 0
                 const alt = Number(res.alternative_cost_per_functional_unit) || 0
                 const maxVal = Math.max(conv, alt, 1)
                 return (
-                  <div className="space-y-3 rounded-xl border border-[#e3e7e3] p-4">
+                  <div className="space-y-3 border-t border-[#eef1ee] pt-4">
                     <CompositorBar
                       label="Conventional input cost"
                       value={conv}
                       max={maxVal}
-                      displayValue={`${res.conventional_cost_per_functional_unit} ${res.currency}`}
+                      displayValue={formatMoney(
+                        res.conventional_cost_per_functional_unit,
+                        res.currency,
+                      )}
                       tone="warning"
                     />
                     <CompositorBar
                       label="Alternative cost (yield-normalised)"
                       value={alt}
                       max={maxVal}
-                      displayValue={`${res.alternative_cost_per_functional_unit} ${res.currency}`}
+                      displayValue={formatMoney(
+                        res.alternative_cost_per_functional_unit,
+                        res.currency,
+                      )}
                     />
                   </div>
                 )
               })()}
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#eef1ee] pt-4 text-xs">
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[#5f7068]">Total alternative input unit cost</dt>
                   <dd className="mt-0.5 font-semibold text-[#14221d] tabular-nums">
-                    {res.calculation_breakdown.total_alternative_cost_per_input_unit} {res.currency}
+                    {formatMoney(
+                      res.calculation_breakdown.total_alternative_cost_per_input_unit,
+                      res.currency,
+                    )}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[#5f7068]">Yield ratio</dt>
                   <dd className="mt-0.5 font-semibold text-[#14221d] tabular-nums">
                     {res.calculation_breakdown.usable_yield_ratio.value}
@@ -392,7 +411,7 @@ export function ValueCalculatorPage() {
               </dl>
 
               {res.calculation_breakdown.break_even_note && (
-                <p className="rounded-lg border border-[#f0d2a2] bg-[#fef7ec] p-3 text-xs leading-relaxed text-[#8c5008]">
+                <p className="rounded-lg border border-[#f0d2a2] bg-[#fef7ec] p-3 text-xs leading-relaxed text-[#8c5008] break-words">
                   {res.calculation_breakdown.break_even_note}
                 </p>
               )}

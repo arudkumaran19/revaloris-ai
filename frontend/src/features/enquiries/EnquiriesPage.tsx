@@ -180,7 +180,7 @@ export function EnquiriesPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Enquiries & Exchanges' }]}
         title="Enquiries, samples &amp; completed exchanges"
-        description="Progress qualified buyer-supplier matches through enquiry submission, traceable sample handling, agreement recording, and attested exchange completion."
+        description="Progress matches from buyer enquiry through sample tracking, agreement terms, and attested exchange completion."
         actions={
           <Button
             variant="primary"
@@ -256,7 +256,7 @@ export function EnquiriesPage() {
 
       {activeTab === 'tools' ? (
         <div className="rv-panel-reveal grid gap-6 lg:grid-cols-12">
-          <section className="rv-card p-6 space-y-4 lg:col-span-6">
+          <section className="rv-card min-w-0 p-6 space-y-4 lg:col-span-6">
             <div className="flex items-center gap-2">
               <Handshake className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
               <h2 className="text-base font-semibold text-[#14221d]">Create buyer enquiry</h2>
@@ -352,7 +352,7 @@ export function EnquiriesPage() {
             </form>
           </section>
 
-          <section className="rv-card p-6 space-y-4 lg:col-span-6">
+          <section className="rv-card min-w-0 p-6 space-y-4 lg:col-span-6">
             <div className="flex items-center gap-2">
               <PackageCheck className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
               <h2 className="text-base font-semibold text-[#14221d]">
@@ -424,7 +424,7 @@ export function EnquiriesPage() {
                   })
                 }
               >
-                Supplier: mark DISPATCHED
+                Supplier: mark dispatched
               </Button>
               <Button
                 variant="primary"
@@ -437,7 +437,7 @@ export function EnquiriesPage() {
                   })
                 }
               >
-                Buyer: mark RECEIVED
+                Buyer: mark received
               </Button>
             </div>
           </section>
@@ -512,7 +512,7 @@ export function EnquiriesPage() {
                             statusMutation.mutate({ enquiryId: enq.enquiry_id, status: 'RECEIVED' })
                           }
                         >
-                          Mark RECEIVED
+                          Mark as received
                         </Button>
                       )}
                       {(enq.status === 'RECEIVED' || enq.status === 'UNDER_DISCUSSION') && (

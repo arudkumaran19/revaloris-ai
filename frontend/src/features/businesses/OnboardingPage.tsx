@@ -115,7 +115,7 @@ export function OnboardingPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Organisations' }]}
         title="Business onboarding &amp; verification status"
-        description="New organisations enter PENDING_VERIFICATION until reviewed by a platform administrator. Pending suppliers and buyers may save drafts, while active status is required before publishing listings or submitting enquiries."
+        description="Registered entities stay in pending review until approved by a platform administrator. Active status unlocks publishing and buyer enquiries."
       />
 
       <StepProgress
@@ -138,7 +138,7 @@ export function OnboardingPage() {
       {/* Registered Organisations Grid */}
       <section aria-labelledby="registered-businesses-heading" className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 id="registered-businesses-heading" className="text-base font-semibold text-[#14221d]">
+          <h2 id="registered-businesses-heading" className="text-lg font-semibold text-[#14221d]">
             Your organisations
           </h2>
           {businessesQuery.data && (
@@ -218,12 +218,9 @@ export function OnboardingPage() {
       {/* Register New Organisation Form */}
       <section aria-labelledby="onboarding-form-heading" className="rv-card p-6 space-y-5">
         <div>
-          <h2 id="onboarding-form-heading" className="text-base font-semibold text-[#14221d]">
+          <h2 id="onboarding-form-heading" className="text-lg font-semibold text-[#14221d]">
             Register a new organisation
           </h2>
-          <p className="mt-1 text-xs text-[#5f7068]">
-            Supply accurate legal entity metadata for governance review and audit traceability.
-          </p>
         </div>
 
         {createdBanner && (

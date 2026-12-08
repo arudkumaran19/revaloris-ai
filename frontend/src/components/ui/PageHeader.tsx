@@ -41,15 +41,15 @@ export function PageHeader({
         </nav>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-3xl space-y-1">
+        <div className="max-w-3xl space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#14221d] sm:text-2xl">
+            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#14221d] sm:text-[28px] sm:leading-[1.18]">
               {title}
             </h1>
             {badge}
           </div>
           {description && (
-            <p className="max-w-[68ch] text-sm leading-relaxed text-[#43534c]">{description}</p>
+            <p className="max-w-[65ch] text-sm leading-relaxed text-[#43534c]">{description}</p>
           )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
