@@ -153,3 +153,32 @@ export function EmptyState({
     </div>
   )
 }
+
+export function AccessRestrictedNotice({
+  title,
+  description,
+  actions,
+}: {
+  title: string
+  description: string
+  actions?: ReactNode
+}) {
+  return (
+    <section
+      role="status"
+      aria-label={title}
+      className="rv-card border-[#dce3dd] bg-white p-6 space-y-4"
+    >
+      <div className="flex items-start gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e3e7e3] bg-[#fafbf9] text-[#5f7068]">
+          <ShieldOff className="h-4 w-4" aria-hidden="true" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold text-[#14221d]">{title}</h2>
+          <p className="max-w-2xl text-sm leading-relaxed text-[#43534c]">{description}</p>
+        </div>
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2.5 pl-12">{actions}</div>}
+    </section>
+  )
+}

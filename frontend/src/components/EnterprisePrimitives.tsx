@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Check } from 'lucide-react'
 
 export function MetricCard({
   label,
@@ -116,11 +117,11 @@ export function CircularScoreRing({
           className="rv-ring-arc"
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
         <span className="text-sm font-semibold leading-none text-[#14221d] tabular-nums">
-          {sublabel ? label : Math.round(clamped)}
+          {sublabel ? label : `${Math.round(clamped)}${label === 'Rate' ? '%' : ''}`}
         </span>
-        <span className="mt-0.5 text-[9px] font-medium text-[#5f7068]">
+        <span className="mt-1 text-[10px] font-medium leading-none text-[#5f7068]">
           {sublabel ?? label}
         </span>
       </div>
@@ -189,14 +190,18 @@ export function StepProgress({
           ? 'border-[#b8dac6] bg-[#ecf6f0] text-[#145338]'
           : isActive
             ? 'border-[#164e36] bg-[#164e36] text-white'
-            : 'border-[#e3e7e3] bg-[#f7f8f6] text-[#5f7068]'
+            : 'border-[#e3e7e3] bg-white text-[#5f7068]'
 
         return (
           <li
             key={step.label}
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-medium ${pillClasses}`}
           >
-            <span className="tabular-nums">{step.number ?? index + 1}.</span>
+            {isDone ? (
+              <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+            ) : (
+              <span className="tabular-nums">{step.number ?? index + 1}.</span>
+            )}
             <span>{step.label}</span>
           </li>
         )

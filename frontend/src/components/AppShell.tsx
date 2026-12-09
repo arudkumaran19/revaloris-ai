@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '../features/auth/authContextStore'
+import type { MembershipRole } from '../lib/types'
 import { BrandMark } from './BrandMark'
 import { TrustBadge } from './TrustBadge'
 
@@ -24,7 +25,7 @@ interface NavItem {
   label: string
   icon: ReactNode
   adminOnly?: boolean
-  labFocus?: boolean
+  roles?: MembershipRole[]
 }
 
 interface NavGroup {
@@ -43,17 +44,17 @@ const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/materials',
-        label: 'Materials & AI Drafts',
+        label: 'Materials & Drafts',
         icon: <PackageSearch className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/applications',
-        label: 'Application Discovery',
+        label: 'Applications',
         icon: <Compass className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
       {
         to: '/categories',
-        label: 'Material Taxonomy',
+        label: 'Taxonomy',
         icon: <Layers className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
       },
     ],
@@ -65,6 +66,7 @@ const NAV_GROUPS: NavGroup[] = [
         to: '/requirements',
         label: 'Buyer Matching',
         icon: <Scale className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
+        roles: ['BUYER'],
       },
       {
         to: '/value',
@@ -75,12 +77,13 @@ const NAV_GROUPS: NavGroup[] = [
         to: '/enquiries',
         label: 'Enquiries & Exchanges',
         icon: <ClipboardCheck className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
+        roles: ['SUPPLIER', 'BUYER'],
       },
       {
         to: '/labs',
-        label: 'Laboratory Workspace',
+        label: 'Lab Workspace',
         icon: <FlaskConical className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />,
-        labFocus: true,
+        roles: ['SUPPLIER', 'LABORATORY'],
       },
     ],
   },
@@ -108,11 +111,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation()
   const roles = new Set(profile?.memberships.map((m) => m.role) ?? [])
   const isAdmin = profile?.platform_role === 'ADMIN'
-  const isLab = roles.has('LABORATORY')
   const displayRoles = [
     ...(profile?.platform_role ? [profile.platform_role] : []),
     ...Array.from(roles),
   ]
+
+  function isNavItemVisible(item: NavItem): boolean {
+    if (item.adminOnly) return isAdmin
+    if (isAdmin) return true
+    if (!item.roles) return true
+    return item.roles.some((r) => roles.has(r))
+  }
 
   useEffect(() => {
     if (!mobileMenuOpen) return
@@ -125,9 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', handleKey)
   }, [mobileMenuOpen])
 
-  const allVisibleItems = NAV_GROUPS.flatMap((group) =>
-    group.items.filter((item) => !item.adminOnly || isAdmin),
-  )
+  const allVisibleItems = NAV_GROUPS.flatMap((group) => group.items.filter(isNavItemVisible))
 
   const currentNav = allVisibleItems.find((item) =>
     item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to),
@@ -162,7 +169,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Primary workspace navigation"
       >
         {NAV_GROUPS.map((group, groupIdx) => {
-          const items = group.items.filter((item) => !item.adminOnly || isAdmin)
+          const items = group.items.filter(isNavItemVisible)
           if (items.length === 0) return null
           return (
             <div key={group.heading} className={groupIdx > 0 ? 'mt-6' : ''}>
@@ -186,11 +193,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                   >
                     {item.icon}
                     <span className="truncate">{item.label}</span>
-                    {item.labFocus && !isLab && !isAdmin && (
-                      <span className="ml-auto shrink-0 rounded border border-[#e3e7e3] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#5f7068]">
-                        Verify
-                      </span>
-                    )}
                   </NavLink>
                 ))}
               </div>
@@ -202,7 +204,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="border-t border-[#e3e7e3] bg-white/80 p-3.5 text-xs space-y-2.5">
         {profile && (
           <div className="space-y-1.5 px-1">
-            <div className="truncate font-semibold text-[#14221d]">{profile.full_name}</div>
+            <div className="break-words font-semibold leading-snug text-[#14221d]">
+              {profile.full_name}
+            </div>
             <div className="truncate text-[11px] text-[#5f7068]">{profile.email}</div>
             <div className="flex flex-wrap gap-1 pt-0.5">
               {displayRoles.length > 0 ? (
@@ -244,7 +248,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop persistent left rail */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-[#e3e7e3]">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-[272px] lg:flex-col lg:border-r lg:border-[#e3e7e3]">
         {sidebarContent}
       </aside>
 
@@ -267,7 +271,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Main viewport container */}
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-64">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-[272px]">
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#e3e7e3] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
