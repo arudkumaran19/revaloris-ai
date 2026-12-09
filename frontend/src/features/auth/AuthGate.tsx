@@ -90,86 +90,52 @@ export function AuthGate() {
 
   if (showingDedicatedAuth) {
     return (
-      <div className="min-h-screen bg-[#f7f8f6] text-[#14221d] lg:grid lg:grid-cols-12">
-        {/* Left: Clean Dedicated Auth Form Column */}
-        <div className="rv-panel-reveal flex min-h-screen flex-col justify-between bg-white px-5 py-6 sm:px-10 lg:col-span-6 lg:px-14">
-          <header className="flex items-center justify-between gap-4">
+      <div className="flex min-h-screen flex-col justify-between bg-[#f7f8f6] px-5 py-6 text-[#14221d] sm:px-10">
+        <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => setSurface('landing')}
+            className="inline-flex items-center gap-2 text-left text-[#14221d] cursor-pointer"
+          >
+            <BrandMark className="h-8 w-8 shrink-0" />
+            <span translate="no" className="text-base font-semibold tracking-tight">
+              REVALORIS
+            </span>
+          </button>
+
+          {!isPasswordRecovery && (
             <button
               type="button"
               onClick={() => setSurface('landing')}
-              className="inline-flex items-center gap-2 text-left text-[#14221d] cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#d6ded8] bg-white px-3 py-1.5 text-xs font-medium text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d] cursor-pointer"
             >
-              <BrandMark className="h-8 w-8 shrink-0" />
-              <span translate="no" className="text-base font-semibold tracking-tight">
-                REVALORIS
-              </span>
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to overview</span>
             </button>
+          )}
+        </header>
 
-            {!isPasswordRecovery && (
-              <button
-                type="button"
-                onClick={() => setSurface('landing')}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#d6ded8] bg-white px-3 py-1.5 text-xs font-medium text-[#43534c] hover:bg-[#f7f8f6] hover:text-[#14221d] cursor-pointer"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Back to overview</span>
-              </button>
-            )}
-          </header>
-
-          <main className="mx-auto my-6 w-full max-w-md">
+        <main className="rv-panel-reveal mx-auto my-8 w-full max-w-md space-y-4">
+          <div className="rounded-xl border border-[#e3e7e3] bg-white p-6 sm:p-8">
             <AuthFormPanel
               mode={authMode}
               onModeChange={(next) => setAuthMode(next)}
               showSegmentedTabs
             />
-          </main>
-
-          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eef1ee] pt-5 text-xs text-[#5f7068]">
-            <span>REVALORIS Circular Materials Exchange</span>
-            <span className="inline-flex items-center gap-1 text-[#164e36]">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Role-verified workspace access</span>
-            </span>
-          </footer>
-        </div>
-
-        {/* Right: Deep Forest & Real Photography Showcase */}
-        <aside className="hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-between bg-[#0f2e21] p-10 text-white">
-          <div className="space-y-4 max-w-lg">
-            <h1 className="font-display text-3xl sm:text-[36px] font-medium tracking-[-0.02em] leading-[1.12] text-white">
-              A circular economy built on verified material evidence
-            </h1>
-            <p className="text-sm leading-relaxed text-[#d4e3da]">
-              Connect upstream agro-processing mills, manufacturing buyers, and accredited
-              laboratories inside one auditable marketplace.
-            </p>
           </div>
-
-          <figure className="my-4 overflow-hidden rounded-xl border border-[#244c3b] bg-[#143728]">
-            <div className="aspect-[16/10] overflow-hidden">
-              <img
-                src="/images/hero-agriculture.jpg"
-                alt="Green highland agricultural fields supporting secondary biomass recovery"
-                width={1600}
-                height={1200}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="h-full w-full object-cover outline-1 -outline-offset-1 outline-black/15"
-              />
-            </div>
-            <figcaption className="flex items-center justify-between px-4 py-2.5 text-xs text-[#b9cec2]">
-              <span>Regional agro-industrial supply chains</span>
-              <span>Photo: Bernard Gagnon · CC BY-SA 3.0</span>
-            </figcaption>
-          </figure>
-
-          <p className="border-t border-[#244c3b] pt-4 text-xs text-[#b9cec2]">
-            Audited access for non-hazardous agricultural and industrial by-products. Laboratory
-            measurements stay separate from supplier drafts.
+          <p className="text-center text-xs leading-relaxed text-[#5f7068]">
+            Organisation role setup (Supplier, Buyer, or Laboratory) follows email confirmation in
+            business onboarding.
           </p>
-        </aside>
+        </main>
+
+        <footer className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 border-t border-[#e3e7e3] pt-5 text-xs text-[#5f7068]">
+          <span>REVALORIS Circular Materials Exchange</span>
+          <span className="inline-flex items-center gap-1.5 text-[#164e36]">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Role-verified workspace access</span>
+          </span>
+        </footer>
       </div>
     )
   }
@@ -348,7 +314,7 @@ export function AuthGate() {
         {/* Screen 2: Three-Step Operational Process */}
         <section
           id="how-it-works"
-          className="scroll-mt-16 border-b border-[#e3e7e3] bg-white py-14 lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center lg:py-16"
+          className="scroll-mt-16 border-b border-[#e3e7e3] bg-white py-16 lg:py-20"
         >
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="max-w-xl">
@@ -397,10 +363,7 @@ export function AuthGate() {
         </section>
 
         {/* Screen 3: Interactive Authentic Feedstock Photography Grid */}
-        <section
-          id="feedstocks"
-          className="scroll-mt-16 py-14 lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center lg:py-16"
-        >
+        <section id="feedstocks" className="scroll-mt-16 py-16 lg:py-20">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-xl">
@@ -460,7 +423,7 @@ export function AuthGate() {
         {/* Screen 4: Trust Architecture & Laboratory Evidence */}
         <section
           id="trust-tiers"
-          className="scroll-mt-16 border-y border-[#e3e7e3] bg-white py-14 lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center lg:py-16"
+          className="scroll-mt-16 border-y border-[#e3e7e3] bg-white py-16 lg:py-20"
         >
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
@@ -527,29 +490,25 @@ export function AuthGate() {
         </section>
 
         {/* Screen 5: Embedded Split Workspace Portal */}
-        <section
-          id="portal"
-          className="scroll-mt-16 py-14 lg:flex lg:min-h-[calc(100svh-16rem)] lg:items-center lg:py-16"
-        >
-          <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+        <section id="portal" className="scroll-mt-16 py-16 lg:py-20">
+          <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
             <div className="overflow-hidden rounded-2xl border border-[#d6ded8] bg-white grid lg:grid-cols-12">
-              <div className="flex flex-col justify-between bg-[#0f2e21] p-7 sm:p-9 text-white lg:col-span-5">
+              <div className="flex flex-col justify-between bg-[#0f2e21] p-7 sm:p-8 text-white lg:col-span-5">
                 <div className="space-y-3">
                   <h2 className="text-xl font-semibold tracking-tight text-white">
                     Workspace portal
                   </h2>
                   <p className="text-sm leading-relaxed text-[#d4e3da]">
-                    Sign in or create an account to access your organisation workspace.
+                    Sign in or register to open your organisation dashboard.
                   </p>
                 </div>
 
-                <ul className="mt-8 space-y-2 border-t border-[#244c3b] pt-5 text-xs text-[#b9cec2]">
-                  <li>Role-scoped Supplier, Buyer, Laboratory, and Admin views</li>
-                  <li>Immutable audit trail and laboratory evidence custody</li>
-                </ul>
+                <p className="mt-8 border-t border-[#244c3b] pt-4 text-xs text-[#b9cec2]">
+                  Role-scoped workspaces with full evidence separation and audit logging.
+                </p>
               </div>
 
-              <div className="p-7 sm:p-9 lg:col-span-7">
+              <div className="p-7 sm:p-8 lg:col-span-7">
                 <AuthFormPanel
                   mode={authMode}
                   onModeChange={(next) => setAuthMode(next)}

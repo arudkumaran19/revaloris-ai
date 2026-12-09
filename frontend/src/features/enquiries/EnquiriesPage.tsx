@@ -7,7 +7,9 @@ import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { TabBar } from '../../components/ui/TabBar'
 import { useToast } from '../../components/ui/toastStore'
+import { formatCodeLabel } from '../../lib/formatters'
 import type { EnquiryStatus, ExchangeCompletionResult, QuantityUnit } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import {
@@ -194,38 +196,19 @@ export function EnquiriesPage() {
       />
 
       {/* Tabs */}
-      <div
-        role="tablist"
-        aria-label="Enquiries workspace views"
-        className="inline-flex flex-wrap gap-1 rounded-lg border border-[#e3e7e3] bg-white p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'pipeline'}
-          onClick={() => setActiveTab('pipeline')}
-          className={`rounded-md px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-            activeTab === 'pipeline'
-              ? 'bg-[#164e36] text-white'
-              : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
-          }`}
-        >
-          Active enquiries ({enquiriesQuery.data?.items.length ?? 0})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'tools'}
-          onClick={() => setActiveTab('tools')}
-          className={`rounded-md px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-            activeTab === 'tools'
-              ? 'bg-[#164e36] text-white'
-              : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
-          }`}
-        >
-          Create enquiry &amp; sample dispatch
-        </button>
-      </div>
+      <TabBar
+        ariaLabel="Enquiries workspace views"
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          {
+            id: 'pipeline',
+            label: 'Active enquiries',
+            count: enquiriesQuery.data?.items.length ?? 0,
+          },
+          { id: 'tools', label: 'Create enquiry & sample dispatch' },
+        ]}
+      />
 
       {actionBanner && (
         <div
@@ -475,7 +458,11 @@ export function EnquiriesPage() {
             />
           )}
           {enquiriesQuery.data && enquiriesQuery.data.items.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div
+              className={`grid gap-4 ${
+                enquiriesQuery.data.items.length > 1 ? 'md:grid-cols-2' : 'max-w-2xl'
+              }`}
+            >
               {enquiriesQuery.data.items.map((enq) => {
                 const isSupplierParty = myBusinessIds.has(enq.supplier_business_id)
                 const isBuyerParty = myBusinessIds.has(enq.buyer_business_id)
@@ -499,7 +486,7 @@ export function EnquiriesPage() {
                       </div>
                       <TrustBadge
                         variant={enq.status === 'COMPLETED' ? 'EXCHANGE_RECORDED' : 'ACTIVE'}
-                        customLabel={enq.status}
+                        customLabel={formatCodeLabel(enq.status)}
                       />
                     </div>
 

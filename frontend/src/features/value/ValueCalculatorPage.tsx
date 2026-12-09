@@ -6,22 +6,12 @@ import { ErrorAlert } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { formatMoney } from '../../lib/formatters'
 import type { QuantityUnit } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import { calculateCircularValue } from './valueApi'
 
 const UNITS: QuantityUnit[] = ['KG', 'TONNE', 'LITER', 'CUBIC_METER', 'UNIT']
-
-function formatMoney(raw: string | number | null | undefined, currency: string): string {
-  const num = Number(raw)
-  if (!Number.isFinite(num)) {
-    return `${raw ?? '-'} ${currency}`.trim()
-  }
-  return `${new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(num)} ${currency}`.trim()
-}
 
 const VALUE_SCENARIOS = [
   {
@@ -135,175 +125,194 @@ export function ValueCalculatorPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <form onSubmit={handleSubmit} className="rv-card min-w-0 p-6 space-y-4 lg:col-span-6">
+        <form onSubmit={handleSubmit} className="rv-card min-w-0 p-6 space-y-5 lg:col-span-6">
           <h2 className="text-lg font-semibold text-[#14221d]">Cost &amp; yield inputs</h2>
           {calcMutation.isError && <ErrorAlert error={calcMutation.error} />}
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="val-conv" className="block text-xs font-medium text-[#14221d]">
-                Conventional cost / functional unit
-              </label>
-              <input
-                id="val-conv"
-                type="number"
-                required
-                min="0"
-                step="any"
-                value={conventionalCost}
-                onChange={(e) => setConventionalCost(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
-            </div>
+          <fieldset className="space-y-3 border-t border-[#eef1ee] pt-4">
+            <legend className="text-xs font-semibold text-[#14221d]">
+              Baseline benchmark &amp; functional yield
+            </legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="val-conv" className="block text-xs font-medium text-[#14221d]">
+                  Conventional cost / functional unit
+                </label>
+                <input
+                  id="val-conv"
+                  type="number"
+                  required
+                  min="0"
+                  step="any"
+                  value={conventionalCost}
+                  onChange={(e) => setConventionalCost(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
 
-            <div>
-              <label htmlFor="val-mat" className="block text-xs font-medium text-[#14221d]">
-                Material purchase cost / input unit
-              </label>
-              <input
-                id="val-mat"
-                type="number"
-                required
-                min="0"
-                step="any"
-                value={materialCost}
-                onChange={(e) => setMaterialCost(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
-            </div>
+              <div>
+                <label htmlFor="val-yield" className="block text-xs font-medium text-[#14221d]">
+                  Usable yield ratio (0 &lt; Y &le; 1)
+                </label>
+                <input
+                  id="val-yield"
+                  type="number"
+                  required
+                  min="0.01"
+                  max="1"
+                  step="0.01"
+                  value={usableYieldRatio}
+                  onChange={(e) => setUsableYieldRatio(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
 
-            <div>
-              <label htmlFor="val-trans" className="block text-xs font-medium text-[#14221d]">
-                Transport cost / input unit
-              </label>
-              <input
-                id="val-trans"
-                type="number"
-                required
-                min="0"
-                step="any"
-                value={transportCost}
-                onChange={(e) => setTransportCost(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
-            </div>
+              <div>
+                <label htmlFor="val-unit" className="block text-xs font-medium text-[#14221d]">
+                  Functional unit
+                </label>
+                <select
+                  id="val-unit"
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value as QuantityUnit)}
+                  className="rv-input mt-1"
+                >
+                  {UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div>
-              <label htmlFor="val-proc" className="block text-xs font-medium text-[#14221d]">
-                Processing cost / input unit
-              </label>
-              <input
-                id="val-proc"
-                type="number"
-                required
-                min="0"
-                step="any"
-                value={processingCost}
-                onChange={(e) => setProcessingCost(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
+              <div>
+                <label htmlFor="val-curr" className="block text-xs font-medium text-[#14221d]">
+                  Currency (3-letter)
+                </label>
+                <input
+                  id="val-curr"
+                  type="text"
+                  required
+                  maxLength={3}
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value.toUpperCase())}
+                  className="rv-input mt-1 uppercase"
+                />
+              </div>
             </div>
+          </fieldset>
 
-            <div>
-              <label htmlFor="val-test" className="block text-xs font-medium text-[#14221d]">
-                Testing cost / input unit
-              </label>
-              <input
-                id="val-test"
-                type="number"
-                required
-                min="0"
-                step="any"
-                value={testingCost}
-                onChange={(e) => setTestingCost(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
+          <fieldset className="space-y-3 border-t border-[#eef1ee] pt-4">
+            <legend className="text-xs font-semibold text-[#14221d]">
+              Alternative material &amp; qualification costs
+            </legend>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="val-mat" className="block text-xs font-medium text-[#14221d]">
+                  Purchase / input unit
+                </label>
+                <input
+                  id="val-mat"
+                  type="number"
+                  required
+                  min="0"
+                  step="any"
+                  value={materialCost}
+                  onChange={(e) => setMaterialCost(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="val-proc" className="block text-xs font-medium text-[#14221d]">
+                  Processing / unit
+                </label>
+                <input
+                  id="val-proc"
+                  type="number"
+                  required
+                  min="0"
+                  step="any"
+                  value={processingCost}
+                  onChange={(e) => setProcessingCost(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="val-test" className="block text-xs font-medium text-[#14221d]">
+                  Lab testing / unit
+                </label>
+                <input
+                  id="val-test"
+                  type="number"
+                  required
+                  min="0"
+                  step="any"
+                  value={testingCost}
+                  onChange={(e) => setTestingCost(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
             </div>
+          </fieldset>
 
-            <div>
-              <label htmlFor="val-hand" className="block text-xs font-medium text-[#14221d]">
-                Handling cost / input unit
-              </label>
-              <input
-                id="val-hand"
-                type="number"
-                required
-                min="0"
-                step="any"
-                value={handlingCost}
-                onChange={(e) => setHandlingCost(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
+          <fieldset className="space-y-3 border-t border-[#eef1ee] pt-4">
+            <legend className="text-xs font-semibold text-[#14221d]">
+              Logistics &amp; site handling
+            </legend>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="val-trans" className="block text-xs font-medium text-[#14221d]">
+                  Transport / unit
+                </label>
+                <input
+                  id="val-trans"
+                  type="number"
+                  required
+                  min="0"
+                  step="any"
+                  value={transportCost}
+                  onChange={(e) => setTransportCost(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="val-hand" className="block text-xs font-medium text-[#14221d]">
+                  Handling / unit
+                </label>
+                <input
+                  id="val-hand"
+                  type="number"
+                  required
+                  min="0"
+                  step="any"
+                  value={handlingCost}
+                  onChange={(e) => setHandlingCost(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="val-stor" className="block text-xs font-medium text-[#14221d]">
+                  Storage / unit
+                </label>
+                <input
+                  id="val-stor"
+                  type="number"
+                  required
+                  min="0"
+                  step="any"
+                  value={storageCost}
+                  onChange={(e) => setStorageCost(e.target.value)}
+                  className="rv-input mt-1 tabular-nums"
+                />
+              </div>
             </div>
+          </fieldset>
 
-            <div>
-              <label htmlFor="val-stor" className="block text-xs font-medium text-[#14221d]">
-                Storage cost / input unit
-              </label>
-              <input
-                id="val-stor"
-                type="number"
-                required
-                min="0"
-                step="any"
-                value={storageCost}
-                onChange={(e) => setStorageCost(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="val-yield" className="block text-xs font-medium text-[#14221d]">
-                Usable yield ratio (0 &lt; Y &le; 1)
-              </label>
-              <input
-                id="val-yield"
-                type="number"
-                required
-                min="0.01"
-                max="1"
-                step="0.01"
-                value={usableYieldRatio}
-                onChange={(e) => setUsableYieldRatio(e.target.value)}
-                className="rv-input mt-1 tabular-nums"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="val-unit" className="block text-xs font-medium text-[#14221d]">
-                Functional unit
-              </label>
-              <select
-                id="val-unit"
-                value={unit}
-                onChange={(e) => setUnit(e.target.value as QuantityUnit)}
-                className="rv-input mt-1"
-              >
-                {UNITS.map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="val-curr" className="block text-xs font-medium text-[#14221d]">
-                Currency (3-letter)
-              </label>
-              <input
-                id="val-curr"
-                type="text"
-                required
-                maxLength={3}
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-                className="rv-input mt-1 uppercase"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end pt-2">
+          <div className="flex justify-end pt-1">
             <Button
               type="submit"
               variant="primary"

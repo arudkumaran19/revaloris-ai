@@ -1,14 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Search, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, Search, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { MetricCard } from '../../components/EnterprisePrimitives'
-import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
+import {
+  AccessRestrictedNotice,
+  EmptyState,
+  ErrorAlert,
+  LoadingState,
+} from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useToast } from '../../components/ui/toastStore'
+import { formatCodeLabel } from '../../lib/formatters'
+import { Link } from 'react-router-dom'
 import type {
   AdminReportRecord,
   AuditLogRecord,
@@ -188,14 +195,24 @@ export function ModerationPage() {
 
   if (!isAdmin) {
     return (
-      <div className="rounded-xl border border-[#fecdd3] bg-[#fff1f2] p-6 text-sm text-[#881337]">
-        <div className="flex items-center gap-2 font-semibold">
-          <ShieldAlert className="h-5 w-5 text-[#9f1239]" aria-hidden="true" />
-          <span>Platform administrator role required</span>
-        </div>
-        <p className="mt-1.5 text-xs">
-          Moderation routes and audit logs are strictly enforced server-side for ADMIN accounts.
-        </p>
+      <div className="space-y-6">
+        <PageHeader
+          breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Moderation & Audit' }]}
+          title="Platform moderation &amp; audit trail"
+          description="Governance review, verification approvals, and platform audit logs."
+        />
+        <AccessRestrictedNotice
+          title="Platform administrator access required"
+          description="Moderation queues, business and laboratory approvals, and audit trails are restricted to administrator accounts with verified multi-factor authentication."
+          actions={
+            <Link
+              to="/"
+              className="rv-btn inline-flex min-h-9 items-center rounded-md bg-[#164e36] px-4 py-2 text-xs font-medium text-white hover:bg-[#0f3b28]"
+            >
+              Return to overview
+            </Link>
+          }
+        />
       </div>
     )
   }
@@ -257,7 +274,7 @@ export function ModerationPage() {
       render: (rep) => (
         <TrustBadge
           variant={rep.status === 'OPEN' ? 'PENDING_VERIFICATION' : 'ACTIVE'}
-          customLabel={rep.status}
+          customLabel={formatCodeLabel(rep.status)}
         />
       ),
     },

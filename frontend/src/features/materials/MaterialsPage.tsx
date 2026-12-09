@@ -19,6 +19,7 @@ import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { MaterialImage } from '../../components/ui/MaterialImage'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { TabBar } from '../../components/ui/TabBar'
 import { useToast } from '../../components/ui/toastStore'
 import type {
   AttributeUnit,
@@ -288,37 +289,16 @@ export function MaterialsPage() {
       />
 
       {/* Focused View Tabs */}
-      <div
-        role="tablist"
-        aria-label="Material workspace views"
-        className="inline-flex flex-wrap gap-1 rounded-lg border border-[#e3e7e3] bg-white p-1"
-      >
-        {(
-          [
-            { id: 'catalog', label: 'Published catalog' },
-            { id: 'mine', label: 'My organisation listings' },
-            { id: 'create', label: 'AI draft & create passport' },
-          ] as Array<{ id: MaterialsTab; label: string }>
-        ).map((tab) => {
-          const active = activeTab === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={`rounded-md px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#164e36] text-white'
-                  : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          )
-        })}
-      </div>
+      <TabBar
+        ariaLabel="Material workspace views"
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'catalog', label: 'Published catalog' },
+          { id: 'mine', label: 'My organisation listings' },
+          { id: 'create', label: 'AI draft & create passport' },
+        ]}
+      />
 
       {createdBanner && activeTab !== 'create' && (
         <div

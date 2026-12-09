@@ -20,8 +20,13 @@ import { submitModerationReport } from '../moderation/moderationApi'
 import { fetchDashboardAnalytics, fetchImpactAnalytics } from './analyticsApi'
 
 export function OverviewPage() {
-  const { accessToken } = useAuth()
+  const { accessToken, profile } = useAuth()
   const { pushToast } = useToast()
+  const roles = new Set(profile?.memberships.map((m) => m.role) ?? [])
+  const isAdmin = profile?.platform_role === 'ADMIN'
+  const hasSupplier = roles.has('SUPPLIER')
+  const hasBuyer = roles.has('BUYER')
+  const hasLab = roles.has('LABORATORY')
 
   const [reportOpen, setReportOpen] = useState(false)
   const [resourceType, setResourceType] = useState<ReportResourceType>('MATERIAL_PASSPORT')
@@ -130,19 +135,27 @@ export function OverviewPage() {
             <MetricCard
               label="Active Listings"
               value={dashboardQuery.data.listings_count}
-              hint={`${dashboardQuery.data.active_requirements} buyer requirements`}
+              hint={
+                hasBuyer || isAdmin
+                  ? `${dashboardQuery.data.active_requirements} active requirements`
+                  : 'Published & draft material streams'
+              }
               tone="accent"
             />
             <MetricCard
               label="Match Opportunities"
               value={dashboardQuery.data.potential_matches}
-              hint="Eligible & provisional matches"
+              hint="Eligible & provisional candidates"
             />
             <MetricCard
               label="Open Enquiries"
               value={dashboardQuery.data.open_enquiries}
-              hint="Active commercial evaluation flow"
-              tone="warning"
+              hint={
+                dashboardQuery.data.open_enquiries > 0
+                  ? 'Awaiting commercial action'
+                  : 'No open enquiries'
+              }
+              tone={dashboardQuery.data.open_enquiries > 0 ? 'warning' : 'default'}
             />
             <MetricCard
               label="Completed Exchanges"
@@ -271,7 +284,10 @@ export function OverviewPage() {
                       {biz.business_roles.join(', ')} · {biz.district}
                     </p>
                   </div>
-                  <TrustBadge variant={biz.verification_status} />
+                  <TrustBadge
+                    variant={biz.verification_status}
+                    customLabel={biz.verification_status === 'ACTIVE' ? 'Verified entity' : undefined}
+                  />
                 </div>
               ))}
             </div>
@@ -288,37 +304,59 @@ export function OverviewPage() {
               to="/materials"
               className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
             >
-              <span>Create or review material passports</span>
+              <span>
+                {hasSupplier && !hasBuyer
+                  ? 'Manage material passports & AI drafts'
+                  : 'Browse catalog & material passports'}
+              </span>
               <ArrowRight
                 className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </Link>
-            <Link
-              to="/requirements"
-              className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
-            >
-              <span>Evaluate buyer requirements &amp; matches</span>
-              <ArrowRight
-                className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-            <Link
-              to="/enquiries"
-              className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
-            >
-              <span>Track samples &amp; completed exchanges</span>
-              <ArrowRight
-                className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
+            {(hasBuyer || isAdmin) && (
+              <Link
+                to="/requirements"
+                className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+              >
+                <span>Evaluate buyer requirements &amp; matches</span>
+                <ArrowRight
+                  className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            )}
+            {(hasLab || hasSupplier || isAdmin) && (
+              <Link
+                to="/labs"
+                className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+              >
+                <span>
+                  {hasLab ? 'Review assigned lab verification queue' : 'Request laboratory testing'}
+                </span>
+                <ArrowRight
+                  className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            )}
+            {(hasSupplier || hasBuyer || isAdmin) && (
+              <Link
+                to="/enquiries"
+                className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+              >
+                <span>Track samples &amp; completed exchanges</span>
+                <ArrowRight
+                  className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            )}
             <Link
               to="/value"
               className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
             >
-              <span>Model functional unit economics</span>
+              <span>Model circular unit economics</span>
               <ArrowRight
                 className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
                 aria-hidden="true"
@@ -528,18 +566,24 @@ export function CategoriesPage() {
         />
       )}
       {categoriesQuery.data && (
-        <DataTable
-          columns={columns}
-          rows={filtered}
-          getRowKey={(cat) => cat.id}
-          caption="Active material taxonomy categories"
-          emptyState={
-            <EmptyState
-              title="No matching categories found"
-              description="Clear the search query to inspect all registered circular material categories."
-            />
-          }
-        />
+        <div className="space-y-3">
+          <p className="text-xs font-medium text-[#5f7068] tabular-nums">
+            Showing {filtered.length} of {categoriesQuery.data.categories.length} registered
+            categories
+          </p>
+          <DataTable
+            columns={columns}
+            rows={filtered}
+            getRowKey={(cat) => cat.id}
+            caption="Active material taxonomy categories"
+            emptyState={
+              <EmptyState
+                title="No matching categories found"
+                description="Clear the search query to inspect all registered circular material categories."
+              />
+            }
+          />
+        </div>
       )}
     </div>
   )

@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, FlaskConical } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { StepProgress } from '../../components/EnterprisePrimitives'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
-import { MaterialImage } from '../../components/ui/MaterialImage'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { TabBar } from '../../components/ui/TabBar'
 import { useToast } from '../../components/ui/toastStore'
+import { formatCodeLabel } from '../../lib/formatters'
 import type { AttributeUnit } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
 import {
@@ -173,66 +175,33 @@ export function LabWorkspacePage() {
         badge={<TrustBadge variant="LAB_VERIFIED" />}
       />
 
-      {/* Analytical QC Reference Header */}
-      <figure className="rv-card overflow-hidden grid md:grid-cols-12">
-        <div className="md:col-span-4">
-          <MaterialImage
-            title="Accredited Laboratory Testing"
-            overrideSrc="/images/lab-testing.jpg"
-            overrideAlt="HPLC analytical instrumentation inside a quality-testing laboratory"
-            aspectClass="h-full max-h-[168px] aspect-[16/10] md:aspect-auto"
-          />
-        </div>
-        <figcaption className="p-5 md:col-span-8 flex flex-col justify-center space-y-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#164e36]">
-            <FlaskConical className="h-4 w-4" aria-hidden="true" />
-            <span>Chain-of-custody verification protocol</span>
-          </div>
-          <p className="text-sm leading-relaxed text-[#43534c]">
-            Custody progresses from <span className="font-medium text-[#14221d]">Assigned</span> to{' '}
-            <span className="font-medium text-[#14221d]">Sample received</span>,{' '}
-            <span className="font-medium text-[#14221d]">Testing in progress</span>, and{' '}
-            <span className="font-medium text-[#164e36]">Results submitted</span>, keeping prior
-            supplier claims separate from verified methods.
-          </p>
-          <p className="text-[11px] text-[#5f7068]">Photo: Martin Schaier · CC BY 4.0</p>
-        </figcaption>
-      </figure>
+      {/* Compact chain-of-custody workflow rail */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <StepProgress
+          steps={[
+            { label: 'Assigned', state: 'done' },
+            { label: 'Sample received', state: 'done' },
+            { label: 'Testing in progress', state: 'active' },
+            { label: 'Results submitted', state: 'pending' },
+          ]}
+        />
 
-      {hasLabRole && (
-        <div
-          role="tablist"
-          aria-label="Laboratory workspace sections"
-          className="inline-flex flex-wrap gap-1 rounded-lg border border-[#e3e7e3] bg-white p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'queue'}
-            onClick={() => setActiveTab('queue')}
-            className={`rounded-md px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-              activeTab === 'queue'
-                ? 'bg-[#164e36] text-white'
-                : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
-            }`}
-          >
-            Assigned queue &amp; submit results
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'requests_scope'}
-            onClick={() => setActiveTab('requests_scope')}
-            className={`rounded-md px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-              activeTab === 'requests_scope'
-                ? 'bg-[#164e36] text-white'
-                : 'text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
-            }`}
-          >
-            Lab scope &amp; request verification
-          </button>
-        </div>
-      )}
+        {hasLabRole && (
+          <TabBar
+            ariaLabel="Laboratory workspace sections"
+            activeTab={activeTab}
+            onChange={setActiveTab}
+            tabs={[
+              {
+                id: 'queue',
+                label: 'Assigned queue & submit results',
+                count: labRequestsQuery.data?.items.length,
+              },
+              { id: 'requests_scope', label: 'Lab scope & request verification' },
+            ]}
+          />
+        )}
+      </div>
 
       {banner && (
         <div
@@ -394,7 +363,11 @@ export function LabWorkspacePage() {
             />
           )}
           {labRequestsQuery.data && labRequestsQuery.data.items.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div
+              className={`grid gap-4 ${
+                labRequestsQuery.data.items.length > 1 ? 'md:grid-cols-2' : 'max-w-2xl'
+              }`}
+            >
               {labRequestsQuery.data.items.map((req) => (
                 <article key={req.verification_request_id} className="rv-card p-5 space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -403,12 +376,12 @@ export function LabWorkspacePage() {
                         {req.verification_request_id}
                       </span>
                       <p className="mt-0.5 text-sm font-semibold text-[#14221d]">
-                        Tests: {req.requested_tests.join(', ')}
+                        Tests: {req.requested_tests.map(formatCodeLabel).join(', ')}
                       </p>
                     </div>
                     <TrustBadge
                       variant={req.status === 'RESULTS_SUBMITTED' ? 'LAB_VERIFIED' : 'ACTIVE'}
-                      customLabel={req.status}
+                      customLabel={formatCodeLabel(req.status)}
                     />
                   </div>
                   <div className="flex flex-wrap gap-2 border-t border-[#eef1ee] pt-3">

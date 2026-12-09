@@ -166,7 +166,11 @@ export function OnboardingPage() {
         )}
 
         {businessesQuery.data && businessesQuery.data.businesses.length > 0 && (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div
+            className={`grid gap-4 ${
+              businessesQuery.data.businesses.length > 1 ? 'md:grid-cols-2' : 'max-w-2xl'
+            }`}
+          >
             {businessesQuery.data.businesses.map((biz) => (
               <article key={biz.business_id} className="rv-card p-5 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -177,7 +181,12 @@ export function OnboardingPage() {
                     </div>
                     <p className="mt-1 font-mono text-[11px] text-[#5f7068]">{biz.business_id}</p>
                   </div>
-                  <TrustBadge variant={biz.verification_status} />
+                  <TrustBadge
+                    variant={biz.verification_status}
+                    customLabel={
+                      biz.verification_status === 'ACTIVE' ? 'Verified entity' : undefined
+                    }
+                  />
                 </div>
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-[#eef1ee] pt-3 text-xs">

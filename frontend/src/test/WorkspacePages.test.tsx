@@ -455,13 +455,17 @@ describe('Enterprise workspace pages and AppShell', () => {
     expect(screen.getByRole('heading', { name: /AI-assisted draft extractor/i })).toBeInTheDocument()
   })
 
-  it('renders ApplicationsPage curated knowledge profiles', async () => {
+  it('renders ApplicationsPage curated knowledge profiles with progressive disclosure', async () => {
     renderWithProviders(<ApplicationsPage />)
 
     await waitFor(() => {
       expect(screen.getByText('Curated application knowledge')).toBeInTheDocument()
       expect(screen.getByText(/Industrial Fluidized-Bed Boiler Fuel/i)).toBeInTheDocument()
     })
+
+    expect(screen.queryByText('Pneumatic dust extraction')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Processing & technical limits/i }))
+    expect(screen.getByText('Pneumatic dust extraction')).toBeInTheDocument()
   })
 
   it('renders RequirementsPage and toggles new requirement form disclosure', async () => {
@@ -499,6 +503,41 @@ describe('Enterprise workspace pages and AppShell', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: /Create enquiry & sample dispatch/i }))
     expect(screen.getByRole('heading', { name: /Create buyer enquiry/i })).toBeInTheDocument()
+  })
+
+  it('renders graceful buyer access restriction notice when supplier opens RequirementsPage', async () => {
+    const supplierOnlyAuth = makeAuthValue({
+      profile: {
+        ...TEST_PROFILE,
+        platform_role: null,
+        memberships: [
+          {
+            business_id: SAMPLE_BUSINESSES[0].business_id,
+            business_name: 'Green Agro Industries Ltd',
+            role: 'SUPPLIER',
+            status: 'ACTIVE',
+          },
+        ],
+      },
+    })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <AuthContext.Provider value={supplierOnlyAuth}>
+          <ToastProvider>
+            <MemoryRouter>
+              <RequirementsPage />
+            </MemoryRouter>
+          </ToastProvider>
+        </AuthContext.Provider>
+      </QueryClientProvider>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: /Buyer membership required/i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /New requirement/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Manage organisations/i })).toBeInTheDocument()
   })
 
   it('renders LabWorkspacePage assigned queue and lab scope tabs', async () => {

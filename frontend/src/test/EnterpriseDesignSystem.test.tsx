@@ -93,11 +93,11 @@ describe('Enterprise design system and AuthGate flows', () => {
     expect(screen.getByRole('button', { name: 'Save new password' })).toBeDisabled()
   })
 
-  it('opens dedicated split-screen login and registration surfaces and returns to overview', () => {
+  it('opens centered login and registration surfaces and returns to overview', () => {
     renderAuth({})
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Get started' })[0])
-    expect(screen.getByText('Primary organisation focus')).toBeInTheDocument()
+    expect(screen.getByLabelText('Full name')).toBeInTheDocument()
     expect(screen.getByText('8+ characters')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Back to overview' })).toBeInTheDocument()
 

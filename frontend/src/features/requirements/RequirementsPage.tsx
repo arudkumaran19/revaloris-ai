@@ -3,11 +3,18 @@ import { Bot, GitCompare, Handshake, Plus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CircularScoreRing, CompositorBar } from '../../components/EnterprisePrimitives'
-import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
+import {
+  AccessRestrictedNotice,
+  EmptyState,
+  ErrorAlert,
+  LoadingState,
+} from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useToast } from '../../components/ui/toastStore'
+import { ApiClientError } from '../../lib/api'
+import { formatCodeLabel } from '../../lib/formatters'
 import type {
   AvailabilityFrequency,
   MatchRecord,
@@ -34,9 +41,12 @@ const FREQUENCIES: AvailabilityFrequency[] = [
 ]
 
 export function RequirementsPage() {
-  const { accessToken } = useAuth()
+  const { accessToken, profile } = useAuth()
   const { pushToast } = useToast()
   const queryClient = useQueryClient()
+  const hasBuyerAccess =
+    profile?.platform_role === 'ADMIN' ||
+    (profile?.memberships.some((m) => m.role === 'BUYER' && m.status === 'ACTIVE') ?? false)
 
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [categoryCode, setCategoryCode] = useState('AGRICULTURAL_BYPRODUCT')
@@ -129,6 +139,10 @@ export function RequirementsPage() {
     createMutation.mutate()
   }
 
+  const isForbidden =
+    !hasBuyerAccess ||
+    (requirementsQuery.error instanceof ApiClientError && requirementsQuery.error.status === 403)
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -136,15 +150,17 @@ export function RequirementsPage() {
         title="Buyer requirements &amp; matching"
         description="Requirements clear mandatory safety gates first, then rank deterministically by fit, quality, volume, distance, cost, and supply consistency."
         actions={
-          <Button
-            variant={showCreateForm ? 'outline' : 'primary'}
-            size="sm"
-            leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
-            aria-expanded={showCreateForm}
-            onClick={() => setShowCreateForm((prev) => !prev)}
-          >
-            {showCreateForm ? 'Close form' : 'New requirement'}
-          </Button>
+          !isForbidden ? (
+            <Button
+              variant={showCreateForm ? 'outline' : 'primary'}
+              size="sm"
+              leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+              aria-expanded={showCreateForm}
+              onClick={() => setShowCreateForm((prev) => !prev)}
+            >
+              {showCreateForm ? 'Close form' : 'New requirement'}
+            </Button>
+          ) : undefined
         }
       />
 
@@ -352,73 +368,96 @@ export function RequirementsPage() {
         </section>
       )}
 
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-[#14221d]">Your buyer requirements</h2>
-          {requirementsQuery.data && (
-            <span className="text-xs font-medium text-[#5f7068] tabular-nums">
-              {requirementsQuery.data.items.length} saved
-            </span>
-          )}
-        </div>
-        {matchMutation.isError && <ErrorAlert error={matchMutation.error} />}
-        {requirementsQuery.isLoading && (
-          <LoadingState variant="cards" label="Loading requirements…" />
-        )}
-        {requirementsQuery.isError && (
-          <ErrorAlert
-            error={requirementsQuery.error}
-            onRetry={() => void requirementsQuery.refetch()}
-          />
-        )}
-        {requirementsQuery.data && requirementsQuery.data.items.length === 0 && (
-          <EmptyState
-            title="No buyer requirements saved yet"
-            description="Create a buyer requirement to calculate ranked compatibility matches."
-            action={
-              <Button variant="primary" size="sm" onClick={() => setShowCreateForm(true)}>
-                New requirement
-              </Button>
-            }
-          />
-        )}
-        {requirementsQuery.data && requirementsQuery.data.items.length > 0 && (
-          <div className="grid gap-4 md:grid-cols-2">
-            {requirementsQuery.data.items.map((req) => (
-              <article key={req.requirement_id} className="rv-card p-5 space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-base font-semibold text-[#14221d]">
-                      {req.intended_application}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[#5f7068]">
-                      <span className="font-mono">{req.category_code}</span> ·{' '}
-                      <span className="tabular-nums">
-                        {req.required_quantity} {req.quantity_unit}
-                      </span>
-                    </p>
-                  </div>
-                  <TrustBadge
-                    variant={req.status === 'ACTIVE' ? 'ACTIVE' : 'PENDING_VERIFICATION'}
-                    customLabel={req.status}
-                  />
-                </div>
-                <div className="flex justify-end border-t border-[#eef1ee] pt-3">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    leftIcon={<GitCompare className="h-3.5 w-3.5" aria-hidden="true" />}
-                    disabled={matchMutation.isPending}
-                    onClick={() => matchMutation.mutate(req.requirement_id)}
-                  >
-                    Calculate matches
-                  </Button>
-                </div>
-              </article>
-            ))}
+      {isForbidden ? (
+        <AccessRestrictedNotice
+          title="Buyer membership required for requirements &amp; matching"
+          description="Creating requirements and calculating candidate matches are restricted to approved Buyer or Hybrid organisations. Your current account does not hold an active Buyer membership."
+          actions={
+            <>
+              <Link
+                to="/onboarding"
+                className="rv-btn inline-flex min-h-9 items-center rounded-md bg-[#164e36] px-4 py-2 text-xs font-medium text-white hover:bg-[#0f3b28]"
+              >
+                Manage organisations
+              </Link>
+              <Link
+                to="/materials"
+                className="rv-btn inline-flex min-h-9 items-center rounded-md border border-[#c7d1ca] bg-white px-4 py-2 text-xs font-medium text-[#14221d] hover:bg-[#f1f4f1]"
+              >
+                Browse material catalog
+              </Link>
+            </>
+          }
+        />
+      ) : (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-[#14221d]">Your buyer requirements</h2>
+            {requirementsQuery.data && (
+              <span className="text-xs font-medium text-[#5f7068] tabular-nums">
+                {requirementsQuery.data.items.length} saved
+              </span>
+            )}
           </div>
-        )}
-      </section>
+          {matchMutation.isError && <ErrorAlert error={matchMutation.error} />}
+          {requirementsQuery.isLoading && (
+            <LoadingState variant="cards" label="Loading requirements…" />
+          )}
+          {requirementsQuery.isError && (
+            <ErrorAlert
+              error={requirementsQuery.error}
+              onRetry={() => void requirementsQuery.refetch()}
+            />
+          )}
+          {requirementsQuery.data && requirementsQuery.data.items.length === 0 && (
+            <EmptyState
+              title="No buyer requirements saved yet"
+              description="Create a buyer requirement to calculate ranked compatibility matches."
+              action={
+                <Button variant="primary" size="sm" onClick={() => setShowCreateForm(true)}>
+                  New requirement
+                </Button>
+              }
+            />
+          )}
+          {requirementsQuery.data && requirementsQuery.data.items.length > 0 && (
+            <div className="grid gap-4 md:grid-cols-2">
+              {requirementsQuery.data.items.map((req) => (
+                <article key={req.requirement_id} className="rv-card p-5 space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-base font-semibold text-[#14221d]">
+                        {req.intended_application}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#5f7068]">
+                        <span>{formatCodeLabel(req.category_code)}</span> ·{' '}
+                        <span className="tabular-nums">
+                          {req.required_quantity} {req.quantity_unit}
+                        </span>
+                      </p>
+                    </div>
+                    <TrustBadge
+                      variant={req.status === 'ACTIVE' ? 'ACTIVE' : 'PENDING_VERIFICATION'}
+                      customLabel={formatCodeLabel(req.status)}
+                    />
+                  </div>
+                  <div className="flex justify-end border-t border-[#eef1ee] pt-3">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      leftIcon={<GitCompare className="h-3.5 w-3.5" aria-hidden="true" />}
+                      disabled={matchMutation.isPending}
+                      onClick={() => matchMutation.mutate(req.requirement_id)}
+                    >
+                      Calculate matches
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {selectedReqId && (
         <section className="rv-panel-reveal space-y-4">
