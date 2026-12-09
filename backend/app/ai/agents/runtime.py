@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import logging
+import operator
 import os
 import time
-from typing import Protocol
+import types as pytypes
+from typing import Any, Protocol, Union, get_args, get_origin
 from uuid import UUID, uuid4
 
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from app.ai.exceptions import AIProviderConfigurationError, AIProviderTimeoutError
 from app.core.config import settings
@@ -37,6 +40,56 @@ class AgentTextRunner(Protocol):
     ) -> str: ...
 
 
+def _rewrite_gemini_annotation(annotation: Any) -> Any:
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return _to_gemini_response_schema(annotation)
+    origin = get_origin(annotation)
+    if origin is None:
+        return annotation
+    args = get_args(annotation)
+    if not args:
+        return annotation
+    mapped = tuple(_rewrite_gemini_annotation(arg) for arg in args)
+    if origin in (Union, pytypes.UnionType):
+        return functools.reduce(operator.or_, mapped)
+    if origin is list:
+        return list[mapped[0]]  # type: ignore[valid-type]
+    if origin is dict and len(mapped) == 2:
+        return dict[mapped[0], mapped[1]]  # type: ignore[valid-type]
+    if origin is tuple:
+        return tuple[mapped]  # type: ignore[valid-type]
+    return annotation
+
+
+@functools.lru_cache(maxsize=32)
+def _to_gemini_response_schema(model_cls: type[BaseModel]) -> type[BaseModel]:
+    """Build a mirrored Pydantic schema without extra='forbid' for Gemini response_schema."""
+    if model_cls.model_config.get("extra") != "forbid" and not any(
+        isinstance(f.annotation, type) and issubclass(f.annotation, BaseModel)
+        for f in model_cls.model_fields.values()
+    ):
+        return model_cls
+
+    fields: dict[str, Any] = {}
+    for field_name, field_info in model_cls.model_fields.items():
+        rewritten = _rewrite_gemini_annotation(field_info.annotation)
+        if field_info.default_factory is not None:
+            fields[field_name] = (
+                rewritten,
+                Field(default_factory=field_info.default_factory),
+            )
+        elif not field_info.is_required():
+            fields[field_name] = (rewritten, Field(default=field_info.default))
+        else:
+            fields[field_name] = (rewritten, ...)
+
+    return create_model(
+        f"{model_cls.__name__}GeminiSchema",
+        __config__=ConfigDict(extra="ignore"),
+        **fields,
+    )
+
+
 def build_llm_agent(
     *,
     name: str,
@@ -50,12 +103,14 @@ def build_llm_agent(
     if not model_name:
         raise AIProviderConfigurationError("GEMINI_MODEL configuration is required")
 
+    gemini_schema = _to_gemini_response_schema(output_schema) if output_schema is not None else None
+
     return LlmAgent(
         name=name,
         model=model_name,
         description=description or name,
         instruction=instruction,
-        output_schema=output_schema,
+        output_schema=gemini_schema,
         output_key=output_key,
     )
 

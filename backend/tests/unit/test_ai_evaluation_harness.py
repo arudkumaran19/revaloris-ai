@@ -237,3 +237,20 @@ def test_eval_uncalibrated_confidence_and_fenced_match_explanation() -> None:
     assert explained.match_id == match_id
     assert float(explained.score) == 81.5
     assert "PROVISIONAL" in explained.explanation
+
+
+def test_adk_agent_response_schemas_omit_additional_properties() -> None:
+    from app.ai.agents.application_agent import build_application_discovery_agent
+    from app.ai.agents.marketplace_agent import build_marketplace_assistant_agent
+    from app.ai.agents.material_agent import build_material_intelligence_agent
+
+    agents = [
+        build_material_intelligence_agent(CATEGORIES),
+        build_application_discovery_agent(),
+        build_marketplace_assistant_agent(),
+    ]
+    for agent in agents:
+        assert agent.output_schema is not None
+        schema_json = json.dumps(agent.output_schema.model_json_schema())
+        assert "additionalProperties" not in schema_json
+        assert "additional_properties" not in schema_json
