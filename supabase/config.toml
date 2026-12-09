@@ -14,3 +14,11 @@ major_version = 17
 [studio]
 enabled = true
 port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
