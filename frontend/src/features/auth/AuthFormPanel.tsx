@@ -13,19 +13,6 @@ import { useAuth } from './authContextStore'
 
 export type AuthMode = 'signin' | 'signup' | 'forgot' | 'recovery'
 
-type OrganisationFocus = 'SUPPLIER' | 'BUYER' | 'LABORATORY' | 'HYBRID'
-
-const ORGANISATION_FOCUSES: Array<{
-  value: OrganisationFocus
-  label: string
-  hint: string
-}> = [
-  { value: 'SUPPLIER', label: 'Supplier', hint: 'Offer by-products' },
-  { value: 'BUYER', label: 'Buyer', hint: 'Source feedstock' },
-  { value: 'LABORATORY', label: 'Laboratory', hint: 'Verify & test' },
-  { value: 'HYBRID', label: 'Hybrid', hint: 'Supply & source' },
-]
-
 function formatAuthError(err: unknown): string {
   const raw = err instanceof Error ? err.message : 'Unable to complete authentication.'
   if (/invalid login credentials/i.test(raw)) {
@@ -65,7 +52,6 @@ export function AuthFormPanel({
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [fullName, setFullName] = useState('')
-  const [orgFocus, setOrgFocus] = useState<OrganisationFocus>('SUPPLIER')
   const [showPassword, setShowPassword] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [confirmationState, setConfirmationState] = useState<{
@@ -147,12 +133,12 @@ export function AuthFormPanel({
 
   const formSubtitle =
     effectiveMode === 'signin'
-      ? 'Access your workspace to manage material listings, buyer requests, and test records.'
+      ? 'Sign in with your work email to manage materials, buyer requirements, or lab tests.'
       : effectiveMode === 'signup'
-        ? 'Register your account, then complete business onboarding after verifying your email.'
+        ? 'Create your account first, then register your supplier, buyer, or laboratory organisation.'
         : effectiveMode === 'forgot'
-          ? 'Enter your registered email address and we will send recovery instructions.'
-          : 'Choose a strong password of at least 8 characters to regain workspace access.'
+          ? 'Enter your registered email address to receive password reset instructions.'
+          : 'Choose a password of at least 8 characters to restore workspace access.'
 
   if (confirmationState) {
     return (
@@ -253,52 +239,23 @@ export function AuthFormPanel({
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate={false}>
         {effectiveMode === 'signup' && (
-          <>
-            <div>
-              <span className="block text-xs font-medium text-[#14221d]">
-                Primary organisation focus
-              </span>
-              <div className="mt-1.5 grid grid-cols-2 gap-2">
-                {ORGANISATION_FOCUSES.map((item) => {
-                  const selected = orgFocus === item.value
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setOrgFocus(item.value)}
-                      className={`rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer ${
-                        selected
-                          ? 'border-[#164e36] bg-[#eaf2ee] text-[#14221d]'
-                          : 'border-[#dce3dd] bg-white text-[#43534c] hover:bg-[#f7f8f6]'
-                      }`}
-                    >
-                      <span className="block text-xs font-semibold">{item.label}</span>
-                      <span className="block text-[11px] text-[#5f7068]">{item.hint}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="auth-fullname" className="block text-xs font-medium text-[#14221d]">
-                Full name
-              </label>
-              <input
-                id="auth-fullname"
-                name="fullName"
-                type="text"
-                required
-                minLength={2}
-                autoComplete="name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Nimal Perera…"
-                className="rv-input mt-1"
-              />
-            </div>
-          </>
+          <div>
+            <label htmlFor="auth-fullname" className="block text-xs font-medium text-[#14221d]">
+              Full name
+            </label>
+            <input
+              id="auth-fullname"
+              name="fullName"
+              type="text"
+              required
+              minLength={2}
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Nimal Perera"
+              className="rv-input mt-1"
+            />
+          </div>
         )}
 
         {(effectiveMode === 'signin' ||
@@ -320,7 +277,7 @@ export function AuthFormPanel({
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@company.com…"
+              placeholder="name@company.com"
               className="rv-input mt-1"
             />
           </div>
@@ -356,7 +313,7 @@ export function AuthFormPanel({
                 }
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters…"
+                placeholder="Minimum 8 characters"
                 className="rv-input pr-10"
               />
               <button
@@ -421,7 +378,7 @@ export function AuthFormPanel({
               aria-describedby={!passwordsMatch ? 'auth-password-mismatch' : undefined}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter password…"
+              placeholder="Re-enter password"
               className="rv-input mt-1"
             />
             {!passwordsMatch && (

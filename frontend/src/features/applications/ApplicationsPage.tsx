@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpenCheck, Search } from 'lucide-react'
-import { useState } from 'react'
+import { BookOpenCheck, ChevronDown, Search } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { formatCodeLabel } from '../../lib/formatters'
 import { useAuth } from '../auth/authContextStore'
 import { fetchMaterialCategories } from '../businesses/businessApi'
 import { fetchApplications } from './applicationsApi'
@@ -15,6 +16,7 @@ export function ApplicationsPage() {
   const [categoryCode, setCategoryCode] = useState('')
   const [materialQuery, setMaterialQuery] = useState('')
   const [includeUnverified, setIncludeUnverified] = useState(false)
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
 
   const categoriesQuery = useQuery({
     queryKey: ['categories', accessToken],
@@ -34,23 +36,38 @@ export function ApplicationsPage() {
     retry: false,
   })
 
+  const uniqueApplications = useMemo(() => {
+    const items = appsQuery.data?.applications ?? []
+    const seen = new Set<string>()
+    return items.filter((item) => {
+      const key = `${item.id}:${item.material}:${item.application}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }, [appsQuery.data])
+
+  function toggleDetails(id: string) {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }))
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Application Discovery' }]}
+        breadcrumbs={[{ label: 'Overview', to: '/' }, { label: 'Applications' }]}
         title="Curated application knowledge"
-        description="Literature-backed application profiles. Unverified drafts are excluded from marketplace discovery."
+        description="Literature-backed recovery routes. Required properties and source citations stay separate from experimental drafts."
         badge={
           appsQuery.data && (
             <span className="rounded-md border border-[#e3e7e3] bg-[#fafbf9] px-2.5 py-0.5 text-xs font-semibold text-[#14221d] tabular-nums">
-              {appsQuery.data.grounded_count} grounded profiles
+              {uniqueApplications.length} grounded profiles
             </span>
           )
         }
       />
 
       <div className="rv-card p-5">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className={`grid gap-4 sm:grid-cols-2 ${isAdmin ? 'lg:grid-cols-3' : ''}`}>
           <div>
             <label htmlFor="app-cat" className="block text-xs font-medium text-[#14221d]">
               Filter by category
@@ -122,71 +139,116 @@ export function ApplicationsPage() {
         </div>
       )}
 
-      {appsQuery.data && appsQuery.data.applications.length === 0 && (
+      {appsQuery.data && uniqueApplications.length === 0 && (
         <EmptyState
           title="No source-verified application profiles found"
           description="Try broadening your category or material filter."
         />
       )}
 
-      {appsQuery.data && appsQuery.data.applications.length > 0 && (
-        <div className="grid gap-5 md:grid-cols-2">
-          {appsQuery.data.applications.map((appItem) => (
-            <article
-              key={appItem.id}
-              className="rv-card rv-interactive-card flex flex-col justify-between p-5 space-y-4"
-            >
+      {uniqueApplications.length > 0 && (
+        <div className={`grid gap-5 ${uniqueApplications.length > 1 ? 'md:grid-cols-2' : 'max-w-2xl'}`}>
+          {uniqueApplications.map((appItem) => {
+            const expanded = Boolean(expandedIds[appItem.id])
+            const detailCount =
+              appItem.processing_requirements.length + appItem.limitations.length
+            return (
+              <article
+                key={appItem.id}
+                className="rv-card rv-interactive-card flex flex-col justify-between p-5 space-y-4"
+              >
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h2 className="text-base font-semibold text-[#14221d]">
+                      <h2 className="text-base font-semibold leading-snug text-[#14221d]">
                         {appItem.material}: {appItem.application}
                       </h2>
-                      <p className="mt-0.5 font-mono text-[11px] text-[#5f7068]">
-                        {appItem.category_code}
+                      <p className="mt-1 text-xs font-medium text-[#5f7068]">
+                        {formatCodeLabel(appItem.category_code)}
                       </p>
                     </div>
-                    <TrustBadge
-                      variant={
-                        appItem.validation_status === 'PENDING_SOURCE_VERIFICATION'
-                          ? 'PENDING_VERIFICATION'
-                          : 'LAB_VERIFIED'
-                      }
-                      customLabel={
-                        appItem.validation_status === 'PENDING_SOURCE_VERIFICATION'
-                          ? 'Pending source verification'
-                          : 'Verified reference'
-                      }
-                    />
+                    <div className="shrink-0">
+                      <TrustBadge
+                        variant={
+                          appItem.validation_status === 'PENDING_SOURCE_VERIFICATION'
+                            ? 'PENDING_VERIFICATION'
+                            : 'LAB_VERIFIED'
+                        }
+                        customLabel={
+                          appItem.validation_status === 'PENDING_SOURCE_VERIFICATION'
+                            ? 'Pending source verification'
+                            : 'Verified reference'
+                        }
+                      />
+                    </div>
                   </div>
 
-                  <div className="space-y-2.5 border-t border-[#eef1ee] pt-3 text-xs text-[#43534c]">
-                    <p>
-                      <span className="font-semibold text-[#14221d]">Required properties:</span>{' '}
-                      {appItem.required_properties.join(', ')}
-                    </p>
-                    <div>
-                      <span className="font-semibold text-[#14221d]">Processing requirements:</span>
-                      <ul className="mt-1 list-disc pl-5 space-y-0.5">
-                        {appItem.processing_requirements.map((reqText, idx) => (
-                          <li key={idx}>{reqText}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div>
-                      <span className="font-semibold text-[#14221d]">Technical limitations:</span>
-                      <ul className="mt-1 list-disc pl-5 space-y-0.5">
-                        {appItem.limitations.map((lim, idx) => (
-                          <li key={idx}>{lim}</li>
-                        ))}
-                      </ul>
+                  <div className="space-y-2 border-t border-[#eef1ee] pt-3">
+                    <p className="text-[11px] font-medium text-[#5f7068]">Required properties</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {appItem.required_properties.map((prop) => (
+                        <span
+                          key={prop}
+                          className="rounded-md border border-[#e3e7e3] bg-[#fafbf9] px-2 py-0.5 text-xs font-medium text-[#14221d]"
+                        >
+                          {formatCodeLabel(prop)}
+                        </span>
+                      ))}
                     </div>
                   </div>
+
+                  {detailCount > 0 && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        aria-expanded={expanded}
+                        onClick={() => toggleDetails(appItem.id)}
+                        className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-[#164e36] hover:underline cursor-pointer"
+                      >
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                            expanded ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {expanded
+                            ? 'Hide processing & limitations'
+                            : `Processing & technical limits (${detailCount})`}
+                        </span>
+                      </button>
+
+                      {expanded && (
+                        <div className="rv-panel-reveal mt-3 space-y-2.5 rounded-lg border border-[#eef1ee] bg-[#fafbf9] p-3.5 text-xs text-[#43534c]">
+                          <div>
+                            <span className="font-semibold text-[#14221d]">
+                              Processing requirements
+                            </span>
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                              {appItem.processing_requirements.map((reqText, idx) => (
+                                <li key={idx}>{reqText}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div>
+                            <span className="font-semibold text-[#14221d]">
+                              Technical limitations
+                            </span>
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                              {appItem.limitations.map((lim, idx) => (
+                                <li key={idx}>{lim}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eef1ee] pt-3 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-medium text-[#164e36]">
-                    <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <BookOpenCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>
                       Sources:{' '}
                       {appItem.source_ids.length > 0 ? appItem.source_ids.join(', ') : 'Pending'}
@@ -196,8 +258,9 @@ export function ApplicationsPage() {
                     <span className="text-[#5f7068] tabular-nums">Dated {appItem.source_date}</span>
                   )}
                 </div>
-            </article>
-          ))}
+              </article>
+            )
+          })}
         </div>
       )}
     </div>

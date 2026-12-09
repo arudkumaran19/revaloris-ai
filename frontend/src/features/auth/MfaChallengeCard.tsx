@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { KeyRound, Leaf, ShieldCheck } from 'lucide-react'
+import { KeyRound, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { BrandMark } from '../../components/BrandMark'
 import { Button } from '../../components/ui/Button'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from './authContextStore'
@@ -88,11 +89,9 @@ export function MfaChallengeCard() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f8f6] px-4 py-12 text-[#14221d]">
-      <div className="mb-6 flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#164e36] text-white">
-          <Leaf className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <span className="text-sm font-semibold tracking-tight text-[#14221d]">
+      <div className="mb-6 flex items-center gap-2.5">
+        <BrandMark className="h-8 w-8 shrink-0" />
+        <span translate="no" className="text-sm font-semibold tracking-tight text-[#14221d]">
           REVALORIS
         </span>
       </div>
