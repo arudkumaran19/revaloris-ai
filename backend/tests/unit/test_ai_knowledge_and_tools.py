@@ -342,3 +342,35 @@ def test_extract_material_attributes_tool_delegates_to_extraction_agent() -> Non
         result = asyncio.run(extract_material_attributes("Clean rice husk batch"))
     mocked_extract.assert_awaited_once()
     assert result == expected
+
+
+def test_db_profiles_do_not_duplicate_curated_json_profiles() -> None:
+    cat = MaterialCategory(code="AGRICULTURAL_BYPRODUCT", label="Agricultural by-product")
+    duplicate_seeded_row = ApplicationProfile(
+        id=uuid4(),
+        category_id=uuid4(),
+        material="Rice husk",
+        application_name="Biomass energy and silica ash recovery",
+        required_properties=["moisture_content", "ash_content", "calorific_value"],
+        processing_requirements=["Controlled boiler combustion"],
+        limitations=["Site-specific characterization required"],
+        source_references=["SRC-IRRI-RH-01"],
+        source_date=None,
+        validation_status=ApplicationValidationStatus.CANDIDATE_WITH_SOURCES.value,
+    )
+    duplicate_seeded_row.category = cat
+
+    db = MagicMock()
+    db.scalars.return_value.all.return_value = [duplicate_seeded_row]
+
+    result = search_application_knowledge(
+        material="Rice husk",
+        category_code="AGRICULTURAL_BYPRODUCT",
+        db=db,
+    )
+    matches = [
+        item
+        for item in result.applications
+        if item.application.lower() == "biomass energy and silica ash recovery"
+    ]
+    assert len(matches) == 1
