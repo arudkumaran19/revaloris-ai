@@ -15,21 +15,21 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#164e36] text-white border border-transparent hover:bg-[#0f3b28] shadow-xs disabled:opacity-55',
+    'bg-[#151916] text-white border border-transparent hover:bg-[#252c27] disabled:opacity-50',
   secondary:
-    'bg-[#eaf2ee] text-[#145338] border border-[#c7ddd0] hover:bg-[#ddebe4] disabled:opacity-55',
+    'bg-[#edf4f0] text-[#144a37] border border-[#c2dacd] hover:bg-[#e1eee6] disabled:opacity-50',
   outline:
-    'bg-white text-[#14221d] border border-[#c7d1ca] hover:bg-[#f1f4f1] hover:border-[#aebbb2] disabled:opacity-55',
+    'bg-white text-[#151916] border border-[#cbc3b5] hover:bg-[#f4f0e8] hover:border-[#b3a896] disabled:opacity-50',
   ghost:
-    'bg-transparent text-[#43534c] border border-transparent hover:bg-[#eef2ee] hover:text-[#14221d] disabled:opacity-50',
+    'bg-transparent text-[#454b46] border border-transparent hover:bg-[#ece7dc] hover:text-[#151916] disabled:opacity-50',
   danger:
-    'bg-[#9f1239] text-white border border-transparent hover:bg-[#881337] shadow-xs disabled:opacity-55',
+    'bg-[#a11c36] text-white border border-transparent hover:bg-[#84152b] disabled:opacity-50',
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-9 px-3 py-1.5 text-xs gap-1.5 rounded-md',
-  md: 'min-h-10 px-4 py-2 text-sm gap-2 rounded-md',
-  lg: 'min-h-11 px-5 py-2.5 text-sm gap-2 rounded-lg',
+  sm: 'min-h-9 px-3 py-1.5 text-xs gap-1.5 rounded-[4px]',
+  md: 'min-h-10 px-4 py-2 text-sm gap-2 rounded-[4px]',
+  lg: 'min-h-11 px-5 py-2.5 text-sm gap-2 rounded-[4px]',
 }
 
 export function Button({
@@ -49,7 +49,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || isLoading}
-      className={`rv-btn inline-flex items-center justify-center font-medium cursor-pointer disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
+      className={`rv-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium cursor-pointer disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...props}
     >
       {isLoading ? (

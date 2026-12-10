@@ -663,6 +663,7 @@ def submit_lab_results(
         sample.status = SampleStatus.TESTED.value
 
     verification_request.status = VerificationRequestStatus.RESULTS_SUBMITTED.value
+    passport.verification_status = VerificationStatus.LAB_VERIFIED.value
     db.add_all([*results, *attributes])
     write_audit_event(
         db,

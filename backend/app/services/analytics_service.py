@@ -111,8 +111,12 @@ def get_dashboard_analytics(db: Session, current_user: User) -> DashboardAnalyti
     completed_stmt = (
         select(
             Exchange.confirmed_quantity,
+            Exchange.quantity_unit,
             Exchange.agreed_price,
+            Exchange.currency,
             BuyerRequirement.conventional_unit_cost,
+            BuyerRequirement.quantity_unit,
+            BuyerRequirement.currency,
         )
         .join(Enquiry, Enquiry.id == Exchange.enquiry_id)
         .join(Match, Match.id == Enquiry.match_id)
@@ -129,12 +133,39 @@ def get_dashboard_analytics(db: Session, current_user: User) -> DashboardAnalyti
     completed_rows = db.execute(completed_stmt).all()
     completed_exchanges = len(completed_rows)
 
+    unit_factors: dict[tuple[str, str], Decimal] = {
+        ("KG", "TONNE"): Decimal("0.001"),
+        ("TONNE", "KG"): Decimal("1000"),
+        ("LITER", "CUBIC_METER"): Decimal("0.001"),
+        ("CUBIC_METER", "LITER"): Decimal("1000"),
+    }
+
     estimated_savings = Decimal("0")
-    for confirmed_qty, agreed_price, conventional_cost in completed_rows:
-        if agreed_price is not None and conventional_cost is not None:
-            unit_diff = Decimal(conventional_cost) - Decimal(agreed_price)
-            if unit_diff > 0:
-                estimated_savings += unit_diff * Decimal(confirmed_qty)
+    for (
+        confirmed_qty,
+        exchange_unit,
+        agreed_price,
+        exchange_currency,
+        conventional_cost,
+        req_unit,
+        req_currency,
+    ) in completed_rows:
+        if agreed_price is None or conventional_cost is None:
+            continue
+        if (exchange_currency or "").upper() != (req_currency or "").upper():
+            continue
+        if exchange_unit == req_unit:
+            normalized_conventional = Decimal(conventional_cost)
+        elif (req_unit, exchange_unit) in unit_factors:
+            # Convert conventional cost per req_unit into cost per exchange_unit
+            # e.g. req_unit=TONNE -> exchange_unit=KG: 1 KG = 0.001 TONNE => divide by 1000
+            normalized_conventional = Decimal(conventional_cost) / unit_factors[(req_unit, exchange_unit)]
+        else:
+            continue
+
+        unit_diff = normalized_conventional - Decimal(agreed_price)
+        if unit_diff > 0:
+            estimated_savings += unit_diff * Decimal(confirmed_qty)
 
     return DashboardAnalyticsResponse(
         listings_count=listings_count,

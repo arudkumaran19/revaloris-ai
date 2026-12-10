@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Search, ShieldCheck } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
-import { MetricCard } from '../../components/EnterprisePrimitives'
 import {
   AccessRestrictedNotice,
   EmptyState,
@@ -13,6 +12,7 @@ import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { StatusBanner } from '../../components/ui/StatusBanner'
 import { useToast } from '../../components/ui/toastStore'
 import { formatCodeLabel } from '../../lib/formatters'
 import { Link } from 'react-router-dom'
@@ -23,10 +23,14 @@ import type {
   LabVerificationStatus,
 } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
+import { fetchMaterialCategories } from '../businesses/businessApi'
 import {
   assignLabToVerificationRequest,
+  createAdminCategory,
   fetchAdminAuditLogs,
   fetchAdminReports,
+  suspendAdminMaterial,
+  updateAdminCategory,
   updateAdminReportStatus,
   verifyBusinessAdmin,
   verifyLabAdmin,
@@ -58,6 +62,12 @@ export function ModerationPage() {
 
   const [assignReqId, setAssignReqId] = useState('')
   const [assignLabId, setAssignLabId] = useState('')
+  const [suspendPassportId, setSuspendPassportId] = useState('')
+  const [suspendReason, setSuspendReason] = useState('')
+  const [newCatCode, setNewCatCode] = useState('')
+  const [newCatLabel, setNewCatLabel] = useState('')
+  const [newCatDesc, setNewCatDesc] = useState('')
+  const [reportResolutionNote, setReportResolutionNote] = useState('')
   const [reportFilterStatus, setReportFilterStatus] = useState<string>('ALL')
   const [reportSearch, setReportSearch] = useState('')
   const [auditSearch, setAuditSearch] = useState('')
@@ -74,6 +84,13 @@ export function ModerationPage() {
   const auditLogsQuery = useQuery({
     queryKey: ['admin', 'audit-logs', accessToken],
     queryFn: () => fetchAdminAuditLogs(accessToken!),
+    enabled: Boolean(accessToken && isAdmin),
+    retry: false,
+  })
+
+  const categoriesQuery = useQuery({
+    queryKey: ['categories', accessToken],
+    queryFn: () => fetchMaterialCategories(accessToken!),
     enabled: Boolean(accessToken && isAdmin),
     retry: false,
   })
@@ -133,6 +150,60 @@ export function ModerationPage() {
     },
   })
 
+  const suspendMaterialMutation = useMutation({
+    mutationFn: () =>
+      suspendAdminMaterial(accessToken!, suspendPassportId.trim(), suspendReason.trim()),
+    onSuccess: async (res) => {
+      const msg = `Material passport ${res.passport_id} updated to ${res.listing_status}.`
+      setBanner(msg)
+      pushToast({ tone: 'success', title: 'Material listing suspended', description: msg })
+      setSuspendPassportId('')
+      setSuspendReason('')
+      setPendingConfirm(null)
+      await queryClient.invalidateQueries({ queryKey: ['materials'] })
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+    onError: (err) => {
+      setPendingConfirm(null)
+      pushToast({
+        tone: 'error',
+        title: 'Material suspension failed',
+        description: err instanceof Error ? err.message : undefined,
+      })
+    },
+  })
+
+  const createCategoryMutation = useMutation({
+    mutationFn: () =>
+      createAdminCategory(accessToken!, {
+        code: newCatCode.trim().toUpperCase(),
+        label: newCatLabel.trim(),
+        description: newCatDesc.trim() || null,
+      }),
+    onSuccess: async (res) => {
+      const msg = `Created taxonomy category ${res.code} (${res.label}).`
+      setBanner(msg)
+      pushToast({ tone: 'success', title: 'Category created', description: msg })
+      setNewCatCode('')
+      setNewCatLabel('')
+      setNewCatDesc('')
+      await queryClient.invalidateQueries({ queryKey: ['categories'] })
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+  })
+
+  const toggleCategoryMutation = useMutation({
+    mutationFn: ({ code, isActive }: { code: string; isActive: boolean }) =>
+      updateAdminCategory(accessToken!, code, { is_active: isActive }),
+    onSuccess: async (res) => {
+      const msg = `Category ${res.code} marked ${res.is_active ? 'active' : 'inactive'}.`
+      setBanner(msg)
+      pushToast({ tone: 'success', title: 'Category updated', description: msg })
+      await queryClient.invalidateQueries({ queryKey: ['categories'] })
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+  })
+
   const resolveReportMutation = useMutation({
     mutationFn: ({
       reportId,
@@ -140,11 +211,18 @@ export function ModerationPage() {
     }: {
       reportId: string
       status: 'UNDER_REVIEW' | 'RESOLVED_ACTION_TAKEN' | 'DISMISSED'
-    }) => updateAdminReportStatus(accessToken!, reportId, status, `Admin action: ${status}`),
+    }) =>
+      updateAdminReportStatus(
+        accessToken!,
+        reportId,
+        status,
+        reportResolutionNote.trim() || `Admin action: ${status}`,
+      ),
     onSuccess: async (res) => {
       const msg = `Report ${res.report_id} transitioned to ${res.status}.`
       setBanner(msg)
       pushToast({ tone: 'success', title: 'Report updated', description: msg })
+      setReportResolutionNote('')
       setPendingConfirm(null)
       await queryClient.invalidateQueries({ queryKey: ['admin', 'reports'] })
       await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
@@ -207,7 +285,7 @@ export function ModerationPage() {
           actions={
             <Link
               to="/"
-              className="rv-btn inline-flex min-h-9 items-center rounded-md bg-[#164e36] px-4 py-2 text-xs font-medium text-white hover:bg-[#0f3b28]"
+              className="rv-btn inline-flex min-h-9 items-center rounded-[4px] bg-[#144a37] px-4 py-2 text-xs font-medium text-white hover:bg-[#0d3627]"
             >
               Return to overview
             </Link>
@@ -252,21 +330,37 @@ export function ModerationPage() {
     assignLabMutation.mutate()
   }
 
+  function handleSuspendSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setPendingConfirm({
+      title: 'Suspend material passport?',
+      description: `Passport ${suspendPassportId.trim()} will be removed from public catalog and matching. Audit reason: "${suspendReason.trim()}"`,
+      confirmLabel: 'Suspend listing',
+      tone: 'danger',
+      execute: () => suspendMaterialMutation.mutate(),
+    })
+  }
+
+  function handleCreateCategorySubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    createCategoryMutation.mutate()
+  }
+
   const reportColumns: DataTableColumn<AdminReportRecord>[] = [
     {
       key: 'resource',
       header: 'Resource',
       render: (rep) => (
         <div>
-          <span className="font-semibold text-[#14221d]">{rep.resource_type}</span>
-          <p className="mt-0.5 font-mono text-[11px] text-[#5f7068]">{rep.resource_id}</p>
+          <span className="font-semibold text-[#151916]">{rep.resource_type}</span>
+          <p className="mt-0.5 font-mono text-[11px] text-[#696f68]">{rep.resource_id}</p>
         </div>
       ),
     },
     {
       key: 'reason',
       header: 'Reported reason',
-      render: (rep) => <span className="text-[#43534c]">{rep.reason}</span>,
+      render: (rep) => <span className="text-[#454b46]">{rep.reason}</span>,
     },
     {
       key: 'status',
@@ -342,18 +436,18 @@ export function ModerationPage() {
     {
       key: 'timestamp',
       header: 'Timestamp (UTC)',
-      render: (log) => <span className="font-mono text-[#5f7068] tabular-nums">{log.timestamp}</span>,
+      render: (log) => <span className="font-mono text-[#696f68] tabular-nums">{log.timestamp}</span>,
     },
     {
       key: 'action',
       header: 'Action',
-      render: (log) => <span className="font-semibold text-[#14221d]">{log.action}</span>,
+      render: (log) => <span className="font-semibold text-[#151916]">{log.action}</span>,
     },
     {
       key: 'resource',
       header: 'Target resource',
       render: (log) => (
-        <span className="font-mono text-[#5f7068]">
+        <span className="font-mono text-[#696f68]">
           {log.resource_type} {log.resource_id ?? ''}
         </span>
       ),
@@ -369,47 +463,58 @@ export function ModerationPage() {
         badge={<TrustBadge variant="ACTIVE" customLabel="ADMIN aal2" />}
       />
 
-      {banner && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-xl border border-[#b8dac6] bg-[#ecf6f0] p-4 text-xs font-medium text-[#145338]"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#164e36]" aria-hidden="true" />
-          <span>{banner}</span>
-        </div>
-      )}
+      {banner && <StatusBanner tone="success">{banner}</StatusBanner>}
 
       {(reportsQuery.data || auditLogsQuery.data) && (
-        <section aria-label="Governance summary" className="grid gap-4 sm:grid-cols-3">
-          <MetricCard
-            label="Open reports"
-            value={reportStats.open}
-            hint="Awaiting triage or initial review"
-            tone={reportStats.open > 0 ? 'warning' : 'default'}
-          />
-          <MetricCard
-            label="Under review"
-            value={reportStats.review}
-            hint="Active moderation investigations"
-          />
-          <MetricCard
-            label="Audit events"
-            value={auditLogsQuery.data?.items.length ?? 0}
-            hint="Latest immutable governance records"
-            tone="accent"
-          />
+        <section
+          aria-label="Governance summary"
+          className="grid gap-px overflow-hidden rounded-[6px] border border-[#e2dcd1] bg-[#e2dcd1] sm:grid-cols-3"
+        >
+          <div className="bg-white p-5">
+            <p className="text-xs font-medium text-[#696f68]">Open reports</p>
+            <p
+              className={`mt-2 font-display text-2xl font-semibold tracking-[-0.02em] tabular-nums ${
+                reportStats.open > 0 ? 'text-[#8c5412]' : 'text-[#151916]'
+              }`}
+            >
+              {reportStats.open}
+            </p>
+            <p className="mt-1 text-xs text-[#696f68]">Awaiting triage or initial review</p>
+          </div>
+          <div className="bg-white p-5">
+            <p className="text-xs font-medium text-[#696f68]">Under review</p>
+            <p className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[#151916] tabular-nums">
+              {reportStats.review}
+            </p>
+            <p className="mt-1 text-xs text-[#696f68]">Active moderation investigations</p>
+          </div>
+          <div className="bg-white p-5">
+            <p className="text-xs font-medium text-[#696f68]">Audit events</p>
+            <p className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[#144a37] tabular-nums">
+              {auditLogsQuery.data?.items.length ?? 0}
+            </p>
+            <p className="mt-1 text-xs text-[#696f68]">Latest immutable governance records</p>
+          </div>
         </section>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <form onSubmit={handleBizSubmit} className="rv-card p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-[#14221d]">Verify business</h2>
-          </div>
+      <section aria-labelledby="gov-approvals-heading" className="space-y-4">
+        <div className="border-b border-[#e2dcd1] pb-3">
+          <h2
+            id="gov-approvals-heading"
+            className="font-display text-lg font-semibold tracking-[-0.02em] text-[#151916]"
+          >
+            Organisation &amp; laboratory governance
+          </h2>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-3">
+          <form onSubmit={handleBizSubmit} className="rv-card p-5 space-y-3">
+          <h3 className="font-display text-sm font-semibold text-[#151916] border-b border-[#ede8df] pb-2.5">
+            Verify business
+          </h3>
           {verifyBizMutation.isError && <ErrorAlert error={verifyBizMutation.error} />}
           <div>
-            <label htmlFor="mod-biz-id" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="mod-biz-id" className="block text-xs font-medium text-[#151916]">
               Business ID
             </label>
             <input
@@ -423,7 +528,7 @@ export function ModerationPage() {
             />
           </div>
           <div>
-            <label htmlFor="mod-biz-decision" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="mod-biz-decision" className="block text-xs font-medium text-[#151916]">
               Verification decision
             </label>
             <select
@@ -443,7 +548,7 @@ export function ModerationPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="mod-biz-reason" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="mod-biz-reason" className="block text-xs font-medium text-[#151916]">
               Mandatory audit reason
             </label>
             <input
@@ -468,13 +573,12 @@ export function ModerationPage() {
         </form>
 
         <form onSubmit={handleLabSubmit} className="rv-card p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-[#14221d]">Verify lab profile</h2>
-          </div>
+          <h3 className="font-display text-sm font-semibold text-[#151916] border-b border-[#ede8df] pb-2.5">
+            Verify lab profile
+          </h3>
           {verifyLabMutation.isError && <ErrorAlert error={verifyLabMutation.error} />}
           <div>
-            <label htmlFor="mod-lab-id" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="mod-lab-id" className="block text-xs font-medium text-[#151916]">
               Lab profile ID
             </label>
             <input
@@ -488,7 +592,7 @@ export function ModerationPage() {
             />
           </div>
           <div>
-            <label htmlFor="mod-lab-decision" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="mod-lab-decision" className="block text-xs font-medium text-[#151916]">
               Accreditation status
             </label>
             <select
@@ -507,7 +611,7 @@ export function ModerationPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="mod-lab-reason" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="mod-lab-reason" className="block text-xs font-medium text-[#151916]">
               Accreditation review note
             </label>
             <input
@@ -532,13 +636,12 @@ export function ModerationPage() {
         </form>
 
         <form onSubmit={handleAssignSubmit} className="rv-card p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-[#14221d]">Assign verification request</h2>
-          </div>
+          <h3 className="font-display text-sm font-semibold text-[#151916] border-b border-[#ede8df] pb-2.5">
+            Assign verification request
+          </h3>
           {assignLabMutation.isError && <ErrorAlert error={assignLabMutation.error} />}
           <div>
-            <label htmlFor="mod-assign-req" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="mod-assign-req" className="block text-xs font-medium text-[#151916]">
               Verification request ID
             </label>
             <input
@@ -552,7 +655,7 @@ export function ModerationPage() {
             />
           </div>
           <div>
-            <label htmlFor="mod-assign-lab" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="mod-assign-lab" className="block text-xs font-medium text-[#151916]">
               Approved lab ID
             </label>
             <input
@@ -575,18 +678,167 @@ export function ModerationPage() {
             Assign laboratory
           </Button>
         </form>
-      </div>
+        </div>
+      </section>
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-[#14221d]">Moderation reports</h2>
+      <section aria-labelledby="gov-catalog-heading" className="space-y-4">
+        <div className="border-b border-[#e2dcd1] pb-3">
+          <h2
+            id="gov-catalog-heading"
+            className="font-display text-lg font-semibold tracking-[-0.02em] text-[#151916]"
+          >
+            Catalog moderation &amp; taxonomy controls
+          </h2>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <form onSubmit={handleSuspendSubmit} className="rv-card p-5 space-y-3">
+          <h3 className="font-display text-sm font-semibold text-[#a11c36] border-b border-[#ede8df] pb-2.5">
+            Suspend material listing
+          </h3>
+          {suspendMaterialMutation.isError && <ErrorAlert error={suspendMaterialMutation.error} />}
+          <div>
+            <label htmlFor="mod-suspend-id" className="block text-xs font-medium text-[#151916]">
+              Material passport ID
+            </label>
+            <input
+              id="mod-suspend-id"
+              type="text"
+              required
+              value={suspendPassportId}
+              onChange={(e) => setSuspendPassportId(e.target.value)}
+              placeholder="Material Passport UUID…"
+              className="rv-input mt-1 font-mono sm:text-xs"
+            />
+          </div>
+          <div>
+            <label htmlFor="mod-suspend-reason" className="block text-xs font-medium text-[#151916]">
+              Mandatory suspension reason
+            </label>
+            <input
+              id="mod-suspend-reason"
+              type="text"
+              required
+              minLength={5}
+              value={suspendReason}
+              onChange={(e) => setSuspendReason(e.target.value)}
+              placeholder="Unverified safety claim or restricted waste stream…"
+              className="rv-input mt-1"
+            />
+          </div>
+          <Button
+            type="submit"
+            variant="danger"
+            size="sm"
+            isLoading={suspendMaterialMutation.isPending}
+          >
+            Suspend listing
+          </Button>
+        </form>
+
+        <section className="rv-card p-5 space-y-4">
+          <h3 className="font-display text-sm font-semibold text-[#151916] border-b border-[#ede8df] pb-2.5">
+            Material taxonomy governance
+          </h3>
+          {createCategoryMutation.isError && <ErrorAlert error={createCategoryMutation.error} />}
+          {toggleCategoryMutation.isError && <ErrorAlert error={toggleCategoryMutation.error} />}
+          <form onSubmit={handleCreateCategorySubmit} className="grid gap-2.5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="mod-cat-code" className="block text-xs font-medium text-[#151916]">
+                Category code
+              </label>
+              <input
+                id="mod-cat-code"
+                type="text"
+                required
+                value={newCatCode}
+                onChange={(e) => setNewCatCode(e.target.value.toUpperCase())}
+                placeholder="TEXTILE_OFFCUTS"
+                className="rv-input mt-1 font-mono sm:text-xs uppercase"
+              />
+            </div>
+            <div>
+              <label htmlFor="mod-cat-label" className="block text-xs font-medium text-[#151916]">
+                Display label
+              </label>
+              <input
+                id="mod-cat-label"
+                type="text"
+                required
+                value={newCatLabel}
+                onChange={(e) => setNewCatLabel(e.target.value)}
+                placeholder="Textile Offcuts"
+                className="rv-input mt-1"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="mod-cat-desc" className="block text-xs font-medium text-[#151916]">
+                Scope note (optional)
+              </label>
+              <input
+                id="mod-cat-desc"
+                type="text"
+                value={newCatDesc}
+                onChange={(e) => setNewCatDesc(e.target.value)}
+                placeholder="Non-hazardous pre-consumer cotton and natural fibre trims"
+                className="rv-input mt-1"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                isLoading={createCategoryMutation.isPending}
+              >
+                Add taxonomy category
+              </Button>
+            </div>
+          </form>
+          {categoriesQuery.data && categoriesQuery.data.categories.length > 0 && (
+            <div className="divide-y divide-[#ede8df] border-t border-[#ede8df] pt-2">
+              {categoriesQuery.data.categories.slice(0, 6).map((cat) => (
+                <div
+                  key={cat.code}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <span className="font-mono font-medium text-[#151916]">{cat.code}</span>{' '}
+                    <span className="text-[#696f68]">({cat.label})</span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={toggleCategoryMutation.isPending}
+                    onClick={() =>
+                      toggleCategoryMutation.mutate({
+                        code: cat.code,
+                        isActive: !cat.is_active,
+                      })
+                    }
+                  >
+                    {cat.is_active ? 'Deactivate' : 'Activate'}
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2dcd1] pb-3">
+          <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#151916]">
+            Moderation reports
+          </h2>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="mod-rep-search" className="sr-only">
               Filter moderation reports
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#5f7068]"
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#696f68]"
                 aria-hidden="true"
               />
               <input
@@ -615,6 +867,19 @@ export function ModerationPage() {
             </select>
           </div>
         </div>
+        <div className="max-w-md">
+          <label htmlFor="mod-rep-note" className="block text-xs font-medium text-[#151916]">
+            Resolution note (applied to next report action, optional)
+          </label>
+          <input
+            id="mod-rep-note"
+            type="text"
+            value={reportResolutionNote}
+            onChange={(e) => setReportResolutionNote(e.target.value)}
+            placeholder="Reviewed supporting lab evidence and supplier declaration…"
+            className="rv-input mt-1 min-h-9 sm:text-xs"
+          />
+        </div>
         {resolveReportMutation.isError && <ErrorAlert error={resolveReportMutation.error} />}
         {reportsQuery.isLoading && (
           <LoadingState variant="table" label="Loading moderation reports…" />
@@ -636,16 +901,18 @@ export function ModerationPage() {
         )}
       </section>
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-[#14221d]">Recent audit log events</h2>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2dcd1] pb-3">
+          <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#151916]">
+            Recent audit log events
+          </h2>
           <div>
             <label htmlFor="mod-audit-search" className="sr-only">
               Filter audit events
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#5f7068]"
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#696f68]"
                 aria-hidden="true"
               />
               <input
@@ -688,6 +955,7 @@ export function ModerationPage() {
         isPending={
           verifyBizMutation.isPending ||
           verifyLabMutation.isPending ||
+          suspendMaterialMutation.isPending ||
           resolveReportMutation.isPending
         }
         onConfirm={() => pendingConfirm?.execute()}

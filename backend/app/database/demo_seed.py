@@ -506,7 +506,16 @@ def seed_demo_data(db: Session, *, prefix: str = "demo") -> DemoSeedSummary:
             required_quantity=Decimal("500"),
             quantity_unit=QuantityUnit.KG.value,
             availability_frequency=AvailabilityFrequency.WEEKLY.value,
-            specifications={"max_moisture_percent": 14},
+            specifications={
+                "required_attributes": [
+                    {
+                        "name": "moisture_content",
+                        "max": 14,
+                        "unit": "PERCENT",
+                        "critical": True,
+                    }
+                ]
+            },
             conventional_unit_cost=Decimal("45.00"),
             budget_per_unit=Decimal("20.00"),
             currency="LKR",
@@ -530,12 +539,12 @@ def seed_demo_data(db: Session, *, prefix: str = "demo") -> DemoSeedSummary:
             requirement_id=requirement.id,
             score=Decimal("84.50"),
             breakdown={
-                "process_compatibility": 26,
-                "quality_compatibility": 22,
-                "quantity_compatibility": 15,
-                "logistics": 7.5,
-                "economics": 10,
-                "supply_consistency": 4,
+                "process_compatibility": 85,
+                "quality_compatibility": 88,
+                "quantity_compatibility": 100,
+                "logistics": 75,
+                "economics": 70,
+                "supply_consistency": 80,
             },
             eligibility_status=MatchEligibilityStatus.ELIGIBLE.value,
             missing_information=[],

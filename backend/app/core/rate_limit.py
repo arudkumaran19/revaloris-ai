@@ -64,6 +64,15 @@ class InMemoryRateLimiter:
         cutoff = now - self._window_seconds
 
         with self._lock:
+            if len(self._buckets) > 1024:
+                stale_keys = [
+                    existing_key
+                    for existing_key, timestamps in self._buckets.items()
+                    if not timestamps or timestamps[-1] <= cutoff
+                ]
+                for stale_key in stale_keys:
+                    del self._buckets[stale_key]
+
             bucket = self._buckets[key]
             while bucket and bucket[0] <= cutoff:
                 bucket.popleft()
@@ -96,7 +105,11 @@ async def enforce_rate_limit(
     api_prefix: str,
 ) -> Response:
     """Enforce sliding-window limits on API routes while keeping health probes exempt."""
-    if not limiter.enabled or not request.url.path.startswith(f"{api_prefix}/"):
+    if (
+        not limiter.enabled
+        or request.method == "OPTIONS"
+        or not request.url.path.startswith(f"{api_prefix}/")
+    ):
         return await call_next(request)
 
     key = resolve_rate_limit_key(request)

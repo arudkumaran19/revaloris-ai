@@ -75,10 +75,6 @@ def _is_active_supplier_owner(db: Session, user_id: UUID, business_id: UUID) -> 
 
 
 def _is_active_buyer(db: Session, user_id: UUID) -> bool:
-    eligible_statuses = {
-        BusinessVerificationStatus.PENDING_VERIFICATION.value,
-        BusinessVerificationStatus.ACTIVE.value,
-    }
     member_id = db.scalar(
         select(BusinessMember.id)
         .join(Business, Business.id == BusinessMember.business_id)
@@ -86,7 +82,7 @@ def _is_active_buyer(db: Session, user_id: UUID) -> bool:
             BusinessMember.user_id == user_id,
             BusinessMember.role == MembershipRole.BUYER.value,
             BusinessMember.status == MembershipStatus.ACTIVE.value,
-            Business.verification_status.in_(eligible_statuses),
+            Business.verification_status == BusinessVerificationStatus.ACTIVE.value,
         )
         .limit(1)
     )
@@ -162,10 +158,18 @@ def upload_material_evidence(
             detail="Material passport not found.",
         )
 
-    if not _is_active_supplier_owner(db, current_user.id, passport.supplier_business_id):
+    is_supplier_owner = _is_active_supplier_owner(db, current_user.id, passport.supplier_business_id)
+    is_assigned_lab_cert_upload = (
+        evidence_type == EvidenceType.LAB_CERTIFICATE
+        and _is_assigned_lab_reviewer(db, current_user.id, passport.id)
+    )
+    if not (is_supplier_owner or is_assigned_lab_cert_upload):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only active supplier members of the owning business may upload evidence.",
+            detail=(
+                "Only active supplier members of the owning business, or an assigned "
+                "approved laboratory uploading a LAB_CERTIFICATE, may upload evidence."
+            ),
         )
 
     if passport.listing_status in {
@@ -257,6 +261,7 @@ def create_evidence_download_url(
     is_assigned_lab = _is_assigned_lab_reviewer(db, current_user.id, passport.id)
     is_published_buyer = (
         passport.listing_status == ListingStatus.PUBLISHED.value
+        and evidence.evidence_type != EvidenceType.BUSINESS_REGISTRATION.value
         and _is_active_buyer(db, current_user.id)
     )
 

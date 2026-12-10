@@ -34,28 +34,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           const isError = item.tone === 'error'
           const isSuccess = item.tone === 'success'
           const toneClasses = isError
-            ? 'border-[#fecdd3] bg-[#fff1f2] text-[#881337]'
+            ? 'border-[#f3c4cd] bg-[#fcf0f2] text-[#881337]'
             : isSuccess
-              ? 'border-[#b8dac6] bg-white text-[#14221d]'
-              : 'border-[#c7d1ca] bg-white text-[#14221d]'
+              ? 'border-[#c2dacd] bg-white text-[#151916]'
+              : 'border-[#cbc3b5] bg-white text-[#151916]'
 
           return (
             <div
               key={item.id}
               role={isError ? 'alert' : 'status'}
-              className={`rv-toast-enter pointer-events-auto flex items-start gap-3 rounded-lg border p-3.5 shadow-md ${toneClasses}`}
+              className={`rv-toast-enter pointer-events-auto flex items-start gap-3 rounded-[6px] border p-3.5 shadow-md ${toneClasses}`}
             >
               {isError ? (
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9f1239]" aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#a11c36]" aria-hidden="true" />
               ) : isSuccess ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#164e36]" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#144a37]" aria-hidden="true" />
               ) : (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#43534c]" aria-hidden="true" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#454b46]" aria-hidden="true" />
               )}
               <div className="min-w-0 flex-1 text-xs">
                 <p className="font-semibold leading-snug">{item.title}</p>
                 {item.description && (
-                  <p className="mt-0.5 text-[#5f7068] leading-relaxed">{item.description}</p>
+                  <p className="mt-0.5 text-[#696f68] leading-relaxed">{item.description}</p>
                 )}
               </div>
               <button
@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 onClick={() => dismissToast(item.id)}
                 aria-label="Dismiss notification"
                 title="Dismiss notification"
-                className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-md text-[#5f7068] hover:bg-black/5 hover:text-[#14221d] cursor-pointer"
+                className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-[4px] text-[#696f68] hover:bg-[#efeae0] hover:text-[#151916] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

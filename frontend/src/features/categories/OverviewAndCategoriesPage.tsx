@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRight, Building2, ChevronDown, Flag, Search } from 'lucide-react'
+import { ArrowRight, ChevronDown, Search } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -12,6 +12,7 @@ import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { StatusBanner } from '../../components/ui/StatusBanner'
 import { useToast } from '../../components/ui/toastStore'
 import type { MaterialCategory, ReportResourceType } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
@@ -22,7 +23,8 @@ import { fetchDashboardAnalytics, fetchImpactAnalytics } from './analyticsApi'
 export function OverviewPage() {
   const { accessToken, profile } = useAuth()
   const { pushToast } = useToast()
-  const roles = new Set(profile?.memberships.map((m) => m.role) ?? [])
+  const activeMemberships = (profile?.memberships ?? []).filter((m) => m.status === 'ACTIVE')
+  const roles = new Set(activeMemberships.map((m) => m.role))
   const isAdmin = profile?.platform_role === 'ADMIN'
   const hasSupplier = roles.has('SUPPLIER')
   const hasBuyer = roles.has('BUYER')
@@ -85,7 +87,7 @@ export function OverviewPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         title="Operational overview"
         description="Pipeline totals, circular volume separation, and organisation status."
@@ -93,13 +95,13 @@ export function OverviewPage() {
           <>
             <Link
               to="/materials"
-              className="rv-btn inline-flex min-h-10 items-center justify-center rounded-md bg-[#164e36] px-4 py-2 text-sm font-medium text-white hover:bg-[#0f3b28]"
+              className="rv-btn inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] bg-[#151916] px-4 py-2 text-sm font-medium text-white hover:bg-[#252c27]"
             >
               Browse marketplace
             </Link>
             <Link
               to="/onboarding"
-              className="rv-btn inline-flex min-h-10 items-center justify-center rounded-md border border-[#c7d1ca] bg-white px-4 py-2 text-sm font-medium text-[#14221d] hover:bg-[#f1f4f1]"
+              className="rv-btn inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] border border-[#cbc3b5] bg-white px-4 py-2 text-sm font-medium text-[#151916] hover:bg-[#f4f0e8]"
             >
               Manage organisations
             </Link>
@@ -107,14 +109,14 @@ export function OverviewPage() {
         }
       />
 
-      {/* Operational KPI Summary */}
+      {/* Unified Architectural KPI Ledger Strip */}
       <section aria-labelledby="dashboard-analytics-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="dashboard-analytics-heading" className="text-lg font-semibold text-[#14221d]">
+            <h2 id="dashboard-analytics-heading" className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">
               Operational summary
             </h2>
-            <p className="text-xs text-[#5f7068]">
+            <p className="text-xs text-[#696f68]">
               Confirmed pipeline totals. Savings estimates exclude open enquiries.
             </p>
           </div>
@@ -131,7 +133,7 @@ export function OverviewPage() {
           />
         )}
         {dashboardQuery.data && (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid divide-y divide-[#e2dcd1] overflow-hidden rounded-[6px] border border-[#e2dcd1] bg-white sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x">
             <MetricCard
               label="Active Listings"
               value={dashboardQuery.data.listings_count}
@@ -167,14 +169,14 @@ export function OverviewPage() {
         )}
       </section>
 
-      {/* Circular Volume & Impact Separation */}
-      <section aria-labelledby="impact-analytics-heading" className="rv-card p-6 space-y-5">
+      {/* Flattened Circular Volume & Impact Separation */}
+      <section aria-labelledby="impact-analytics-heading" className="border-t border-[#e2dcd1] pt-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="impact-analytics-heading" className="text-lg font-semibold text-[#14221d]">
+            <h2 id="impact-analytics-heading" className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">
               Circular volume &amp; impact separation
             </h2>
-            <p className="text-xs text-[#5f7068]">
+            <p className="text-xs text-[#696f68]">
               Separates listed supply, matches, completed exchanges, and attested diversion.
             </p>
           </div>
@@ -192,24 +194,24 @@ export function OverviewPage() {
             const maxVol = Math.max(reg, matched, completed, supported, 1)
             const exchangeRate = reg > 0 ? Math.min(100, Math.round((completed / reg) * 100)) : 0
             return (
-              <div className="grid items-center gap-6 lg:grid-cols-12">
-                <div className="flex items-center gap-4 rounded-xl border border-[#e3e7e3] bg-[#fafbf9] p-4 lg:col-span-5">
-                  <CircularScoreRing score={exchangeRate} label="Rate" size={84} />
+              <div className="grid items-center gap-8 lg:grid-cols-12">
+                <div className="flex items-center gap-5 lg:col-span-5 lg:border-r lg:border-[#e2dcd1] lg:pr-8">
+                  <CircularScoreRing score={exchangeRate} label="Rate" size={76} />
                   <div className="min-w-0 space-y-1">
-                    <p className="text-xs font-medium text-[#5f7068]">Completed exchange volume</p>
-                    <p className="text-xl font-semibold text-[#14221d] tabular-nums">
+                    <p className="text-xs font-medium text-[#696f68]">Completed exchange volume</p>
+                    <p className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#151916] tabular-nums">
                       {completed.toLocaleString()} units
                     </p>
-                    <p className="text-xs text-[#43534c]">
+                    <p className="text-xs text-[#454b46]">
                       Baseline-supported diversion:{' '}
-                      <span className="font-semibold text-[#164e36] tabular-nums">
+                      <span className="font-mono font-medium text-[#144a37] tabular-nums">
                         {supported.toLocaleString()}
                       </span>
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-3 lg:col-span-7">
+                <div className="space-y-3.5 lg:col-span-7">
                   <CompositorBar
                     label="Registered Supply"
                     value={reg}
@@ -242,16 +244,13 @@ export function OverviewPage() {
       </section>
 
       {/* Two-Column Split: Memberships & Workspace Shortcuts */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rv-card p-6 space-y-4 lg:col-span-7">
+      <div className="grid gap-10 border-t border-[#e2dcd1] pt-7 lg:grid-cols-12">
+        <section className="space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
-              <h2 className="text-lg font-semibold text-[#14221d]">
-                Active memberships &amp; status
-              </h2>
-            </div>
-            <Link to="/onboarding" className="text-xs font-medium text-[#164e36] hover:underline">
+            <h2 className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">
+              Active memberships &amp; status
+            </h2>
+            <Link to="/onboarding" className="text-xs font-medium text-[#151916] underline underline-offset-4 hover:text-[#144a37]">
               Manage
             </Link>
           </div>
@@ -264,7 +263,7 @@ export function OverviewPage() {
               action={
                 <Link
                   to="/onboarding"
-                  className="rv-btn inline-flex min-h-9 items-center rounded-md bg-[#164e36] px-4 py-2 text-xs font-medium text-white hover:bg-[#0f3b28]"
+                  className="rv-btn inline-flex min-h-9 items-center rounded-[4px] bg-[#151916] px-4 py-2 text-xs font-medium text-white hover:bg-[#252c27]"
                 >
                   Go to onboarding
                 </Link>
@@ -272,16 +271,16 @@ export function OverviewPage() {
             />
           )}
           {businessesQuery.data && businessesQuery.data.businesses.length > 0 && (
-            <div className="divide-y divide-[#eef1ee]">
+            <div className="divide-y divide-[#ede8df] border-t border-[#ede8df]">
               {businessesQuery.data.businesses.map((biz) => (
                 <div
                   key={biz.business_id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#14221d]">{biz.legal_name}</p>
-                    <p className="text-xs text-[#5f7068]">
-                      {biz.business_roles.join(', ')} · {biz.district}
+                    <p className="truncate text-sm font-semibold text-[#151916]">{biz.legal_name}</p>
+                    <p className="text-xs text-[#696f68]">
+                      {biz.business_roles.join(' · ')} · {biz.district}
                     </p>
                   </div>
                   <TrustBadge
@@ -294,15 +293,15 @@ export function OverviewPage() {
           )}
         </section>
 
-        <section className="rv-card p-6 space-y-3 lg:col-span-5">
-          <h2 className="text-lg font-semibold text-[#14221d]">Next steps</h2>
-          <p className="text-xs leading-relaxed text-[#5f7068]">
+        <section className="space-y-3 lg:col-span-5">
+          <h2 className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">Next steps</h2>
+          <p className="text-xs leading-relaxed text-[#696f68]">
             Continue active workflows across catalog, matching, lab testing, and trade tracking.
           </p>
-          <div className="divide-y divide-[#eef1ee]">
+          <div className="divide-y divide-[#ede8df] border-t border-[#ede8df]">
             <Link
               to="/materials"
-              className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+              className="group flex items-center justify-between gap-2 py-3 text-sm font-medium text-[#151916] hover:text-[#144a37]"
             >
               <span>
                 {hasSupplier && !hasBuyer
@@ -310,32 +309,32 @@ export function OverviewPage() {
                   : 'Browse catalog & material passports'}
               </span>
               <ArrowRight
-                className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                className="h-4 w-4 text-[#696f68] transition-transform duration-150 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </Link>
             {(hasBuyer || isAdmin) && (
               <Link
                 to="/requirements"
-                className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+                className="group flex items-center justify-between gap-2 py-3 text-sm font-medium text-[#151916] hover:text-[#144a37]"
               >
                 <span>Evaluate buyer requirements &amp; matches</span>
                 <ArrowRight
-                  className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="h-4 w-4 text-[#696f68] transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </Link>
             )}
-            {(hasLab || hasSupplier || isAdmin) && (
+            {(hasLab || hasSupplier || hasBuyer || isAdmin) && (
               <Link
                 to="/labs"
-                className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+                className="group flex items-center justify-between gap-2 py-3 text-sm font-medium text-[#151916] hover:text-[#144a37]"
               >
                 <span>
                   {hasLab ? 'Review assigned lab verification queue' : 'Request laboratory testing'}
                 </span>
                 <ArrowRight
-                  className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="h-4 w-4 text-[#696f68] transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </Link>
@@ -343,22 +342,22 @@ export function OverviewPage() {
             {(hasSupplier || hasBuyer || isAdmin) && (
               <Link
                 to="/enquiries"
-                className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+                className="group flex items-center justify-between gap-2 py-3 text-sm font-medium text-[#151916] hover:text-[#144a37]"
               >
                 <span>Track samples &amp; completed exchanges</span>
                 <ArrowRight
-                  className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="h-4 w-4 text-[#696f68] transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </Link>
             )}
             <Link
               to="/value"
-              className="group flex items-center justify-between gap-2 py-2.5 text-sm font-medium text-[#14221d] hover:text-[#164e36]"
+              className="group flex items-center justify-between gap-2 py-3 text-sm font-medium text-[#151916] hover:text-[#144a37]"
             >
               <span>Model circular unit economics</span>
               <ArrowRight
-                className="h-4 w-4 text-[#5f7068] transition-transform duration-150 group-hover:translate-x-0.5"
+                className="h-4 w-4 text-[#696f68] transition-transform duration-150 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </Link>
@@ -367,18 +366,15 @@ export function OverviewPage() {
       </div>
 
       {/* Collapsible Moderation Report Disclosure */}
-      <section aria-labelledby="report-concern-heading" className="rv-card p-6">
+      <section aria-labelledby="report-concern-heading" className="border-t border-[#e2dcd1] pt-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <Flag className="mt-0.5 h-4 w-4 shrink-0 text-[#8c5008]" aria-hidden="true" />
-            <div>
-              <h2 id="report-concern-heading" className="text-lg font-semibold text-[#14221d]">
-                Report a listing or compliance issue
-              </h2>
-              <p className="mt-0.5 text-xs text-[#5f7068]">
-                Flag misleading claims or restricted streams for moderation review.
-              </p>
-            </div>
+          <div>
+            <h2 id="report-concern-heading" className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">
+              Report a listing or compliance issue
+            </h2>
+            <p className="mt-0.5 text-xs text-[#696f68]">
+              Flag misleading claims or restricted streams for moderation review.
+            </p>
           </div>
 
           <Button
@@ -400,20 +396,17 @@ export function OverviewPage() {
         </div>
 
         {reportBanner && (
-          <div
-            role="status"
-            className="mt-4 rounded-lg border border-[#b8dac6] bg-[#ecf6f0] p-3 text-xs text-[#145338]"
-          >
-            {reportBanner}
+          <div className="mt-4">
+            <StatusBanner tone="success">{reportBanner}</StatusBanner>
           </div>
         )}
 
         {reportOpen && (
-          <div className="rv-panel-reveal mt-5 border-t border-[#eef1ee] pt-5 space-y-4">
+          <div className="rv-panel-reveal mt-5 border-t border-[#ede8df] pt-5 space-y-4">
             {reportMutation.isError && <ErrorAlert error={reportMutation.error} />}
             <form onSubmit={handleReportSubmit} className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="rep-type" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="rep-type" className="block text-xs font-medium text-[#151916]">
                   Resource type
                 </label>
                 <select
@@ -428,7 +421,7 @@ export function OverviewPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="rep-id" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="rep-id" className="block text-xs font-medium text-[#151916]">
                   Reference ID
                 </label>
                 <input
@@ -443,7 +436,7 @@ export function OverviewPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="rep-reason" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="rep-reason" className="block text-xs font-medium text-[#151916]">
                   Reason
                 </label>
                 <input
@@ -457,7 +450,7 @@ export function OverviewPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="rep-details" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="rep-details" className="block text-xs font-medium text-[#151916]">
                   Supporting details (optional)
                 </label>
                 <input
@@ -511,13 +504,13 @@ export function CategoriesPage() {
       key: 'code',
       header: 'Category code',
       render: (cat) => (
-        <span className="font-mono font-medium text-[#14221d] whitespace-nowrap">{cat.code}</span>
+        <span className="font-mono font-medium text-[#151916] whitespace-nowrap">{cat.code}</span>
       ),
     },
     {
       key: 'label',
       header: 'Display label',
-      render: (cat) => <span className="text-sm font-medium text-[#14221d]">{cat.label}</span>,
+      render: (cat) => <span className="text-sm font-medium text-[#151916]">{cat.label}</span>,
     },
     {
       key: 'status',
@@ -540,7 +533,7 @@ export function CategoriesPage() {
         actions={
           <div className="relative w-full sm:w-64">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5f7068]"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#696f68]"
               aria-hidden="true"
             />
             <label htmlFor="category-filter" className="sr-only">
@@ -567,7 +560,7 @@ export function CategoriesPage() {
       )}
       {categoriesQuery.data && (
         <div className="space-y-3">
-          <p className="text-xs font-medium text-[#5f7068] tabular-nums">
+          <p className="text-xs font-medium text-[#696f68] tabular-nums">
             Showing {filtered.length} of {categoriesQuery.data.categories.length} registered
             categories
           </p>

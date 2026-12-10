@@ -8,6 +8,7 @@ import type {
   MaterialExtractionRequestPayload,
   MaterialListData,
   MaterialRecord,
+  MaterialUpdatePayload,
   SignedDownloadUrlData,
 } from '../../lib/types'
 
@@ -58,6 +59,17 @@ export function publishMaterialPassport(
   return apiRequest<MaterialRecord>(`/api/v1/materials/${passportId}/publish`, accessToken, {
     method: 'POST',
     body: JSON.stringify({}),
+  })
+}
+
+export function updateMaterialPassport(
+  accessToken: string,
+  passportId: string,
+  payload: MaterialUpdatePayload,
+): Promise<MaterialRecord> {
+  return apiRequest<MaterialRecord>(`/api/v1/materials/${passportId}`, accessToken, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
   })
 }
 

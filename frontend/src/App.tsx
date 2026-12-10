@@ -41,7 +41,7 @@ function AuthenticatedWorkspace() {
 
   if (isSessionLoading) {
     return (
-      <div className="min-h-screen bg-[#f7f8f6] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#fcfbf8] flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           <LoadingState label="Restoring session…" />
         </div>
@@ -55,7 +55,7 @@ function AuthenticatedWorkspace() {
 
   if (isProfileLoading) {
     return (
-      <div className="min-h-screen bg-[#f7f8f6] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#fcfbf8] flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           <LoadingState label="Loading workspace profile…" />
         </div>
@@ -69,13 +69,13 @@ function AuthenticatedWorkspace() {
 
   if (profileError || !profile) {
     return (
-      <div className="min-h-screen bg-[#f7f8f6] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#fcfbf8] flex items-center justify-center p-6">
         <div className="w-full max-w-lg space-y-4">
           <ErrorAlert error={profileError} onRetry={() => void refreshProfile()} />
           <button
             type="button"
             onClick={() => void signOut()}
-            className="text-xs font-medium text-[#164e36] hover:underline cursor-pointer"
+            className="text-xs font-medium text-[#144a37] hover:underline cursor-pointer"
           >
             Sign out and switch account
           </button>

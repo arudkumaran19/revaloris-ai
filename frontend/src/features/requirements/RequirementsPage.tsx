@@ -12,6 +12,7 @@ import {
 import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { StatusBanner } from '../../components/ui/StatusBanner'
 import { useToast } from '../../components/ui/toastStore'
 import { ApiClientError } from '../../lib/api'
 import { formatCodeLabel } from '../../lib/formatters'
@@ -55,6 +56,7 @@ export function RequirementsPage() {
   const [quantityUnit, setQuantityUnit] = useState<QuantityUnit>('KG')
   const [frequency, setFrequency] = useState<AvailabilityFrequency>('WEEKLY')
   const [maxMoisture, setMaxMoisture] = useState('15')
+  const [requireLabMoisture, setRequireLabMoisture] = useState(false)
   const [conventionalCost, setConventionalCost] = useState('')
   const [budgetPerUnit, setBudgetPerUnit] = useState('')
   const [currency, setCurrency] = useState('LKR')
@@ -82,7 +84,15 @@ export function RequirementsPage() {
     mutationFn: () => {
       const specs: Record<string, unknown> = {}
       if (maxMoisture.trim()) {
-        specs.max_moisture_percent = Number(maxMoisture)
+        specs.required_attributes = [
+          {
+            name: 'moisture_content',
+            max: Number(maxMoisture),
+            unit: 'PERCENT',
+            critical: true,
+            ...(requireLabMoisture ? { required_verification_status: 'LAB_VERIFIED' } : {}),
+          },
+        ]
       }
       return createRequirement(accessToken!, {
         category_code: categoryCode,
@@ -166,12 +176,16 @@ export function RequirementsPage() {
 
       {showCreateForm && (
         <section className="rv-card rv-panel-reveal p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-[#14221d]">Create buyer requirement</h2>
+          <div className="border-b border-[#ede8df] pb-3">
+            <h2 className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">
+              Create buyer requirement
+            </h2>
+          </div>
           {createMutation.isError && <ErrorAlert error={createMutation.error} />}
 
           <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="req-cat" className="block text-xs font-medium text-[#14221d]">
+              <label htmlFor="req-cat" className="block text-xs font-medium text-[#151916]">
                 Required category
               </label>
               <select
@@ -193,7 +207,7 @@ export function RequirementsPage() {
             </div>
 
             <div>
-              <label htmlFor="req-app" className="block text-xs font-medium text-[#14221d]">
+              <label htmlFor="req-app" className="block text-xs font-medium text-[#151916]">
                 Intended industrial application
               </label>
               <input
@@ -210,7 +224,7 @@ export function RequirementsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label htmlFor="req-qty" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="req-qty" className="block text-xs font-medium text-[#151916]">
                   Quantity
                 </label>
                 <input
@@ -225,7 +239,7 @@ export function RequirementsPage() {
                 />
               </div>
               <div>
-                <label htmlFor="req-unit" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="req-unit" className="block text-xs font-medium text-[#151916]">
                   Unit
                 </label>
                 <select
@@ -242,7 +256,7 @@ export function RequirementsPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="req-freq" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="req-freq" className="block text-xs font-medium text-[#151916]">
                   Frequency
                 </label>
                 <select
@@ -262,7 +276,7 @@ export function RequirementsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="req-moisture" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="req-moisture" className="block text-xs font-medium text-[#151916]">
                   Max moisture %
                 </label>
                 <input
@@ -277,7 +291,7 @@ export function RequirementsPage() {
                 />
               </div>
               <div>
-                <label htmlFor="req-district" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="req-district" className="block text-xs font-medium text-[#151916]">
                   Preferred district
                 </label>
                 <input
@@ -289,11 +303,20 @@ export function RequirementsPage() {
                   className="rv-input mt-1"
                 />
               </div>
+              <label className="sm:col-span-2 inline-flex items-center gap-2 text-xs text-[#454b46] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={requireLabMoisture}
+                  onChange={(e) => setRequireLabMoisture(e.target.checked)}
+                  className="h-4 w-4 accent-[#144a37]"
+                />
+                <span>Require laboratory-verified moisture result (hard verification gate)</span>
+              </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label htmlFor="req-conv" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="req-conv" className="block text-xs font-medium text-[#151916]">
                   Conventional cost
                 </label>
                 <input
@@ -307,7 +330,7 @@ export function RequirementsPage() {
                 />
               </div>
               <div>
-                <label htmlFor="req-budget" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="req-budget" className="block text-xs font-medium text-[#151916]">
                   Budget / unit
                 </label>
                 <input
@@ -321,7 +344,7 @@ export function RequirementsPage() {
                 />
               </div>
               <div>
-                <label htmlFor="req-curr" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="req-curr" className="block text-xs font-medium text-[#151916]">
                   Currency
                 </label>
                 <input
@@ -336,7 +359,7 @@ export function RequirementsPage() {
             </div>
 
             <div>
-              <label htmlFor="req-status" className="block text-xs font-medium text-[#14221d]">
+              <label htmlFor="req-status" className="block text-xs font-medium text-[#151916]">
                 Initial status
               </label>
               <select
@@ -376,13 +399,13 @@ export function RequirementsPage() {
             <>
               <Link
                 to="/onboarding"
-                className="rv-btn inline-flex min-h-9 items-center rounded-md bg-[#164e36] px-4 py-2 text-xs font-medium text-white hover:bg-[#0f3b28]"
+                className="rv-btn inline-flex min-h-9 items-center rounded-[4px] bg-[#144a37] px-4 py-2 text-xs font-medium text-white hover:bg-[#0d3627]"
               >
                 Manage organisations
               </Link>
               <Link
                 to="/materials"
-                className="rv-btn inline-flex min-h-9 items-center rounded-md border border-[#c7d1ca] bg-white px-4 py-2 text-xs font-medium text-[#14221d] hover:bg-[#f1f4f1]"
+                className="rv-btn inline-flex min-h-9 items-center rounded-[4px] border border-[#cbc3b5] bg-white px-4 py-2 text-xs font-medium text-[#151916] hover:bg-[#efeae0]"
               >
                 Browse material catalog
               </Link>
@@ -391,10 +414,12 @@ export function RequirementsPage() {
         />
       ) : (
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-[#14221d]">Your buyer requirements</h2>
+          <div className="flex items-center justify-between gap-2 border-b border-[#e2dcd1] pb-3">
+            <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#151916]">
+              Your buyer requirements
+            </h2>
             {requirementsQuery.data && (
-              <span className="text-xs font-medium text-[#5f7068] tabular-nums">
+              <span className="font-mono text-xs text-[#696f68] tabular-nums">
                 {requirementsQuery.data.items.length} saved
               </span>
             )}
@@ -422,38 +447,64 @@ export function RequirementsPage() {
           )}
           {requirementsQuery.data && requirementsQuery.data.items.length > 0 && (
             <div className="grid gap-4 md:grid-cols-2">
-              {requirementsQuery.data.items.map((req) => (
-                <article key={req.requirement_id} className="rv-card p-5 space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="text-base font-semibold text-[#14221d]">
-                        {req.intended_application}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-[#5f7068]">
-                        <span>{formatCodeLabel(req.category_code)}</span> ·{' '}
-                        <span className="tabular-nums">
-                          {req.required_quantity} {req.quantity_unit}
-                        </span>
-                      </p>
+              {requirementsQuery.data.items.map((req) => {
+                const requiredAttrs = Array.isArray(req.specifications?.required_attributes)
+                  ? (req.specifications.required_attributes as Array<{
+                      name?: string
+                      max?: number
+                      min?: number
+                      unit?: string
+                    }>)
+                  : []
+                const moistureSpec = requiredAttrs.find((a) => a.name === 'moisture_content')
+                return (
+                  <article key={req.requirement_id} className="rv-card p-5 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="text-base font-semibold text-[#151916]">
+                          {req.intended_application}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-[#696f68]">
+                          <span>{formatCodeLabel(req.category_code)}</span> ·{' '}
+                          <span className="tabular-nums">
+                            {req.required_quantity} {req.quantity_unit}
+                          </span>
+                          {req.preferred_district ? ` · ${req.preferred_district}` : ''}
+                        </p>
+                      </div>
+                      <TrustBadge
+                        variant={req.status === 'ACTIVE' ? 'ACTIVE' : 'PENDING_VERIFICATION'}
+                        customLabel={formatCodeLabel(req.status)}
+                      />
                     </div>
-                    <TrustBadge
-                      variant={req.status === 'ACTIVE' ? 'ACTIVE' : 'PENDING_VERIFICATION'}
-                      customLabel={formatCodeLabel(req.status)}
-                    />
-                  </div>
-                  <div className="flex justify-end border-t border-[#eef1ee] pt-3">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      leftIcon={<GitCompare className="h-3.5 w-3.5" aria-hidden="true" />}
-                      disabled={matchMutation.isPending}
-                      onClick={() => matchMutation.mutate(req.requirement_id)}
-                    >
-                      Calculate matches
-                    </Button>
-                  </div>
-                </article>
-              ))}
+                    {(req.budget_per_unit !== null || moistureSpec?.max !== undefined) && (
+                      <div className="flex flex-wrap gap-3 text-xs text-[#454b46]">
+                        {req.budget_per_unit !== null && (
+                          <span className="tabular-nums">
+                            Budget: {req.budget_per_unit} {req.currency} / {req.quantity_unit}
+                          </span>
+                        )}
+                        {moistureSpec?.max !== undefined && (
+                          <span className="tabular-nums">
+                            Max moisture: {moistureSpec.max}%
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <div className="flex justify-end border-t border-[#ede8df] pt-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        leftIcon={<GitCompare className="h-3.5 w-3.5" aria-hidden="true" />}
+                        disabled={matchMutation.isPending}
+                        onClick={() => matchMutation.mutate(req.requirement_id)}
+                      >
+                        Calculate matches
+                      </Button>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           )}
         </section>
@@ -461,9 +512,15 @@ export function RequirementsPage() {
 
       {selectedReqId && (
         <section className="rv-panel-reveal space-y-4">
-          <h2 className="text-lg font-semibold text-[#14221d]">
-            Candidate matches ({matchResults.length})
-          </h2>
+          <div className="space-y-3">
+            <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#151916] tabular-nums">
+              Candidate matches ({matchResults.length})
+            </h2>
+            <StatusBanner tone="neutral" role="note">
+              Mandatory safety and verification gates always override weighted compatibility scores.
+              A match is not a completed exchange.
+            </StatusBanner>
+          </div>
           {explainMutation.isError && <ErrorAlert error={explainMutation.error} />}
           {matchResults.length === 0 ? (
             <EmptyState
@@ -483,9 +540,9 @@ export function RequirementsPage() {
                         isProvisional={match.eligibility !== 'ELIGIBLE'}
                       />
                       <div className="min-w-0 space-y-1.5">
-                        <div className="text-xs font-medium text-[#5f7068] tabular-nums">
+                        <div className="text-xs font-medium text-[#696f68] tabular-nums">
                           Deterministic compatibility:{' '}
-                          <span className="font-semibold text-[#14221d]">
+                          <span className="font-semibold text-[#151916]">
                             {Number(match.score).toFixed(2)} / 100
                           </span>
                         </div>
@@ -496,7 +553,7 @@ export function RequirementsPage() {
                       {match.eligibility !== 'INELIGIBLE' && (
                         <Link
                           to={`/enquiries?matchId=${encodeURIComponent(match.match_id)}`}
-                          className="rv-btn inline-flex min-h-9 items-center gap-1.5 rounded-md bg-[#164e36] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#0f3b28]"
+                          className="rv-btn inline-flex min-h-9 items-center gap-1.5 rounded-[4px] bg-[#144a37] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#0d3627]"
                         >
                           <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Create enquiry</span>
@@ -515,7 +572,7 @@ export function RequirementsPage() {
                     </div>
                   </div>
 
-                  <div className="grid gap-3 border-t border-[#eef1ee] pt-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-3 border-t border-[#ede8df] pt-3 sm:grid-cols-2 lg:grid-cols-3">
                     {Object.entries(match.breakdown).map(([dim, val]) => {
                       const weights: Record<string, number> = {
                         process_compatibility: 30,
@@ -525,7 +582,7 @@ export function RequirementsPage() {
                         economics: 15,
                         supply_consistency: 5,
                       }
-                      const maxDim = weights[dim] ?? 30
+                      const weightPct = weights[dim] ?? 10
                       const numericVal = Number(val)
                       const prettyDim = dim.replaceAll('_', ' ')
                       const formattedLabel =
@@ -533,10 +590,10 @@ export function RequirementsPage() {
                       return (
                         <CompositorBar
                           key={dim}
-                          label={`${formattedLabel} (${maxDim}%)`}
+                          label={`${formattedLabel} (${weightPct}% weight)`}
                           value={numericVal}
-                          max={maxDim}
-                          displayValue={numericVal.toFixed(1)}
+                          max={100}
+                          displayValue={`${numericVal.toFixed(1)} / 100`}
                           tone={match.eligibility === 'ELIGIBLE' ? 'primary' : 'warning'}
                         />
                       )
@@ -544,17 +601,15 @@ export function RequirementsPage() {
                   </div>
 
                   {match.missing_information.length > 0 && (
-                    <div className="rounded-lg border border-[#f0d2a2] bg-[#fef7ec] p-3 text-xs text-[#8c5008] break-words">
+                    <StatusBanner tone="warning" role="note">
                       <span className="font-semibold">Missing evidence / info:</span>{' '}
                       {match.missing_information.join(', ')}
-                    </div>
+                    </StatusBanner>
                   )}
 
                   {match.explanation && (
-                    <div className="rv-panel-reveal rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-3.5 text-xs leading-relaxed text-[#43534c]">
-                      <p className="mb-1 font-semibold text-[#14221d]">
-                        AI explanation (read-only)
-                      </p>
+                    <div className="rv-panel-reveal border-l-2 border-[#144a37] pl-3.5 text-xs leading-relaxed text-[#454b46]">
+                      <p className="mb-1 font-medium text-[#151916]">AI explanation (read-only)</p>
                       <p>{match.explanation}</p>
                     </div>
                   )}

@@ -19,7 +19,7 @@ export function TabBar<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="inline-flex flex-wrap gap-1 rounded-lg border border-[#e3e7e3] bg-white p-1"
+      className="inline-flex max-w-full flex-wrap gap-1 rounded-[4px] bg-[#efeae0] p-1"
     >
       {tabs.map((tab) => {
         const isActive = tab.id === activeTab
@@ -30,19 +30,15 @@ export function TabBar<T extends string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[3px] px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               isActive
-                ? 'bg-[#164e36] text-white'
-                : 'bg-transparent text-[#43534c] hover:bg-[#f1f4f1] hover:text-[#14221d]'
+                ? 'border border-[#d8d0c3] bg-white text-[#151916]'
+                : 'border border-transparent bg-transparent text-[#454b46] hover:text-[#151916]'
             }`}
           >
             <span>{tab.label}</span>
             {tab.count !== undefined && (
-              <span
-                className={`rounded px-1.5 py-0.5 text-[11px] tabular-nums ${
-                  isActive ? 'bg-white/15 text-white' : 'bg-[#f1f4f1] text-[#5f7068]'
-                }`}
-              >
+              <span className="font-mono text-[11px] text-[#696f68] tabular-nums">
                 {tab.count}
               </span>
             )}

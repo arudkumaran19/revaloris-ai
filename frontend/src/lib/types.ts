@@ -209,6 +209,22 @@ export interface MaterialCreatePayload {
   attributes?: MaterialAttributeCreatePayload[]
 }
 
+export interface MaterialUpdatePayload {
+  material_name?: string
+  category_code?: string
+  source_process?: string
+  description?: string
+  quantity?: number
+  unit?: QuantityUnit
+  availability_frequency?: AvailabilityFrequency
+  location?: string
+  district?: string
+  storage_conditions?: string | null
+  contamination_notes?: string | null
+  unit_price?: number | null
+  price_currency?: string | null
+}
+
 export interface MaterialCreateResult {
   passport_id: string
   listing_status: ListingStatus

@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpenCheck, ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { StatusBanner } from '../../components/ui/StatusBanner'
 import { formatCodeLabel } from '../../lib/formatters'
 import { useAuth } from '../auth/authContextStore'
 import { fetchMaterialCategories } from '../businesses/businessApi'
@@ -59,17 +60,17 @@ export function ApplicationsPage() {
         description="Literature-backed recovery routes. Required properties and source citations stay separate from experimental drafts."
         badge={
           appsQuery.data && (
-            <span className="rounded-md border border-[#e3e7e3] bg-[#fafbf9] px-2.5 py-0.5 text-xs font-semibold text-[#14221d] tabular-nums">
+            <span className="font-mono text-xs font-medium text-[#454b46] tabular-nums">
               {uniqueApplications.length} grounded profiles
             </span>
           )
         }
       />
 
-      <div className="rv-card p-5">
+      <div className="border-b border-[#e2dcd1] pb-5">
         <div className={`grid gap-4 sm:grid-cols-2 ${isAdmin ? 'lg:grid-cols-3' : ''}`}>
           <div>
-            <label htmlFor="app-cat" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="app-cat" className="block text-xs font-medium text-[#151916]">
               Filter by category
             </label>
             <select
@@ -88,12 +89,12 @@ export function ApplicationsPage() {
           </div>
 
           <div>
-            <label htmlFor="app-mat" className="block text-xs font-medium text-[#14221d]">
+            <label htmlFor="app-mat" className="block text-xs font-medium text-[#151916]">
               Material keyword
             </label>
             <div className="relative mt-1">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5f7068]"
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#696f68]"
                 aria-hidden="true"
               />
               <input
@@ -109,12 +110,12 @@ export function ApplicationsPage() {
 
           {isAdmin && (
             <div className="flex items-end pb-1.5">
-              <label className="inline-flex min-h-9 items-center gap-2 text-xs font-medium text-[#14221d] cursor-pointer">
+              <label className="inline-flex min-h-9 items-center gap-2 text-xs font-medium text-[#151916] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={includeUnverified}
                   onChange={(e) => setIncludeUnverified(e.target.checked)}
-                  className="h-4 w-4 accent-[#164e36]"
+                  className="h-4 w-4 accent-[#144a37]"
                 />
                 <span>Include unverified admin drafts</span>
               </label>
@@ -131,12 +132,7 @@ export function ApplicationsPage() {
       )}
 
       {appsQuery.data?.notice && (
-        <div
-          role="status"
-          className="rounded-xl border border-[#f0d2a2] bg-[#fef7ec] px-5 py-3 text-xs font-medium text-[#8c5008]"
-        >
-          {appsQuery.data.notice}
-        </div>
+        <StatusBanner tone="warning">{appsQuery.data.notice}</StatusBanner>
       )}
 
       {appsQuery.data && uniqueApplications.length === 0 && (
@@ -160,10 +156,10 @@ export function ApplicationsPage() {
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h2 className="text-base font-semibold leading-snug text-[#14221d]">
+                      <h2 className="text-base font-semibold leading-snug text-[#151916]">
                         {appItem.material}: {appItem.application}
                       </h2>
-                      <p className="mt-1 text-xs font-medium text-[#5f7068]">
+                      <p className="mt-1 text-xs font-medium text-[#696f68]">
                         {formatCodeLabel(appItem.category_code)}
                       </p>
                     </div>
@@ -183,18 +179,11 @@ export function ApplicationsPage() {
                     </div>
                   </div>
 
-                  <div className="space-y-2 border-t border-[#eef1ee] pt-3">
-                    <p className="text-[11px] font-medium text-[#5f7068]">Required properties</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {appItem.required_properties.map((prop) => (
-                        <span
-                          key={prop}
-                          className="rounded-md border border-[#e3e7e3] bg-[#fafbf9] px-2 py-0.5 text-xs font-medium text-[#14221d]"
-                        >
-                          {formatCodeLabel(prop)}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="space-y-1 border-t border-[#ede8df] pt-3">
+                    <p className="text-xs font-medium text-[#696f68]">Required properties</p>
+                    <p className="text-xs leading-relaxed font-medium text-[#151916]">
+                      {appItem.required_properties.map((prop) => formatCodeLabel(prop)).join(' · ')}
+                    </p>
                   </div>
 
                   {detailCount > 0 && (
@@ -203,7 +192,7 @@ export function ApplicationsPage() {
                         type="button"
                         aria-expanded={expanded}
                         onClick={() => toggleDetails(appItem.id)}
-                        className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-[#164e36] hover:underline cursor-pointer"
+                        className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-[#144a37] hover:underline cursor-pointer"
                       >
                         <ChevronDown
                           className={`h-3.5 w-3.5 transition-transform duration-150 ${
@@ -219,9 +208,9 @@ export function ApplicationsPage() {
                       </button>
 
                       {expanded && (
-                        <div className="rv-panel-reveal mt-3 space-y-2.5 rounded-lg border border-[#eef1ee] bg-[#fafbf9] p-3.5 text-xs text-[#43534c]">
+                        <div className="rv-panel-reveal mt-3 space-y-3 border-l-2 border-[#d8d0c3] pl-3.5 text-xs text-[#454b46]">
                           <div>
-                            <span className="font-semibold text-[#14221d]">
+                            <span className="font-semibold text-[#151916]">
                               Processing requirements
                             </span>
                             <ul className="mt-1 list-disc space-y-0.5 pl-4">
@@ -231,7 +220,7 @@ export function ApplicationsPage() {
                             </ul>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#14221d]">
+                            <span className="font-semibold text-[#151916]">
                               Technical limitations
                             </span>
                             <ul className="mt-1 list-disc space-y-0.5 pl-4">
@@ -246,16 +235,15 @@ export function ApplicationsPage() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eef1ee] pt-3 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-[#164e36]">
-                    <BookOpenCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>
-                      Sources:{' '}
-                      {appItem.source_ids.length > 0 ? appItem.source_ids.join(', ') : 'Pending'}
-                    </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ede8df] pt-3 text-xs">
+                  <span className="font-mono text-[11px] font-medium text-[#144a37]">
+                    Sources:{' '}
+                    {appItem.source_ids.length > 0 ? appItem.source_ids.join(', ') : 'Pending'}
                   </span>
                   {appItem.source_date && (
-                    <span className="text-[#5f7068] tabular-nums">Dated {appItem.source_date}</span>
+                    <span className="font-mono text-[11px] text-[#696f68] tabular-nums">
+                      Dated {appItem.source_date}
+                    </span>
                   )}
                 </div>
               </article>

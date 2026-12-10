@@ -110,32 +110,39 @@ export function ValueCalculatorPage() {
         badge={<TrustBadge variant="ESTIMATE" />}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-[#5f7068]">Sample scenarios:</span>
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#e2dcd1] pb-4">
+        <span className="text-xs font-medium text-[#696f68]">Sample scenarios:</span>
         {VALUE_SCENARIOS.map((scenario) => (
           <button
             key={scenario.label}
             type="button"
             onClick={() => applyScenario(scenario)}
-            className="rounded-md border border-[#d3dbd4] bg-white px-3 py-1.5 text-xs font-medium text-[#14221d] hover:bg-[#eaf2ee] hover:border-[#b8dac6] cursor-pointer"
+            className="rounded-[4px] border border-[#cbc3b5] bg-[#f4f0e8] px-3 py-1.5 text-xs font-medium text-[#151916] transition-colors hover:border-[#151916] hover:bg-white cursor-pointer"
           >
             {scenario.label}
           </button>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         <form onSubmit={handleSubmit} className="rv-card min-w-0 p-6 space-y-5 lg:col-span-6">
-          <h2 className="text-lg font-semibold text-[#14221d]">Cost &amp; yield inputs</h2>
+          <div>
+            <h2 className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">
+              Cost &amp; yield inputs
+            </h2>
+            <p className="mt-0.5 text-xs text-[#696f68]">
+              User-provided commercial assumptions per input unit and usable yield ratio.
+            </p>
+          </div>
           {calcMutation.isError && <ErrorAlert error={calcMutation.error} />}
 
-          <fieldset className="space-y-3 border-t border-[#eef1ee] pt-4">
-            <legend className="text-xs font-semibold text-[#14221d]">
+          <fieldset className="space-y-3 border-t border-[#ede8df] pt-4">
+            <legend className="text-xs font-semibold text-[#151916]">
               Baseline benchmark &amp; functional yield
             </legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="val-conv" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-conv" className="block text-xs font-medium text-[#151916]">
                   Conventional cost / functional unit
                 </label>
                 <input
@@ -151,7 +158,7 @@ export function ValueCalculatorPage() {
               </div>
 
               <div>
-                <label htmlFor="val-yield" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-yield" className="block text-xs font-medium text-[#151916]">
                   Usable yield ratio (0 &lt; Y &le; 1)
                 </label>
                 <input
@@ -168,7 +175,7 @@ export function ValueCalculatorPage() {
               </div>
 
               <div>
-                <label htmlFor="val-unit" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-unit" className="block text-xs font-medium text-[#151916]">
                   Functional unit
                 </label>
                 <select
@@ -186,7 +193,7 @@ export function ValueCalculatorPage() {
               </div>
 
               <div>
-                <label htmlFor="val-curr" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-curr" className="block text-xs font-medium text-[#151916]">
                   Currency (3-letter)
                 </label>
                 <input
@@ -202,13 +209,13 @@ export function ValueCalculatorPage() {
             </div>
           </fieldset>
 
-          <fieldset className="space-y-3 border-t border-[#eef1ee] pt-4">
-            <legend className="text-xs font-semibold text-[#14221d]">
+          <fieldset className="space-y-3 border-t border-[#ede8df] pt-4">
+            <legend className="text-xs font-semibold text-[#151916]">
               Alternative material &amp; qualification costs
             </legend>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label htmlFor="val-mat" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-mat" className="block text-xs font-medium text-[#151916]">
                   Purchase / input unit
                 </label>
                 <input
@@ -224,7 +231,7 @@ export function ValueCalculatorPage() {
               </div>
 
               <div>
-                <label htmlFor="val-proc" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-proc" className="block text-xs font-medium text-[#151916]">
                   Processing / unit
                 </label>
                 <input
@@ -240,7 +247,7 @@ export function ValueCalculatorPage() {
               </div>
 
               <div>
-                <label htmlFor="val-test" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-test" className="block text-xs font-medium text-[#151916]">
                   Lab testing / unit
                 </label>
                 <input
@@ -257,13 +264,13 @@ export function ValueCalculatorPage() {
             </div>
           </fieldset>
 
-          <fieldset className="space-y-3 border-t border-[#eef1ee] pt-4">
-            <legend className="text-xs font-semibold text-[#14221d]">
+          <fieldset className="space-y-3 border-t border-[#ede8df] pt-4">
+            <legend className="text-xs font-semibold text-[#151916]">
               Logistics &amp; site handling
             </legend>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label htmlFor="val-trans" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-trans" className="block text-xs font-medium text-[#151916]">
                   Transport / unit
                 </label>
                 <input
@@ -279,7 +286,7 @@ export function ValueCalculatorPage() {
               </div>
 
               <div>
-                <label htmlFor="val-hand" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-hand" className="block text-xs font-medium text-[#151916]">
                   Handling / unit
                 </label>
                 <input
@@ -295,7 +302,7 @@ export function ValueCalculatorPage() {
               </div>
 
               <div>
-                <label htmlFor="val-stor" className="block text-xs font-medium text-[#14221d]">
+                <label htmlFor="val-stor" className="block text-xs font-medium text-[#151916]">
                   Storage / unit
                 </label>
                 <input
@@ -312,7 +319,7 @@ export function ValueCalculatorPage() {
             </div>
           </fieldset>
 
-          <div className="flex justify-end pt-1">
+          <div className="flex justify-end border-t border-[#ede8df] pt-4">
             <Button
               type="submit"
               variant="primary"
@@ -326,47 +333,72 @@ export function ValueCalculatorPage() {
           </div>
         </form>
 
-        <section className="rv-card min-w-0 p-6 space-y-5 lg:col-span-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-[#14221d]">Estimated economic breakdown</h2>
+        <section className="rv-card min-w-0 p-6 space-y-5 lg:col-span-6 lg:sticky lg:top-20">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#ede8df] pb-4">
+            <div>
+              <h2 className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">
+                Estimated economic breakdown
+              </h2>
+              <p className="mt-0.5 text-xs text-[#696f68]">
+                Calculated outputs based solely on entered assumptions (not audited savings).
+              </p>
+            </div>
             <TrustBadge variant="ESTIMATE" />
           </div>
 
           {!res ? (
-            <div className="rounded-xl border border-dashed border-[#c7d1ca] bg-[#fafbf9] p-6 text-xs leading-relaxed text-[#5f7068]">
-              Select a scenario or enter cost and yield parameters to estimate unit savings.
+            <div className="space-y-4 text-xs leading-relaxed text-[#454b46]">
+              <p>
+                Select a sample scenario or adjust your cost and yield inputs, then run the
+                calculator to inspect yield-normalised unit economics.
+              </p>
+              <dl className="divide-y divide-[#ede8df] border-t border-[#ede8df] text-xs">
+                <div className="py-3">
+                  <dt className="font-semibold text-[#151916]">Yield-normalised formula</dt>
+                  <dd className="mt-1 font-mono text-[11px] text-[#454b46]">
+                    (Material + Transport + Processing + Testing + Handling + Storage) / Yield
+                  </dd>
+                </div>
+                <div className="pt-3">
+                  <dt className="font-semibold text-[#151916]">Reporting boundary</dt>
+                  <dd className="mt-1 text-[#696f68]">
+                    Estimates remain separate from attested exchange totals and never imply verified
+                    carbon savings.
+                  </dd>
+                </div>
+              </dl>
             </div>
           ) : (
-            <div className="rv-panel-reveal space-y-4">
-              <div className="rounded-xl border border-[#b8dac6] bg-[#f7fbf9] p-4">
-                <p className="text-xs font-medium text-[#5f7068]">
+            <div className="rv-panel-reveal space-y-5">
+              <div className="border-l-2 border-[#144a37] pl-4">
+                <p className="text-xs font-medium text-[#696f68]">
                   Estimated net savings per functional {res.unit}
                 </p>
-                <p className="mt-1 text-2xl font-semibold text-[#164e36] tabular-nums break-words">
+                <p className="mt-1 font-display text-3xl font-semibold tracking-[-0.025em] text-[#144a37] tabular-nums break-words">
                   {formatMoney(res.estimated_savings_per_functional_unit, res.currency)}
                 </p>
-                <p className="mt-1 text-xs text-[#43534c]">
+                <p className="mt-1.5 text-xs text-[#454b46]">
                   Break-even material price / input {res.unit}:{' '}
-                  <span className="font-semibold text-[#14221d] tabular-nums">
+                  <span className="font-semibold text-[#151916] tabular-nums">
                     {formatMoney(res.break_even_material_price, res.currency)}
                   </span>
                 </p>
               </div>
 
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[#eef1ee] pt-4">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[#ede8df] pt-4">
                 <div className="min-w-0">
-                  <dt className="text-xs font-medium text-[#5f7068]">
+                  <dt className="text-xs font-medium text-[#696f68]">
                     Alternative cost / functional {res.unit}
                   </dt>
-                  <dd className="mt-1 text-xl font-semibold text-[#14221d] tabular-nums break-words">
+                  <dd className="mt-1 text-xl font-semibold text-[#151916] tabular-nums break-words">
                     {formatMoney(res.alternative_cost_per_functional_unit, res.currency)}
                   </dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="text-xs font-medium text-[#5f7068]">
+                  <dt className="text-xs font-medium text-[#696f68]">
                     Conventional cost / functional {res.unit}
                   </dt>
-                  <dd className="mt-1 text-xl font-semibold text-[#14221d] tabular-nums break-words">
+                  <dd className="mt-1 text-xl font-semibold text-[#151916] tabular-nums break-words">
                     {formatMoney(res.conventional_cost_per_functional_unit, res.currency)}
                   </dd>
                 </div>
@@ -377,7 +409,7 @@ export function ValueCalculatorPage() {
                 const alt = Number(res.alternative_cost_per_functional_unit) || 0
                 const maxVal = Math.max(conv, alt, 1)
                 return (
-                  <div className="space-y-3 border-t border-[#eef1ee] pt-4">
+                  <div className="space-y-3 border-t border-[#ede8df] pt-4">
                     <CompositorBar
                       label="Conventional input cost"
                       value={conv}
@@ -401,10 +433,10 @@ export function ValueCalculatorPage() {
                 )
               })()}
 
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#eef1ee] pt-4 text-xs">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#ede8df] pt-4 text-xs">
                 <div className="min-w-0">
-                  <dt className="text-[#5f7068]">Total alternative input unit cost</dt>
-                  <dd className="mt-0.5 font-semibold text-[#14221d] tabular-nums">
+                  <dt className="text-[#696f68]">Total alternative input unit cost</dt>
+                  <dd className="mt-0.5 font-semibold text-[#151916] tabular-nums">
                     {formatMoney(
                       res.calculation_breakdown.total_alternative_cost_per_input_unit,
                       res.currency,
@@ -412,23 +444,23 @@ export function ValueCalculatorPage() {
                   </dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="text-[#5f7068]">Yield ratio</dt>
-                  <dd className="mt-0.5 font-semibold text-[#14221d] tabular-nums">
+                  <dt className="text-[#696f68]">Yield ratio</dt>
+                  <dd className="mt-0.5 font-semibold text-[#151916] tabular-nums">
                     {res.calculation_breakdown.usable_yield_ratio.value}
                   </dd>
                 </div>
               </dl>
 
               {res.calculation_breakdown.break_even_note && (
-                <p className="rounded-lg border border-[#f0d2a2] bg-[#fef7ec] p-3 text-xs leading-relaxed text-[#8c5008] break-words">
+                <p className="border-l-2 border-[#d99326] bg-[#faf3e6] py-2.5 pr-3 pl-3.5 text-xs leading-relaxed text-[#8c5412] break-words">
                   {res.calculation_breakdown.break_even_note}
                 </p>
               )}
 
               {res.missing_assumptions.length > 0 && (
-                <div className="border-t border-[#eef1ee] pt-3">
-                  <p className="text-xs font-semibold text-[#14221d]">Assumptions &amp; caveats</p>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-[#5f7068]">
+                <div className="border-t border-[#ede8df] pt-3">
+                  <p className="text-xs font-semibold text-[#151916]">Assumptions &amp; caveats</p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-[#696f68]">
                     {res.missing_assumptions.map((note, idx) => (
                       <li key={idx}>{note}</li>
                     ))}

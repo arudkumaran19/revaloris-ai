@@ -1214,7 +1214,7 @@ def evaluate_match(
     missing: list[str] = list(knowledge.missing_information)
     missing.extend(gate_missing)
     provisional = material.restricted_classification is None or bool(gate_missing)
-    if provisional:
+    if material.restricted_classification is None:
         missing.append(HAZARD_REFERENCE_MISSING)
     missing.extend(required_evidence.missing_information)
     provisional = provisional or required_evidence.provisional

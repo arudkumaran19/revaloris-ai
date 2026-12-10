@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import { KeyRound, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { BrandMark } from '../../components/BrandMark'
 import { Button } from '../../components/ui/Button'
@@ -88,45 +87,42 @@ export function MfaChallengeCard() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f8f6] px-4 py-12 text-[#14221d]">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f4f0e8] px-4 py-12 text-[#151916]">
       <div className="mb-6 flex items-center gap-2.5">
-        <BrandMark className="h-8 w-8 shrink-0" />
-        <span translate="no" className="text-sm font-semibold tracking-tight text-[#14221d]">
+        <BrandMark className="h-6 w-6 shrink-0" />
+        <span translate="no" className="font-display text-sm font-bold tracking-[0.06em] text-[#151916]">
           REVALORIS
         </span>
       </div>
 
-      <section className="w-full max-w-md space-y-5 rounded-xl border border-[#e3e7e3] bg-white p-7 shadow-sm">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#164e36]">
-          <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          <span>Administrator MFA Required (aal2)</span>
+      <section className="rv-card w-full max-w-md space-y-5 p-7 sm:p-8">
+        <div className="border-b border-[#ede8df] pb-3">
+          <p className="font-mono text-[11px] font-medium text-[#144a37]">
+            Administrator MFA Required (aal2)
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#454b46]">
+            Your administrator account requires multi-factor authentication (
+            <code className="rounded-[3px] bg-[#efeae0] px-1.5 py-0.5 font-mono text-xs text-[#151916]">
+              aal2
+            </code>
+            ) before accessing REVALORIS moderation, audit, or verification APIs.
+          </p>
         </div>
-
-        <p className="text-sm leading-relaxed text-[#43534c]">
-          Your administrator account requires multi-factor authentication (
-          <code className="rounded bg-[#f1f4f1] px-1.5 py-0.5 font-mono text-xs text-[#14221d]">
-            aal2
-          </code>
-          ) before accessing REVALORIS moderation, audit, or verification APIs.
-        </p>
 
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-[#fecdd3] bg-[#fff1f2] p-3 text-xs text-[#881337]"
+            className="rounded-[4px] border border-[#f3c4cd] bg-[#fcf0f2] p-3 text-xs text-[#881337]"
           >
             {error}
           </div>
         )}
 
         {factorsQuery.isLoading ? (
-          <p className="text-xs text-[#5f7068]">Checking enrolled authenticator factors…</p>
+          <p className="text-xs text-[#696f68]">Checking enrolled authenticator factors…</p>
         ) : !activeFactorId ? (
-          <div className="space-y-3 rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-4 text-xs">
-            <div className="flex items-center gap-2 font-medium text-[#14221d]">
-              <KeyRound className="h-4 w-4 text-[#164e36]" aria-hidden="true" />
-              <span>No verified TOTP authenticator found.</span>
-            </div>
+          <div className="space-y-3 border-l-2 border-[#144a37] pl-3.5 text-xs">
+            <p className="font-medium text-[#151916]">No verified TOTP authenticator found.</p>
             <Button
               variant="primary"
               size="sm"
@@ -139,22 +135,24 @@ export function MfaChallengeCard() {
         ) : (
           <form onSubmit={handleVerify} className="space-y-4">
             {secret && (
-              <div className="space-y-1 rounded-lg border border-[#e3e7e3] bg-[#fafbf9] p-3 text-xs">
-                <p className="font-semibold text-[#14221d]">Setup key (add to authenticator app):</p>
-                <p className="break-all font-mono text-[11px] text-[#43534c]">{secret}</p>
-                {qrUri && <p className="break-all text-[11px] text-[#5f7068]">{qrUri}</p>}
+              <div className="space-y-1 border-l-2 border-[#d8d0c3] pl-3.5 text-xs">
+                <p className="font-semibold text-[#151916]">Setup key (add to authenticator app):</p>
+                <p className="break-all font-mono text-[11px] text-[#454b46]">{secret}</p>
+                {qrUri && <p className="break-all text-[11px] text-[#696f68]">{qrUri}</p>}
               </div>
             )}
 
             <div>
-              <label htmlFor="mfa-code" className="block text-xs font-medium text-[#14221d]">
+              <label htmlFor="mfa-code" className="block text-xs font-medium text-[#151916]">
                 6-digit authenticator code
               </label>
               <input
                 id="mfa-code"
                 type="text"
                 inputMode="numeric"
+                autoComplete="one-time-code"
                 pattern="[0-9]{6}"
+                maxLength={6}
                 required
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
@@ -177,11 +175,11 @@ export function MfaChallengeCard() {
           </form>
         )}
 
-        <div className="border-t border-[#eef1ee] pt-3 text-right">
+        <div className="border-t border-[#ede8df] pt-3 text-right">
           <button
             type="button"
             onClick={() => void signOut()}
-            className="text-xs font-medium text-[#5f7068] hover:text-[#14221d] cursor-pointer"
+            className="text-xs font-medium text-[#696f68] hover:text-[#151916] cursor-pointer"
           >
             Sign out
           </button>
