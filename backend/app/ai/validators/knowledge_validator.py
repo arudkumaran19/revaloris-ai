@@ -64,6 +64,14 @@ def _load_db_profiles(db: Session | None) -> tuple[ApplicationProfileRecord, ...
     return tuple(records)
 
 
+def _profile_content_key(profile: ApplicationProfileRecord) -> tuple[str, str, str]:
+    return (
+        profile.category_code.strip().upper(),
+        profile.material.strip().lower(),
+        profile.application.strip().lower(),
+    )
+
+
 def load_curated_knowledge(
     knowledge_dir: Path | None = None,
     *,
@@ -84,8 +92,16 @@ def load_curated_knowledge(
     json_profiles = [ApplicationProfileRecord.model_validate(item) for item in raw_profiles]
     db_profiles = _load_db_profiles(db)
 
-    seen_ids = {p.id for p in json_profiles}
-    merged = json_profiles + [p for p in db_profiles if p.id not in seen_ids]
+    seen_ids: set[str] = set()
+    seen_keys: set[tuple[str, str, str]] = set()
+    merged: list[ApplicationProfileRecord] = []
+    for profile in [*json_profiles, *db_profiles]:
+        content_key = _profile_content_key(profile)
+        if profile.id in seen_ids or content_key in seen_keys:
+            continue
+        seen_ids.add(profile.id)
+        seen_keys.add(content_key)
+        merged.append(profile)
 
     return CuratedKnowledgeBundle(
         categories=categories,
