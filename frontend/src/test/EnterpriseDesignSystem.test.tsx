@@ -90,7 +90,10 @@ describe('Enterprise design system and AuthGate flows', () => {
       target: { value: 'Different123' },
     })
     expect(screen.getByText('Passwords do not match yet.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save new password' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Save new password' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
   })
 
   it('opens centered login and registration surfaces and returns to overview', () => {

@@ -55,5 +55,11 @@ Context: `docs/TESTING_STRATEGY.md` targets automated frontend unit/component te
 Decision: Add `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, and `jsdom` to `frontend/package.json` (`devDependencies` only) and configure `"test": "vitest run"` with `frontend/vitest.config.ts` and `frontend/src/test/*.test.*`.  
 Consequences: Frontend CI runs deterministic component, API-envelope, trust-badge, and MFA/auth UI tests without bundling test packages into production artifacts.
 
+## ADR-010: Adopt Astryx Design System (`@astryxdesign/core` v0.7.23)
+Status: **Accepted & Implemented** (2026-12-13).
+Context: The user requested migrating and enhancing the REVALORIS frontend UI using Astryx (`@astryxdesign/core`, `@astryxdesign/cli`, `@astryxdesign/theme-neutral`, all pinned at `0.7.23`).
+Decision: Install `@astryxdesign/core@0.7.23`, `@astryxdesign/cli@0.7.23`, and `@astryxdesign/theme-neutral@0.7.23` in `frontend/package.json`, wrap the root `<App />` in Astryx `<Theme theme={themes[defaultThemeSlug]}>`, load `@astryxdesign/core/astryx.css`, and back `Button`, `TrustBadge`, `TabBar`, and `StatusBanner` with Astryx Core primitives (`Button`, `Badge`, `TabList`/`Tab`, `Banner`).
+Consequences: All pages and workflows inherit Astryx accessibility contracts, contrast checks, keyboard behavior, and StyleX styling while preserving REVALORIS domain semantics and existing component APIs.
+
 ## Change Process
 New decisions must include context, options, decision, consequences, owner, and date. Dependency additions or version upgrades require a reason recorded here and a successful lock/test run.
