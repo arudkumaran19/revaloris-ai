@@ -50,6 +50,7 @@ Every `/api/v1/*` response uses one of these envelopes:
 |---|---|---|---|---|
 | `GET` | `/categories` | List active material categories | Authenticated user | Resp: `{categories: [{id, code, label, parent_id, is_active}]}` · `401` |
 | `GET` | `/applications` | Search curated application profiles | Authenticated user (query: `category_code?`, `material?`) | Resp: `{applications[]}` (only grounded records with `validation_status` in `CANDIDATE_WITH_SOURCES`, `ESTABLISHED_REFERENCE` and non-empty `source_ids`; ungrounded profiles returned only if explicitly filtered for admin review) · `401`, `422` |
+| `POST` | `/applications/explain` | Summarize source-grounded application profiles using AI | Authenticated user (body: `{category_code?, material?, material_attributes?}`) | Resp: `{discovery, summary, cited_source_ids[]}` (cites only verified `source_ids` from curated records) · `401`, `422`, `502` |
 
 ### Material Passports, AI Extraction & Evidence
 

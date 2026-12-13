@@ -154,6 +154,12 @@ export interface ApplicationDiscoveryData {
   notice: string | null
 }
 
+export interface GroundedApplicationExplanationData {
+  discovery: ApplicationDiscoveryData
+  summary: string
+  cited_source_ids: string[]
+}
+
 export type DecimalLike = number | string
 
 export type RequirementStatus = 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'FULFILLED' | 'ARCHIVED'

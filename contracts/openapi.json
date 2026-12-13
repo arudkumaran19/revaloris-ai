@@ -1119,6 +1119,63 @@
         }
       }
     },
+    "/api/v1/applications/explain": {
+      "post": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Explain Applications",
+        "description": "Summarize strictly source-grounded application profiles citing curated source IDs.",
+        "operationId": "explain_applications_api_v1_applications_explain_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse_GroundedApplicationExplanation_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/requirements": {
       "get": {
         "tags": [
@@ -3261,6 +3318,24 @@
         ],
         "title": "ApiSuccessResponse[ExchangeResponse]"
       },
+      "ApiSuccessResponse_GroundedApplicationExplanation_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/GroundedApplicationExplanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiSuccessResponse[GroundedApplicationExplanation]"
+      },
       "ApiSuccessResponse_ImpactAnalyticsResponse_": {
         "properties": {
           "success": {
@@ -3673,6 +3748,53 @@
         ],
         "title": "ApplicationDiscoveryResponse",
         "description": "Grounded application discovery output returned by AI/API."
+      },
+      "ApplicationExplainRequest": {
+        "properties": {
+          "category_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Code"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          },
+          "material_attributes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Attributes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ApplicationExplainRequest",
+        "description": "Filter inputs for generating a source-grounded AI application summary."
       },
       "ApplicationProfileRecord": {
         "properties": {
@@ -4758,6 +4880,34 @@
           "CANCELLED"
         ],
         "title": "ExchangeStatus"
+      },
+      "GroundedApplicationExplanation": {
+        "properties": {
+          "discovery": {
+            "$ref": "#/components/schemas/ApplicationDiscoveryResponse"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 2500,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "cited_source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cited Source Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "discovery",
+          "summary"
+        ],
+        "title": "GroundedApplicationExplanation",
+        "description": "Validated grounded application discovery response with cited source IDs."
       },
       "HTTPValidationError": {
         "properties": {
