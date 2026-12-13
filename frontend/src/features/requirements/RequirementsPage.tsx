@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, GitCompare, Handshake, Plus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircularScoreRing, CompositorBar } from '../../components/EnterprisePrimitives'
+import { CompositorBar } from '../../components/EnterprisePrimitives'
 import {
   AccessRestrictedNotice,
   EmptyState,
@@ -465,11 +465,11 @@ export function RequirementsPage() {
                           {req.intended_application}
                         </h3>
                         <p className="mt-0.5 text-xs text-[#696f68]">
-                          <span>{formatCodeLabel(req.category_code)}</span> ·{' '}
+                          <span>{formatCodeLabel(req.category_code)}</span>,{' '}
                           <span className="tabular-nums">
                             {req.required_quantity} {req.quantity_unit}
                           </span>
-                          {req.preferred_district ? ` · ${req.preferred_district}` : ''}
+                          {req.preferred_district ? `, ${req.preferred_district}` : ''}
                         </p>
                       </div>
                       <TrustBadge
@@ -532,20 +532,17 @@ export function RequirementsPage() {
               {matchResults.map((match) => (
                 <article key={match.match_id} className="rv-card rv-interactive-card p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 min-w-0">
-                      <CircularScoreRing
-                        score={Number(match.score)}
-                        label="Score"
-                        size={72}
-                        isProvisional={match.eligibility !== 'ELIGIBLE'}
-                      />
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="text-xs font-medium text-[#696f68] tabular-nums">
-                          Deterministic compatibility:{' '}
-                          <span className="font-semibold text-[#151916]">
-                            {Number(match.score).toFixed(2)} / 100
-                          </span>
-                        </div>
+                    <div className="flex flex-wrap items-baseline gap-4 min-w-0">
+                      <div className="flex items-baseline gap-1.5 tabular-nums">
+                        <span className="font-display text-2xl font-semibold tracking-[-0.025em] text-[#151916]">
+                          {Number(match.score).toFixed(2)}
+                        </span>
+                        <span className="text-xs text-[#696f68]">/ 100</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                        <span className="text-xs font-medium text-[#454b46]">
+                          Deterministic compatibility
+                        </span>
                         <TrustBadge variant={match.eligibility} />
                       </div>
                     </div>

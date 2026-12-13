@@ -24,22 +24,22 @@ const STAGE_PRESETS: StageMeta[] = [
   },
   {
     id: 'supply',
-    label: '01. Supply',
-    spec: 'Outer basalt ring · Recurring harvest & mill residue intake',
+    label: 'Supply',
+    spec: 'Outer basalt ring: recurring harvest & mill residue intake',
     camera: [5.4, 2.2, 2.5],
     target: [0, 0.72, 0],
   },
   {
     id: 'verify',
-    label: '02. Lab Verify',
-    spec: 'Borosilicate specimen core · Accredited moisture, ash & custody testing',
+    label: 'Lab Verify',
+    spec: 'Borosilicate specimen core: accredited moisture, ash & custody testing',
     camera: [2.75, 2.15, 3.1],
     target: [0, 1.05, 0],
   },
   {
     id: 'match',
-    label: '03. Match',
-    spec: 'Orbital exchange conduits · Deterministic circular buyer allocation',
+    label: 'Match',
+    spec: 'Orbital exchange conduits: deterministic circular buyer allocation',
     camera: [-3.9, 3.6, 4.1],
     target: [0, 0.8, 0],
   },
@@ -900,7 +900,7 @@ export function CircularExchange3D() {
           showFallback ? 'rounded-[4px] bg-white/92 px-3 py-2 border border-[#e2dcd1]' : ''
         }`}
       >
-        <p className="font-mono text-[11px] font-medium text-[#144a37]">
+        <p className="text-[11px] font-semibold tracking-tight text-[#144a37]">
           Circular Valorisation Model
         </p>
         <p className="text-xs leading-snug text-[#454b46]">{currentStageMeta.spec}</p>
@@ -909,10 +909,10 @@ export function CircularExchange3D() {
       {/* Top-Right Quiet Precision Index */}
       {!showFallback && (
         <div className="pointer-events-none absolute top-3.5 right-4 z-10 hidden text-right sm:block">
-          <p className="font-mono text-[10px] font-medium text-[#151916] tabular-nums">
-            0{currentStageIndex} / 0{STAGE_PRESETS.length}
+          <p className="text-[11px] font-medium text-[#151916] tabular-nums">
+            {currentStageIndex} / {STAGE_PRESETS.length}
           </p>
-          <p className="font-mono text-[10px] text-[#696f68]">Drag to orbit</p>
+          <p className="text-[11px] text-[#696f68]">Drag to orbit</p>
         </div>
       )}
 
@@ -942,7 +942,7 @@ export function CircularExchange3D() {
             type="button"
             onClick={() => setDockCollapsed((prev) => !prev)}
             aria-expanded={!dockCollapsed}
-            className="pointer-events-auto mb-1.5 inline-flex items-center gap-1 rounded-[3px] border border-[#d8d0c3] bg-[#fcfbf8]/95 px-2.5 py-1 font-mono text-[10px] font-medium text-[#454b46] hover:text-[#151916] cursor-pointer"
+            className="pointer-events-auto mb-1.5 inline-flex items-center gap-1 rounded-[3px] border border-[#d8d0c3] bg-[#fcfbf8]/95 px-2.5 py-1 text-[11px] font-medium text-[#454b46] hover:text-[#151916] cursor-pointer"
           >
             {dockCollapsed ? (
               <>
