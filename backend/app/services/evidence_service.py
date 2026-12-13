@@ -158,7 +158,9 @@ def upload_material_evidence(
             detail="Material passport not found.",
         )
 
-    is_supplier_owner = _is_active_supplier_owner(db, current_user.id, passport.supplier_business_id)
+    is_supplier_owner = _is_active_supplier_owner(
+        db, current_user.id, passport.supplier_business_id
+    )
     is_assigned_lab_cert_upload = (
         evidence_type == EvidenceType.LAB_CERTIFICATE
         and _is_assigned_lab_reviewer(db, current_user.id, passport.id)
