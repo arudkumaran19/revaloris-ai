@@ -139,7 +139,11 @@ An exchange starts at `AGREED` and the documented completion operation moves it 
 | `PATCH` | `/admin/categories/{code}` | Update/deactivate material category | Platform `ADMIN` | Req: `{label?, description?, is_active?}` (at least one field) · Resp: category fields · `403`, `404`, `422` |
 | `GET` | `/admin/reports` | List moderation reports | Platform `ADMIN` | Query: `status?` · Resp (in `data`): `{items[], total}` · Report contents are admin-only · `403` |
 | `PATCH` | `/admin/reports/{id}` | Review, resolve, or dismiss report | Platform `ADMIN` | Req: `{status: "UNDER_REVIEW" | "RESOLVED_ACTION_TAKEN" | "DISMISSED", resolution_note}` · Transitions: `OPEN → UNDER_REVIEW → RESOLVED_ACTION_TAKEN | DISMISSED`; terminal states cannot be reopened · `403`, `404`, `409`, `422` |
+| `GET` | `/admin/businesses` | List businesses for verification triage | Platform `ADMIN` | Query: `verification_status?` · Resp: `{items[], total}` · `403`, `422` |
+| `GET` | `/admin/labs` | List lab profiles for accreditation review | Platform `ADMIN` | Query: `verification_status?` · Resp: `{items[], total}` · `403`, `422` |
+| `GET` | `/admin/verification-requests` | List verification requests for lab assignment | Platform `ADMIN` | Query: `status?` · Resp: `{items[], total}` · `403`, `422` |
 | `POST` | `/admin/materials/{id}/suspend` | Suspend misleading/ineligible listing | Platform `ADMIN` | Req: `{reason}` · Only `PUBLISHED` can transition to `SUSPENDED`; blocks new enquiries, audit-logged · Resp: `{passport_id, listing_status}` · `403`, `404`, `409`, `422` |
+| `POST` | `/admin/materials/{id}/restore` | Restore a suspended material listing to `PAUSED` | Platform `ADMIN` | Req: `{reason}` · Only `SUSPENDED` can transition to `PAUSED`; audit-logged · Resp: `{passport_id, listing_status}` · `403`, `404`, `409`, `422` |
 | `POST` | `/admin/verification-requests/{id}/assign` | Assign an unassigned verification request | Platform `ADMIN`; target lab must be `APPROVED` and cover all requested tests | Req: `{lab_id}` · Transitions `REQUESTED` → `ASSIGNED`; Resp: `VerificationRequestResponse` · `403`, `404`, `409`, `422` |
 | `GET` | `/admin/audit-logs` | Read platform audit events | Platform `ADMIN` | Query: `resource_type?`, `organisation_id?`, `page` (default `1`), `page_size` (default `50`, max `100`) · Resp: `{items[], total}` · `403`, `422` |
 

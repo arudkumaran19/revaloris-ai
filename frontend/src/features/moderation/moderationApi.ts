@@ -1,8 +1,11 @@
 import { apiRequest } from '../../lib/api'
 import type {
+  AdminBusinessListData,
   AdminCategoryRecord,
+  AdminLabListData,
   AdminReportListData,
   AdminReportRecord,
+  AdminVerificationRequestListData,
   AuditLogListData,
   BusinessVerificationStatus,
   LabVerificationStatus,
@@ -10,6 +13,7 @@ import type {
   ReportCreateResult,
   ReportStatus,
   VerificationRequestRecord,
+  VerificationRequestStatus,
 } from '../../lib/types'
 
 export function submitModerationReport(
@@ -96,6 +100,44 @@ export function suspendAdminMaterial(
     method: 'POST',
     body: JSON.stringify({ reason }),
   })
+}
+
+export function restoreAdminMaterial(
+  accessToken: string,
+  passportId: string,
+  reason: string,
+): Promise<{ passport_id: string; listing_status: string }> {
+  return apiRequest(`/api/v1/admin/materials/${passportId}/restore`, accessToken, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  })
+}
+
+export function fetchAdminBusinesses(
+  accessToken: string,
+  verificationStatus?: BusinessVerificationStatus,
+): Promise<AdminBusinessListData> {
+  const qs = verificationStatus ? `?verification_status=${verificationStatus}` : ''
+  return apiRequest<AdminBusinessListData>(`/api/v1/admin/businesses${qs}`, accessToken)
+}
+
+export function fetchAdminLabs(
+  accessToken: string,
+  verificationStatus?: LabVerificationStatus,
+): Promise<AdminLabListData> {
+  const qs = verificationStatus ? `?verification_status=${verificationStatus}` : ''
+  return apiRequest<AdminLabListData>(`/api/v1/admin/labs${qs}`, accessToken)
+}
+
+export function fetchAdminVerificationRequests(
+  accessToken: string,
+  status?: VerificationRequestStatus,
+): Promise<AdminVerificationRequestListData> {
+  const qs = status ? `?status=${status}` : ''
+  return apiRequest<AdminVerificationRequestListData>(
+    `/api/v1/admin/verification-requests${qs}`,
+    accessToken,
+  )
 }
 
 export function assignLabToVerificationRequest(

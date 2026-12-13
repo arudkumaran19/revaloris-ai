@@ -28,7 +28,11 @@ import {
   assignLabToVerificationRequest,
   createAdminCategory,
   fetchAdminAuditLogs,
+  fetchAdminBusinesses,
+  fetchAdminLabs,
   fetchAdminReports,
+  fetchAdminVerificationRequests,
+  restoreAdminMaterial,
   suspendAdminMaterial,
   updateAdminCategory,
   updateAdminReportStatus,
@@ -84,6 +88,27 @@ export function ModerationPage() {
   const auditLogsQuery = useQuery({
     queryKey: ['admin', 'audit-logs', accessToken],
     queryFn: () => fetchAdminAuditLogs(accessToken!),
+    enabled: Boolean(accessToken && isAdmin),
+    retry: false,
+  })
+
+  const businessesQueueQuery = useQuery({
+    queryKey: ['admin', 'businesses', accessToken],
+    queryFn: () => fetchAdminBusinesses(accessToken!),
+    enabled: Boolean(accessToken && isAdmin),
+    retry: false,
+  })
+
+  const labsQueueQuery = useQuery({
+    queryKey: ['admin', 'labs', accessToken],
+    queryFn: () => fetchAdminLabs(accessToken!),
+    enabled: Boolean(accessToken && isAdmin),
+    retry: false,
+  })
+
+  const verificationRequestsQueueQuery = useQuery({
+    queryKey: ['admin', 'verification-requests', accessToken],
+    queryFn: () => fetchAdminVerificationRequests(accessToken!),
     enabled: Boolean(accessToken && isAdmin),
     retry: false,
   })
@@ -168,6 +193,27 @@ export function ModerationPage() {
       pushToast({
         tone: 'error',
         title: 'Material suspension failed',
+        description: err instanceof Error ? err.message : undefined,
+      })
+    },
+  })
+
+  const restoreMaterialMutation = useMutation({
+    mutationFn: () =>
+      restoreAdminMaterial(accessToken!, suspendPassportId.trim(), suspendReason.trim()),
+    onSuccess: async (res) => {
+      const msg = `Material passport ${res.passport_id} restored to ${res.listing_status}.`
+      setBanner(msg)
+      pushToast({ tone: 'success', title: 'Material listing restored', description: msg })
+      setSuspendPassportId('')
+      setSuspendReason('')
+      await queryClient.invalidateQueries({ queryKey: ['materials'] })
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+    onError: (err) => {
+      pushToast({
+        tone: 'error',
+        title: 'Material restore failed',
         description: err instanceof Error ? err.message : undefined,
       })
     },
@@ -514,6 +560,26 @@ export function ModerationPage() {
           </h3>
           {verifyBizMutation.isError && <ErrorAlert error={verifyBizMutation.error} />}
           <div>
+            {(businessesQueueQuery.data?.items?.length ?? 0) > 0 && (
+              <div className="mb-2">
+                <label htmlFor="mod-biz-queue" className="block text-[11px] font-medium text-[#696f68]">
+                  Select from business queue
+                </label>
+                <select
+                  id="mod-biz-queue"
+                  value={bizId}
+                  onChange={(e) => setBizId(e.target.value)}
+                  className="rv-input mt-1 text-xs"
+                >
+                  <option value="">Choose organisation…</option>
+                  {businessesQueueQuery.data?.items.map((b) => (
+                    <option key={b.business_id} value={b.business_id}>
+                      {b.legal_name} ({b.verification_status})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <label htmlFor="mod-biz-id" className="block text-xs font-medium text-[#151916]">
               Business ID
             </label>
@@ -578,6 +644,26 @@ export function ModerationPage() {
           </h3>
           {verifyLabMutation.isError && <ErrorAlert error={verifyLabMutation.error} />}
           <div>
+            {(labsQueueQuery.data?.items?.length ?? 0) > 0 && (
+              <div className="mb-2">
+                <label htmlFor="mod-lab-queue" className="block text-[11px] font-medium text-[#696f68]">
+                  Select from lab queue
+                </label>
+                <select
+                  id="mod-lab-queue"
+                  value={labId}
+                  onChange={(e) => setLabId(e.target.value)}
+                  className="rv-input mt-1 text-xs"
+                >
+                  <option value="">Choose lab…</option>
+                  {labsQueueQuery.data?.items.map((l) => (
+                    <option key={l.lab_id} value={l.lab_id}>
+                      {l.legal_name} ({l.verification_status})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <label htmlFor="mod-lab-id" className="block text-xs font-medium text-[#151916]">
               Lab profile ID
             </label>
@@ -641,6 +727,26 @@ export function ModerationPage() {
           </h3>
           {assignLabMutation.isError && <ErrorAlert error={assignLabMutation.error} />}
           <div>
+            {(verificationRequestsQueueQuery.data?.items?.length ?? 0) > 0 && (
+              <div className="mb-2">
+                <label htmlFor="mod-req-queue" className="block text-[11px] font-medium text-[#696f68]">
+                  Select verification request
+                </label>
+                <select
+                  id="mod-req-queue"
+                  value={assignReqId}
+                  onChange={(e) => setAssignReqId(e.target.value)}
+                  className="rv-input mt-1 text-xs"
+                >
+                  <option value="">Choose request…</option>
+                  {verificationRequestsQueueQuery.data?.items.map((vr) => (
+                    <option key={vr.verification_request_id} value={vr.verification_request_id}>
+                      {vr.material_name} ({vr.status})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <label htmlFor="mod-assign-req" className="block text-xs font-medium text-[#151916]">
               Verification request ID
             </label>
@@ -725,14 +831,26 @@ export function ModerationPage() {
               className="rv-input mt-1"
             />
           </div>
-          <Button
-            type="submit"
-            variant="danger"
-            size="sm"
-            isLoading={suspendMaterialMutation.isPending}
-          >
-            Suspend listing
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              variant="danger"
+              size="sm"
+              isLoading={suspendMaterialMutation.isPending}
+            >
+              Suspend listing
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              isLoading={restoreMaterialMutation.isPending}
+              disabled={!suspendPassportId.trim() || suspendReason.trim().length < 5}
+              onClick={() => restoreMaterialMutation.mutate()}
+            >
+              Restore to paused
+            </Button>
+          </div>
         </form>
 
         <section className="rv-card p-5 space-y-4">

@@ -6,7 +6,12 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from app.database.enums import ReportStatus
+from app.database.enums import (
+    BusinessVerificationStatus,
+    LabVerificationStatus,
+    ReportStatus,
+    VerificationRequestStatus,
+)
 from app.database.session import get_db
 from app.models.audit_log import AuditLog
 from app.models.business import Business
@@ -20,8 +25,14 @@ from app.schemas.category import (
 )
 from app.schemas.common import ApiSuccessResponse
 from app.schemas.moderation import (
+    AdminBusinessListResponse,
+    AdminBusinessQueueItem,
+    AdminLabListResponse,
+    AdminLabQueueItem,
     AdminReportListResponse,
     AdminReportResponse,
+    AdminVerificationRequestItem,
+    AdminVerificationRequestListResponse,
     AuditLogListResponse,
     AuditLogResponse,
     BusinessVerificationRequest,
@@ -38,7 +49,11 @@ from app.services.audit_service import list_audit_events
 from app.services.category_service import create_category, update_category
 from app.services.moderation_service import (
     create_report,
+    list_admin_businesses,
+    list_admin_labs,
+    list_admin_verification_requests,
     list_reports,
+    restore_material,
     suspend_material,
     update_report,
     verify_business,
@@ -218,6 +233,126 @@ def suspend_material_listing(
         data=MaterialSuspensionResponse(
             passport_id=material.id,
             listing_status=material.listing_status,
+        )
+    )
+
+
+@router.post(
+    "/admin/materials/{passport_id}/restore",
+    response_model=ApiSuccessResponse[MaterialSuspensionResponse],
+)
+def restore_material_listing(
+    passport_id: UUID,
+    request: MaterialSuspensionRequest,
+    current_user: CurrentUser,
+    db: DatabaseSession,
+) -> ApiSuccessResponse[MaterialSuspensionResponse]:
+    """Restore a suspended material listing back to PAUSED."""
+
+    material: MaterialPassport = restore_material(
+        db,
+        current_user,
+        passport_id,
+        request,
+    )
+    return ApiSuccessResponse(
+        data=MaterialSuspensionResponse(
+            passport_id=material.id,
+            listing_status=material.listing_status,
+        )
+    )
+
+
+@router.get(
+    "/admin/businesses",
+    response_model=ApiSuccessResponse[AdminBusinessListResponse],
+)
+def list_businesses_for_admin(
+    current_user: CurrentUser,
+    db: DatabaseSession,
+    verification_status: BusinessVerificationStatus | None = None,
+) -> ApiSuccessResponse[AdminBusinessListResponse]:
+    """List businesses for platform-admin verification queues."""
+
+    items = list_admin_businesses(db, current_user, verification_status=verification_status)
+    return ApiSuccessResponse(
+        data=AdminBusinessListResponse(
+            items=[
+                AdminBusinessQueueItem(
+                    business_id=b.id,
+                    legal_name=b.legal_name,
+                    business_type=b.business_type,
+                    registration_number=b.registration_number,
+                    district=b.district,
+                    verification_status=b.verification_status,
+                    created_at=b.created_at,
+                )
+                for b in items
+            ],
+            total=len(items),
+        )
+    )
+
+
+@router.get(
+    "/admin/labs",
+    response_model=ApiSuccessResponse[AdminLabListResponse],
+)
+def list_labs_for_admin(
+    current_user: CurrentUser,
+    db: DatabaseSession,
+    verification_status: LabVerificationStatus | None = None,
+) -> ApiSuccessResponse[AdminLabListResponse]:
+    """List laboratory profiles for platform-admin approval queues."""
+
+    items = list_admin_labs(db, current_user, verification_status=verification_status)
+    return ApiSuccessResponse(
+        data=AdminLabListResponse(
+            items=[
+                AdminLabQueueItem(
+                    lab_id=lab.id,
+                    business_id=lab.business_id,
+                    legal_name=lab.business.legal_name if lab.business else str(lab.business_id),
+                    accreditation_reference=lab.accreditation_reference,
+                    verification_status=lab.verification_status,
+                    created_at=lab.created_at,
+                )
+                for lab in items
+            ],
+            total=len(items),
+        )
+    )
+
+
+@router.get(
+    "/admin/verification-requests",
+    response_model=ApiSuccessResponse[AdminVerificationRequestListResponse],
+)
+def list_verification_requests_for_admin(
+    current_user: CurrentUser,
+    db: DatabaseSession,
+    status_filter: Annotated[VerificationRequestStatus | None, Query(alias="status")] = None,
+) -> ApiSuccessResponse[AdminVerificationRequestListResponse]:
+    """List verification requests for platform-admin assignment queues."""
+
+    items = list_admin_verification_requests(db, current_user, status_filter=status_filter)
+    return ApiSuccessResponse(
+        data=AdminVerificationRequestListResponse(
+            items=[
+                AdminVerificationRequestItem(
+                    verification_request_id=vr.id,
+                    passport_id=vr.passport_id,
+                    material_name=(
+                        vr.passport.material_name if vr.passport else str(vr.passport_id)
+                    ),
+                    lab_id=vr.lab_id,
+                    requested_tests=list(vr.requested_tests),
+                    status=vr.status,
+                    created_at=vr.created_at,
+                )
+                for vr in items
+            ],
+            total=len(items),
         )
     )
 
