@@ -865,6 +865,15 @@ def _profile_key(profile: ApplicationProfileFact) -> tuple[str, str, str]:
     )
 
 
+def _material_name_matches_curated(material_name: str, curated_material: str) -> bool:
+    mat_norm = _normalise_text(material_name)
+    for variant in curated_material.split("/"):
+        var_norm = _normalise_text(variant)
+        if var_norm and (var_norm in mat_norm or mat_norm in var_norm):
+            return True
+    return False
+
+
 def _find_application_profile(
     material: MaterialFact,
     requirement: RequirementFact,
@@ -878,6 +887,16 @@ def _find_application_profile(
     matching_profiles = [
         profile for profile in knowledge.profiles if _profile_key(profile) == matching_key
     ]
+    if not matching_profiles:
+        req_cat = _normalise_text(requirement.category_code)
+        req_app = _normalise_text(requirement.intended_application)
+        matching_profiles = [
+            profile
+            for profile in knowledge.profiles
+            if _normalise_text(profile.category_code) == req_cat
+            and _normalise_text(profile.application_name) == req_app
+            and _material_name_matches_curated(material.material_name, profile.material)
+        ]
 
     if not matching_profiles:
         return DimensionResult(

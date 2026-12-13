@@ -16,7 +16,12 @@ from app.ai.exceptions import (
 )
 from app.ai.schemas import MaterialExtractionDraft, MaterialExtractionRequest
 from app.ai.tools.categories import get_material_categories
-from app.database.enums import BusinessVerificationStatus, MembershipRole, MembershipStatus
+from app.database.enums import (
+    BusinessVerificationStatus,
+    MembershipRole,
+    MembershipStatus,
+    PlatformRole,
+)
 from app.database.session import get_db
 from app.models.business import Business
 from app.models.business_member import BusinessMember
@@ -33,6 +38,11 @@ from app.schemas.material import (
     MaterialUpdateRequest,
 )
 from app.security.current_user import CurrentUser
+from app.services.evidence_service import (
+    _is_active_buyer,
+    _is_active_supplier_owner,
+    _is_assigned_lab_reviewer,
+)
 from app.services.material_service import (
     create_material,
     get_material,
@@ -112,7 +122,26 @@ async def extract_material_endpoint(
     return ApiSuccessResponse(data=draft)
 
 
-def _material_response(material: MaterialPassport) -> MaterialResponse:
+def _can_view_listing_evidence(
+    db: Session,
+    current_user: User,
+    material: MaterialPassport,
+) -> bool:
+    """Return True if the caller may inspect evidence metadata for a listing."""
+    if current_user.platform_role == PlatformRole.ADMIN.value:
+        return True
+    if _is_active_supplier_owner(db, current_user.id, material.supplier_business_id):
+        return True
+    if _is_active_buyer(db, current_user.id):
+        return True
+    return _is_assigned_lab_reviewer(db, current_user.id, material.id)
+
+
+def _material_response(
+    material: MaterialPassport,
+    *,
+    include_evidence: bool = True,
+) -> MaterialResponse:
     """Convert ORM models into the public API response schema."""
 
     return MaterialResponse(
@@ -146,17 +175,21 @@ def _material_response(material: MaterialPassport) -> MaterialResponse:
             )
             for attribute in material.attributes
         ],
-        evidence=[
-            MaterialEvidenceResponse(
-                evidence_id=evidence.id,
-                evidence_type=evidence.evidence_type,
-                mime_type=evidence.mime_type,
-                file_size_bytes=evidence.file_size_bytes,
-                issuer=evidence.issuer,
-                created_at=evidence.created_at,
-            )
-            for evidence in material.evidence
-        ],
+        evidence=(
+            [
+                MaterialEvidenceResponse(
+                    evidence_id=evidence.id,
+                    evidence_type=evidence.evidence_type,
+                    mime_type=evidence.mime_type,
+                    file_size_bytes=evidence.file_size_bytes,
+                    issuer=evidence.issuer,
+                    created_at=evidence.created_at,
+                )
+                for evidence in material.evidence
+            ]
+            if include_evidence
+            else []
+        ),
         created_at=material.created_at,
         updated_at=material.updated_at,
     )
@@ -212,7 +245,13 @@ def read_materials(
     )
 
     result = MaterialListResponse(
-        items=[_material_response(material) for material in materials],
+        items=[
+            _material_response(
+                material,
+                include_evidence=(mine or _can_view_listing_evidence(db, current_user, material)),
+            )
+            for material in materials
+        ],
         total=total,
         page=page,
         page_size=page_size,
