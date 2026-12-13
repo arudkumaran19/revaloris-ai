@@ -75,6 +75,7 @@ Every `/api/v1/*` response uses one of these envelopes:
 | `GET` | `/matches/{id}` | Get match details and breakdown | Owning buyer, matched supplier (for `PUBLISHED` passport), or `ADMIN` | Resp `data`: validates against `contracts/match-response.schema.json` · `403`, `404` |
 | `POST` | `/matches/{id}/explain` | AI natural-language explanation of an existing match | Owning buyer or matched supplier | Req: `{}` · Uses stored deterministic breakdown + missing info only · Resp: `MatchResponse` with non-null `explanation` · `403`, `404`, `429` |
 | `POST` | `/value/calculate` | Deterministic Circular Value Calculator (`FR-10`) | Authenticated user | Req: `{conventional_cost_per_unit, material_cost, transport_cost, processing_cost, testing_cost, handling_cost, storage_cost, usable_yield_ratio, unit, currency}` · Resp: `{alternative_cost_per_functional_unit, conventional_cost_per_functional_unit, estimated_savings_per_functional_unit, break_even_material_price, calculation_breakdown, unit, currency, status: "ESTIMATE", missing_assumptions[]}` · `422` |
+| `POST` | `/value/explain` | Deterministic sensitivity deltas + read-only AI value summary | Authenticated user | Req: `ValueCalculationRequest` · Resp: `{calculation, primary_cost_driver, sensitivities[], explanation}` · `401`, `422`, `502` |
 
 Calculator inputs are all required, finite, and non-negative monetary values, except
 `usable_yield_ratio`, which must satisfy `0 < Y <= 1`. All six alternative cost components are
@@ -117,6 +118,7 @@ An exchange starts at `AGREED` and the documented completion operation moves it 
 
 | Method | Path | Purpose | Auth / Role & Ownership | Key Request / Response & Errors |
 |---|---|---|---|---|
+| `GET` | `/labs/recommend` | Recommend approved active labs for category & attributes | Authenticated user | Query: `category_code`, `attributes[]` · Resp: `{category_code, recommendations[]}` · `401`, `422` |
 | `POST` | `/labs/profile` | Register laboratory profile & scope | Authenticated `LABORATORY` business member | Req: `{accreditation_reference?, approved_scope}` · Resp (`201`): `{lab_id, verification_status: "PENDING_VERIFICATION"}` · `403`, `409`, `422` |
 | `POST` | `/verification-requests` | Request laboratory testing | Owning `SUPPLIER` or participating `BUYER`; target `lab_id` (if supplied) must be `APPROVED` and cover every requested test | Req: `{passport_id, lab_id?, enquiry_id?, requested_tests[]}` · An `enquiry_id` requires exactly one unassigned `RECEIVED` sample and associates it with the request · Resp (`201`): full `VerificationRequestResponse` (`verification_request_id`, `passport_id`, nullable `lab_id`/`enquiry_id`, `requested_tests`, `status`, timestamps) · `403`, `404`, `409`, `422` |
 | `GET` | `/lab/requests` | List verification requests assigned to caller's lab | Authenticated `LABORATORY` member (`APPROVED` lab profile; scoped strictly to `lab_id`) | Resp: `{items: VerificationRequestResponse[]}` · `403` |

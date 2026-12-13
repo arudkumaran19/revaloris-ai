@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
 from app.database.enums import (
+    BusinessVerificationStatus,
     EvidenceType,
     LabVerificationStatus,
     MembershipRole,
@@ -20,6 +21,7 @@ from app.database.enums import (
     VerificationRequestStatus,
     VerificationStatus,
 )
+from app.models.business import Business
 from app.models.business_member import BusinessMember
 from app.models.enquiry import Enquiry
 from app.models.lab_profile import LabProfile
@@ -34,6 +36,7 @@ from app.models.verification_request import VerificationRequest
 from app.schemas.lab import (
     LabProfileCreateRequest,
     LabProfileVerificationRequest,
+    LabRecommendationItem,
     LabResultsSubmissionRequest,
     LabScopeEntry,
     VerificationRequestCreateRequest,
@@ -721,3 +724,66 @@ def submit_lab_results(
         raise
 
     return verification_request, results
+
+
+def recommend_labs_for_attributes(
+    db: Session,
+    *,
+    category_code: str,
+    attributes: list[str],
+) -> list[LabRecommendationItem]:
+    """Recommend approved active labs covering requested category and attributes."""
+    profiles = db.scalars(
+        select(LabProfile)
+        .join(Business, Business.id == LabProfile.business_id)
+        .where(
+            LabProfile.verification_status == LabVerificationStatus.APPROVED.value,
+            Business.verification_status == BusinessVerificationStatus.ACTIVE.value,
+        )
+        .options(selectinload(LabProfile.business))
+    ).all()
+
+    normalized_requested = [
+        (attr.strip(), _normalize_attribute_key(attr)) for attr in attributes if attr.strip()
+    ]
+    recommendations: list[LabRecommendationItem] = []
+    for profile in profiles:
+        entries = _scope_entries(profile)
+        matched: list[str] = []
+        uncovered: list[str] = []
+        methods_by_attr: dict[str, list[str]] = {}
+        for original_attr, norm_attr in normalized_requested:
+            matching_entries = [
+                entry
+                for entry in entries
+                if _normalize_attribute_key(entry.attribute_name) == norm_attr
+                and any(
+                    code.casefold() == category_code.casefold() for code in entry.category_codes
+                )
+            ]
+            if matching_entries:
+                matched.append(original_attr)
+                methods_by_attr[original_attr] = sorted(
+                    {m for entry in matching_entries for m in entry.methods}
+                )
+            else:
+                uncovered.append(original_attr)
+        if matched:
+            recommendations.append(
+                LabRecommendationItem(
+                    lab_id=profile.id,
+                    business_id=profile.business_id,
+                    legal_name=(
+                        profile.business.legal_name
+                        if profile.business
+                        else str(profile.business_id)
+                    ),
+                    accreditation_reference=profile.accreditation_reference,
+                    matched_attributes=matched,
+                    methods_by_attribute=methods_by_attr,
+                    uncovered_attributes=uncovered,
+                )
+            )
+
+    recommendations.sort(key=lambda item: (-len(item.matched_attributes), item.legal_name))
+    return recommendations
