@@ -1471,7 +1471,7 @@
           "matches"
         ],
         "summary": "Explain Match",
-        "description": "Generate a plain-language AI explanation without altering stored match scores.",
+        "description": "Generate and persist a plain-language AI explanation without altering scores.",
         "operationId": "explain_match_api_v1_matches__match_id__explain_post",
         "security": [
           {
@@ -1487,6 +1487,16 @@
               "type": "string",
               "format": "uuid",
               "title": "Match Id"
+            }
+          },
+          {
+            "name": "regenerate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Regenerate"
             }
           }
         ],

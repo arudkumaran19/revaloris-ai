@@ -169,6 +169,42 @@ def test_explain_match_preserves_deterministic_fields_and_adds_explanation(
     assert float(data["score"]) == 74.25
     assert data["missing_information"] == ["moisture_content_lab_evidence"]
     assert "74.25/100" in data["explanation"]
+    assert fake_match.explanation == data["explanation"]
+
+
+def test_explain_match_returns_cached_explanation_unless_regenerate(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_match = _fake_match()
+    fake_match.explanation = "Cached explanation from previous run."
+    mock_db = MagicMock()
+    calls = 0
+
+    class _CountingRunner:
+        async def run(self, **kwargs: object) -> str:
+            nonlocal calls
+            calls += 1
+            return json.dumps({"explanation": "Freshly regenerated explanation."})
+
+    monkeypatch.setattr(matches_api, "get_authorized_match", lambda db, mid, user: fake_match)
+    app.dependency_overrides[get_current_user] = lambda: _user()
+    app.dependency_overrides[get_db] = lambda: mock_db
+    app.dependency_overrides[get_ai_explanation_runner] = lambda: _CountingRunner()
+
+    cached_response = client.post(f"/api/v1/matches/{fake_match.id}/explain")
+    assert cached_response.status_code == 200
+    assert cached_response.json()["data"]["explanation"] == "Cached explanation from previous run."
+    assert calls == 0
+    mock_db.commit.assert_not_called()
+
+    regen_response = client.post(f"/api/v1/matches/{fake_match.id}/explain?regenerate=true")
+    assert regen_response.status_code == 200
+    assert regen_response.json()["data"]["explanation"] == "Freshly regenerated explanation."
+    assert fake_match.explanation == "Freshly regenerated explanation."
+    assert calls == 1
+    mock_db.add.assert_called_once_with(fake_match)
+    mock_db.commit.assert_called_once()
 
 
 def test_explain_match_returns_422_on_invalid_ai_output(

@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.ai.agents.marketplace_agent import explain_match_payload
@@ -103,9 +103,13 @@ async def explain_match(
     current_user: CurrentUser,
     db: DatabaseSession,
     runner: Annotated[AgentTextRunner, Depends(get_ai_explanation_runner)],
+    regenerate: Annotated[bool, Query()] = False,
 ) -> ApiSuccessResponse[MatchResponse]:
-    """Generate a plain-language AI explanation without altering stored match scores."""
+    """Generate and persist a plain-language AI explanation without altering scores."""
     match = get_authorized_match(db, match_id, current_user)
+    if not regenerate and match.explanation:
+        return ApiSuccessResponse(data=_match_response(match))
+
     payload = build_sanitized_match_payload(match)
     try:
         explanation_result = await explain_match_payload(
@@ -126,6 +130,10 @@ async def explain_match(
                 "message": "AI match explanation service is temporarily unavailable.",
             },
         ) from exc
+
+    match.explanation = explanation_result.explanation
+    db.add(match)
+    db.commit()
 
     response_data = _match_response(match).model_copy(
         update={"explanation": explanation_result.explanation}
