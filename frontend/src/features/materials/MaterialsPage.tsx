@@ -886,11 +886,9 @@ export function MaterialsPage() {
                             <h3 className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916]">
                               {item.material_name}
                             </h3>
-                            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#696f68]">
-                              <span className="font-mono text-[11px]">{item.category_code}</span>
-                              <span>·</span>
+                            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#696f68]">
                               <span>{item.district}</span>
-                              <span>·</span>
+                              <span aria-hidden="true">/</span>
                               <span className="font-medium text-[#151916]">
                                 {item.listing_status}
                               </span>

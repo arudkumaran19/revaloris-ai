@@ -280,7 +280,7 @@ export function OverviewPage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#151916]">{biz.legal_name}</p>
                     <p className="text-xs text-[#696f68]">
-                      {biz.business_roles.join(' · ')} · {biz.district}
+                      {biz.business_roles.join(', ')} ({biz.district})
                     </p>
                   </div>
                   <TrustBadge

@@ -313,9 +313,6 @@ export function AuthGate() {
             <div className="rv-hero-enter space-y-12">
               <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
                 <div className="space-y-6 lg:col-span-6">
-                  <p className="font-mono text-[11px] font-medium text-[#916224]">
-                    Nature Valorisation Exchange · Sri Lanka Agricultural &amp; Mill Residues
-                  </p>
                   <h1 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-[#151916] sm:text-5xl lg:text-[56px]">
                     Turn Resources Into Opportunities.
                   </h1>
@@ -344,51 +341,12 @@ export function AuthGate() {
                       How it works
                     </a>
                   </div>
-
-                  <p className="border-t border-[#e2dcd1] pt-5 text-xs text-[#696f68]">
-                    Suppliers &amp; mills · Industrial buyers · Accredited testing laboratories
-                  </p>
                 </div>
 
                 <div className="lg:col-span-6">
                   <CircularExchange3D />
                 </div>
               </div>
-
-              <dl className="grid grid-cols-1 gap-6 border-y border-[#e2dcd1] py-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#e2dcd1]">
-                <div className="lg:pr-6">
-                  <dt className="font-mono text-[11px] font-medium text-[#916224]">
-                    01. Valorisation
-                  </dt>
-                  <dd className="mt-1.5 text-sm font-medium text-[#151916]">
-                    Eligible agricultural and non-hazardous mill residues only
-                  </dd>
-                </div>
-                <div className="lg:px-6">
-                  <dt className="font-mono text-[11px] font-medium text-[#916224]">
-                    02. Verification
-                  </dt>
-                  <dd className="mt-1.5 text-sm font-medium text-[#151916]">
-                    Independent laboratory custody and signed analytical records
-                  </dd>
-                </div>
-                <div className="lg:px-6">
-                  <dt className="font-mono text-[11px] font-medium text-[#916224]">
-                    03. Matching
-                  </dt>
-                  <dd className="mt-1.5 text-sm font-medium text-[#151916]">
-                    Deterministic weighted scoring after mandatory safety gates
-                  </dd>
-                </div>
-                <div className="lg:pl-6">
-                  <dt className="font-mono text-[11px] font-medium text-[#916224]">
-                    04. Stewardship
-                  </dt>
-                  <dd className="mt-1.5 text-sm font-medium text-[#151916]">
-                    Documented circular exchanges separated from open enquiries
-                  </dd>
-                </div>
-              </dl>
             </div>
           </div>
         </section>
@@ -429,8 +387,8 @@ export function AuthGate() {
 
               <ol className="divide-y divide-[#dad3c6] border-t border-[#dad3c6] lg:col-span-8">
                 <li className="grid gap-4 py-7 sm:grid-cols-12 sm:items-baseline">
-                  <span className="font-mono text-xs font-medium text-[#144a37] sm:col-span-3">
-                    01. Suppliers
+                  <span className="text-xs font-semibold text-[#144a37] sm:col-span-3">
+                    Suppliers
                   </span>
                   <div className="space-y-1.5 sm:col-span-9">
                     <h3 className="text-base font-semibold text-[#151916]">
@@ -445,8 +403,8 @@ export function AuthGate() {
                 </li>
 
                 <li className="grid gap-4 py-7 sm:grid-cols-12 sm:items-baseline">
-                  <span className="font-mono text-xs font-medium text-[#144a37] sm:col-span-3">
-                    02. Laboratories
+                  <span className="text-xs font-semibold text-[#144a37] sm:col-span-3">
+                    Laboratories
                   </span>
                   <div className="space-y-1.5 sm:col-span-9">
                     <h3 className="text-base font-semibold text-[#151916]">
@@ -461,8 +419,8 @@ export function AuthGate() {
                 </li>
 
                 <li className="grid gap-4 py-7 sm:grid-cols-12 sm:items-baseline">
-                  <span className="font-mono text-xs font-medium text-[#144a37] sm:col-span-3">
-                    03. Buyers
+                  <span className="text-xs font-semibold text-[#144a37] sm:col-span-3">
+                    Buyers
                   </span>
                   <div className="space-y-1.5 sm:col-span-9">
                     <h3 className="text-base font-semibold text-[#151916]">
@@ -486,8 +444,8 @@ export function AuthGate() {
                     <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#151916]">
                       Deterministic compatibility scoring
                     </h3>
-                    <span className="font-mono text-[11px] text-[#696f68]">
-                      Rule-based engine · Never LLM-scored
+                    <span className="text-xs text-[#696f68]">
+                      Rule-based weighted formula
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dad3c6] pt-5 sm:grid-cols-3">
@@ -523,11 +481,8 @@ export function AuthGate() {
                   <dl className="divide-y divide-[#dad3c6] border-t border-[#dad3c6]">
                     {MANDATORY_GATES.map((gate) => (
                       <div key={gate.code} className="py-3.5 first:pt-4 last:pb-0">
-                        <dt className="flex items-baseline gap-2.5 text-xs font-semibold text-[#151916]">
-                          <span className="font-mono text-[11px] font-medium text-[#916224]">
-                            {gate.code}
-                          </span>
-                          <span>{gate.title}</span>
+                        <dt className="text-xs font-semibold text-[#151916]">
+                          {gate.title}
                         </dt>
                         <dd className="mt-1 text-xs leading-relaxed text-[#454b46]">
                           {gate.detail}
@@ -592,7 +547,6 @@ export function AuthGate() {
                   />
                   <div className="mt-4 flex flex-1 flex-col justify-between space-y-4">
                     <div className="space-y-1.5">
-                      <p className="font-mono text-[11px] text-[#696f68]">{item.categoryCode}</p>
                       <h3 className="font-display text-base font-semibold tracking-[-0.015em] text-[#151916] transition-colors group-hover:text-[#144a37]">
                         {item.title}
                       </h3>
@@ -605,7 +559,7 @@ export function AuthGate() {
                       </div>
                       <div className="flex items-baseline justify-between gap-2">
                         <dt className="text-[#696f68]">Spec cue</dt>
-                        <dd className="text-right font-mono text-[11px] text-[#916224]">
+                        <dd className="text-right text-[11px] font-medium text-[#916224] tabular-nums">
                           {item.specCue}
                         </dd>
                       </div>
@@ -636,7 +590,7 @@ export function AuthGate() {
 
                 <dl className="divide-y divide-white/12 border-y border-white/12">
                   <div className="grid gap-2 py-5 sm:grid-cols-12 sm:items-baseline">
-                    <dt className="font-mono text-xs font-medium text-[#e0dcd3] sm:col-span-5">
+                    <dt className="text-xs font-semibold text-[#e0dcd3] sm:col-span-5">
                       Supplier declared (unverified)
                     </dt>
                     <dd className="text-xs leading-relaxed text-[#a3aba4] sm:col-span-7">
@@ -645,7 +599,7 @@ export function AuthGate() {
                     </dd>
                   </div>
                   <div className="grid gap-2 py-5 sm:grid-cols-12 sm:items-baseline">
-                    <dt className="font-mono text-xs font-medium text-[#dcb874] sm:col-span-5">
+                    <dt className="text-xs font-semibold text-[#dcb874] sm:col-span-5">
                       AI extracted (draft)
                     </dt>
                     <dd className="text-xs leading-relaxed text-[#a3aba4] sm:col-span-7">
@@ -654,7 +608,7 @@ export function AuthGate() {
                     </dd>
                   </div>
                   <div className="grid gap-2 py-5 sm:grid-cols-12 sm:items-baseline">
-                    <dt className="font-mono text-xs font-medium text-[#83cfa9] sm:col-span-5">
+                    <dt className="text-xs font-semibold text-[#83cfa9] sm:col-span-5">
                       Laboratory verified
                     </dt>
                     <dd className="text-xs leading-relaxed text-[#a3aba4] sm:col-span-7">
@@ -716,7 +670,7 @@ export function AuthGate() {
                   <div className="flex items-baseline justify-between gap-4 py-3">
                     <dt className="font-medium text-[#151916]">Supported roles</dt>
                     <dd className="text-right text-[#454b46]">
-                      Suppliers · Buyers · Accredited Labs
+                      Suppliers, buyers, and accredited labs
                     </dd>
                   </div>
                 </dl>

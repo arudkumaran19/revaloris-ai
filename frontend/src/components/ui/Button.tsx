@@ -42,12 +42,15 @@ export function Button({
     ariaLabel ?? (typeof children === 'string' ? children : loadingText ?? 'Action')
   const visibleContent = isLoading && loadingText ? loadingText : children
 
+  const isFullWidth = typeof className === 'string' && /\bw-full\b/.test(className)
+
   return (
-    <span className={className}>
+    <span className={isFullWidth ? `${className} block` : className}>
       <AstryxButton
         type={type}
         variant={VARIANT_MAP[variant]}
         size={size}
+        width={isFullWidth ? '100%' : undefined}
         label={textLabel}
         isLoading={isLoading}
         isDisabled={disabled}

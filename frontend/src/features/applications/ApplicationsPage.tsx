@@ -226,7 +226,7 @@ export function ApplicationsPage() {
                   <div className="space-y-1 border-t border-[#ede8df] pt-3">
                     <p className="text-xs font-medium text-[#696f68]">Required properties</p>
                     <p className="text-xs leading-relaxed font-medium text-[#151916]">
-                      {appItem.required_properties.map((prop) => formatCodeLabel(prop)).join(' · ')}
+                      {appItem.required_properties.map((prop) => formatCodeLabel(prop)).join(', ')}
                     </p>
                   </div>
 
@@ -280,12 +280,12 @@ export function ApplicationsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ede8df] pt-3 text-xs">
-                  <span className="font-mono text-[11px] font-medium text-[#144a37]">
+                  <span className="font-medium text-[#144a37]">
                     Sources:{' '}
                     {appItem.source_ids.length > 0 ? appItem.source_ids.join(', ') : 'Pending'}
                   </span>
                   {appItem.source_date && (
-                    <span className="font-mono text-[11px] text-[#696f68] tabular-nums">
+                    <span className="text-[#696f68] tabular-nums">
                       Dated {appItem.source_date}
                     </span>
                   )}

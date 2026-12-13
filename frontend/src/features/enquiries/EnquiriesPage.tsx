@@ -550,7 +550,7 @@ export function EnquiriesPage() {
                           {enq.enquiry_id}
                         </span>
                         <h3 className="mt-0.5 text-base font-semibold text-[#151916] tabular-nums">
-                          {enq.requested_quantity} {enq.quantity_unit} ·{' '}
+                          {enq.requested_quantity} {enq.quantity_unit},{' '}
                           {enq.proposed_price !== null
                             ? `${enq.proposed_price} ${enq.currency}`
                             : enq.currency}
@@ -561,7 +561,7 @@ export function EnquiriesPage() {
                             isBuyerParty ? 'Buyer party' : null,
                           ]
                             .filter(Boolean)
-                            .join(' · ') || 'Read-only participant'}
+                            .join(', ') || 'Read-only participant'}
                         </p>
                       </div>
                       <TrustBadge variant={badgeVariant} customLabel={formatCodeLabel(enq.status)} />
