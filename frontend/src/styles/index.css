@@ -91,6 +91,27 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #cbc3b5 #fcfbf8;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fcfbf8;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #d8d0c3;
+  border-radius: 9999px;
+  border: 2px solid #fcfbf8;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #b8b0a1;
 }
 
 @media (pointer: fine) {
@@ -234,10 +255,14 @@ a {
     color: #8f8a80;
   }
 
+  .rv-input:hover:not(:focus):not(:disabled) {
+    border-color: #a8a091;
+  }
+
   .rv-input:focus {
     outline: none;
-    border-color: #151916;
-    box-shadow: 0 0 0 2px rgb(21 25 22 / 0.1);
+    border-color: #144a37;
+    box-shadow: 0 0 0 2px rgb(20 74 55 / 0.14);
   }
 }
 

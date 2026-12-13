@@ -1059,7 +1059,7 @@ export function MaterialsPage() {
                           {uploadPassportId === item.passport_id && (
                             <form
                               onSubmit={(e) => handleEvidenceUploadSubmit(e, item.passport_id)}
-                              className="rv-panel-reveal space-y-2.5 border-l-2 border-[#144a37] bg-[#f4f0e8] py-3 pr-3 pl-3.5 text-xs"
+                              className="rv-panel-reveal space-y-2.5 rounded-[6px] border border-[#c8ddd1] bg-[#f4f0e8] p-3.5 text-xs"
                             >
                               {evidenceUploadMutation.isError && (
                                 <ErrorAlert error={evidenceUploadMutation.error} />
@@ -1127,7 +1127,7 @@ export function MaterialsPage() {
                               e.preventDefault()
                               editMutation.mutate(item.passport_id)
                             }}
-                            className="rv-panel-reveal space-y-3 border-l-2 border-[#151916] bg-[#f4f0e8] py-3.5 pr-3.5 pl-4 text-xs"
+                            className="rv-panel-reveal space-y-3 rounded-[6px] border border-[#d8d0c3] bg-[#f4f0e8] p-3.5 text-xs"
                           >
                             <p className="font-semibold text-[#151916]">
                               Edit material passport details

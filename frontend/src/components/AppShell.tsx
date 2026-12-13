@@ -191,15 +191,29 @@ export function AppShell({ children }: { children: ReactNode }) {
                     end={item.to === '/'}
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
-                      `flex min-h-9 items-center gap-2.5 rounded-[4px] px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                      `group flex min-h-9 items-center justify-between gap-2.5 rounded-[5px] px-2.5 py-1.5 text-[13px] transition-colors ${
                         isActive
-                          ? 'bg-[#e7e1d5] text-[#151916]'
-                          : 'text-[#454b46] hover:bg-[#ece6db] hover:text-[#151916]'
+                          ? 'bg-[#e7e1d5] font-semibold text-[#151916]'
+                          : 'font-medium text-[#454b46] hover:bg-[#ece6db] hover:text-[#151916]'
                       }`
                     }
                   >
-                    {item.icon}
-                    <span className="truncate">{item.label}</span>
+                    {({ isActive }) => (
+                      <>
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className={isActive ? 'text-[#144a37]' : 'text-[#696f68] group-hover:text-[#151916]'}>
+                            {item.icon}
+                          </span>
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {isActive && (
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#144a37]"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </>
+                    )}
                   </NavLink>
                 ))}
               </div>
@@ -218,12 +232,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             <p className="pt-1 font-mono text-[10px] font-medium uppercase tracking-[0.04em] text-[#144a37]">
               {displayRoles.length > 0 ? displayRoles.join(' · ') : 'MEMBER'}
             </p>
-            {activeMemberships.length > 0 && (
+            {activeMemberships.length > 0 ? (
               <p className="truncate text-[11px] text-[#696f68]">
                 {activeMemberships.length === 1
                   ? activeMemberships[0].business_name
                   : `${activeMemberships.length} active organisations`}
               </p>
+            ) : (
+              <NavLink
+                to="/onboarding"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-block text-[11px] font-medium text-[#144a37] underline-offset-2 hover:underline"
+              >
+                Complete organisation setup
+              </NavLink>
             )}
           </div>
         )}
