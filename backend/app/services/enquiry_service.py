@@ -1,5 +1,6 @@
 """Enquiry creation, retrieval, and organisation-level access enforcement."""
 
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -34,6 +35,12 @@ ENQUIRY_TRANSITIONS: dict[
     (EnquiryStatus.SUBMITTED, EnquiryStatus.UNDER_DISCUSSION): MembershipRole.SUPPLIER,
     (EnquiryStatus.SUBMITTED, EnquiryStatus.REJECTED): MembershipRole.SUPPLIER,
     (EnquiryStatus.SUBMITTED, EnquiryStatus.CANCELLED): MembershipRole.BUYER,
+    (EnquiryStatus.RECEIVED, EnquiryStatus.UNDER_DISCUSSION): MembershipRole.SUPPLIER,
+    (EnquiryStatus.RECEIVED, EnquiryStatus.ACCEPTED): MembershipRole.SUPPLIER,
+    (EnquiryStatus.RECEIVED, EnquiryStatus.REJECTED): MembershipRole.SUPPLIER,
+    (EnquiryStatus.UNDER_DISCUSSION, EnquiryStatus.ACCEPTED): MembershipRole.SUPPLIER,
+    (EnquiryStatus.UNDER_DISCUSSION, EnquiryStatus.REJECTED): MembershipRole.SUPPLIER,
+    (EnquiryStatus.UNDER_DISCUSSION, EnquiryStatus.CANCELLED): MembershipRole.BUYER,
     (EnquiryStatus.SAMPLE_REQUESTED, EnquiryStatus.TECHNICAL_REVIEW): MembershipRole.BUYER,
     (EnquiryStatus.SAMPLE_REQUESTED, EnquiryStatus.ACCEPTED): MembershipRole.BUYER,
     (EnquiryStatus.SAMPLE_REQUESTED, EnquiryStatus.REJECTED): MembershipRole.BUYER,
@@ -41,6 +48,21 @@ ENQUIRY_TRANSITIONS: dict[
     (EnquiryStatus.SAMPLE_RECEIVED, EnquiryStatus.ACCEPTED): MembershipRole.BUYER,
     (EnquiryStatus.SAMPLE_RECEIVED, EnquiryStatus.REJECTED): MembershipRole.BUYER,
 }
+
+
+def _to_base_quantity(quantity: Decimal, unit: str) -> tuple[str, Decimal] | None:
+    families = {
+        "KG": ("mass", Decimal("1")),
+        "TONNE": ("mass", Decimal("1000")),
+        "LITER": ("volume", Decimal("1")),
+        "CUBIC_METER": ("volume", Decimal("1000")),
+        "UNIT": ("count", Decimal("1")),
+    }
+    entry = families.get((unit or "").upper())
+    if entry is None:
+        return None
+    family, factor = entry
+    return family, Decimal(quantity) * factor
 
 
 def _raise_business_not_verified() -> None:
@@ -113,6 +135,39 @@ def create_enquiry(
                 "message": "An enquiry requires a non-ineligible match and a PUBLISHED listing.",
             },
         )
+
+    match_created_at = getattr(match, "created_at", None)
+    passport_updated_at = getattr(match.passport, "updated_at", None)
+    req_updated_at = getattr(match.requirement, "updated_at", None)
+    if match_created_at is not None and (
+        (passport_updated_at is not None and passport_updated_at > match_created_at)
+        or (req_updated_at is not None and req_updated_at > match_created_at)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "STALE_MATCH",
+                "message": (
+                    "Match snapshot is stale after material or requirement updates; "
+                    "recalculate matches before creating an enquiry."
+                ),
+            },
+        )
+
+    available_qty = getattr(match.passport, "available_quantity", None)
+    available_unit = getattr(match.passport, "quantity_unit", None)
+    if available_qty is not None and available_unit is not None:
+        req_base = _to_base_quantity(request.requested_quantity, request.quantity_unit.value)
+        avail_base = _to_base_quantity(Decimal(available_qty), available_unit)
+        if req_base is not None and avail_base is not None and req_base[0] == avail_base[0]:
+            if req_base[1] > avail_base[1]:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    detail={
+                        "code": "VALIDATION_ERROR",
+                        "message": "Requested quantity exceeds available listing quantity.",
+                    },
+                )
 
     enquiry = Enquiry(
         match_id=match.id,

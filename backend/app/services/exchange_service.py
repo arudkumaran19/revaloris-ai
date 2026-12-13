@@ -1,5 +1,6 @@
 """Transactional exchange agreement and completion workflows."""
 
+from decimal import Decimal
 from typing import NoReturn
 from uuid import UUID
 
@@ -9,12 +10,15 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
 from app.database.enums import (
+    AvailabilityFrequency,
     EnquiryStatus,
     ExchangeStatus,
     ImpactVerificationStatus,
+    ListingStatus,
     MembershipRole,
     MembershipStatus,
 )
+from app.models.audit_log import AuditLog
 from app.models.business_member import BusinessMember
 from app.models.enquiry import Enquiry
 from app.models.exchange import Exchange
@@ -241,6 +245,31 @@ def complete_exchange(
         _raise_invalid_transition("Completion quantity and unit must match the agreed exchange.")
     _validate_completion_evidence(db, enquiry, request.completion_evidence_path)
 
+    agreed_org_id = db.scalar(
+        select(AuditLog.organisation_id)
+        .where(
+            AuditLog.resource_type == "EXCHANGE",
+            AuditLog.resource_id == exchange.id,
+            AuditLog.action == "EXCHANGE_AGREEMENT_RECORDED",
+        )
+        .limit(1)
+    )
+    if (
+        agreed_org_id is not None
+        and organisation_id is not None
+        and agreed_org_id == organisation_id
+        and enquiry.buyer_business_id != enquiry.supplier_business_id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "COUNTERPARTY_CONFIRMATION_REQUIRED",
+                "message": (
+                    "Exchange completion must be confirmed by the counterparty organisation."
+                ),
+            },
+        )
+
     impact_record = ImpactRecord(
         exchange_id=exchange.id,
         material_quantity=exchange.confirmed_quantity,
@@ -253,6 +282,30 @@ def complete_exchange(
     exchange.completion_date = request.completion_date
     exchange.completion_evidence_path = request.completion_evidence_path
     enquiry.status = EnquiryStatus.COMPLETED.value
+
+    passport = enquiry.match.passport if enquiry.match is not None else None
+    if (
+        passport is not None
+        and getattr(passport, "availability_frequency", None) == AvailabilityFrequency.ONE_OFF.value
+    ):
+        unit_factors: dict[tuple[str, str], Decimal] = {
+            ("KG", "KG"): Decimal("1"),
+            ("TONNE", "TONNE"): Decimal("1"),
+            ("KG", "TONNE"): Decimal("0.001"),
+            ("TONNE", "KG"): Decimal("1000"),
+            ("LITER", "LITER"): Decimal("1"),
+            ("CUBIC_METER", "CUBIC_METER"): Decimal("1"),
+            ("LITER", "CUBIC_METER"): Decimal("0.001"),
+            ("CUBIC_METER", "LITER"): Decimal("1000"),
+            ("UNIT", "UNIT"): Decimal("1"),
+        }
+        factor = unit_factors.get((exchange.quantity_unit, passport.quantity_unit))
+        if factor is not None:
+            deducted = Decimal(exchange.confirmed_quantity) * factor
+            remaining = max(Decimal("0"), Decimal(passport.available_quantity) - deducted)
+            passport.available_quantity = remaining
+            if remaining == Decimal("0"):
+                passport.listing_status = ListingStatus.PAUSED.value
     db.add(impact_record)
     try:
         db.flush()
