@@ -16,7 +16,7 @@ REVALORIS uses a modular monolith architecture with strict server-side authoriza
   - Source-grounded application discovery & Q&A (`GET /api/v1/applications`, `POST /api/v1/applications/explain`) citing curated `knowledge/sources.json` IDs
   - Circular value sensitivity explanation (`POST /api/v1/value/explain`) paired with deterministic Decimal math
 - **Authentication & Private Storage (`supabase/`)**: Supabase Auth (JWT JWKS verification + TOTP `aal2` MFA for `ADMIN` users via `supabase/config.toml`) and private evidence storage (`revaloris-evidence-private`) accessed exclusively through server-issued signed URLs.
-- **Frontend (`frontend/`)**: React 19, TypeScript 5.9, Vite 8, Tailwind CSS v4, TanStack React Query v5, React Router v7, Lucide icons, and Three.js (`CircularExchange3D`).
+- **Frontend (`frontend/`)**: React 19, TypeScript 5.9, Vite 8, Astryx Design System (`@astryxdesign/core@0.7.23`, `@astryxdesign/theme-neutral@0.7.23`, StyleX), Tailwind CSS v4, TanStack React Query v5, React Router v7, Lucide icons, and Three.js (`CircularExchange3D`).
 
 ---
 
@@ -108,7 +108,7 @@ Create the three environment files from their examples (never commit `.env` file
    RATE_LIMIT_REQUESTS_PER_MINUTE=60
    LOG_LEVEL=INFO
    ```
-   > **CORS note**: `frontend/package.json` runs Vite on port `3000` (`npm run dev`), so set `FRONTEND_ORIGIN=http://localhost:3000` (or `http://localhost:5173` if you override the port).
+   > **CORS & Port note**: `npm run dev` in `frontend/package.json` runs Vite on port `3000` (`http://localhost:3000`), or you can run `npx vite --port 5173` if `FRONTEND_ORIGIN=http://localhost:5173` is set in `backend/.env`. Ensure `FRONTEND_ORIGIN` matches the active Vite origin.
 
 3. **Frontend `frontend/.env`** (from `frontend/.env.example`):
    ```env
@@ -180,7 +180,14 @@ npm install
 npm run dev
 ```
 
-- Frontend application: `http://localhost:3000`
+- Frontend application: `http://localhost:3000` (or `http://127.0.0.1:5173` when launched with `--port 5173`)
+
+### 5. Local Sandbox Accounts
+
+Running `uv run python scripts/seed_demo.py` creates demo categories, sample listings, requirements, lab scopes, and sandbox users (default password `Revaloris!2026` in local sandbox):
+
+- `enterprise@revaloris.example`: Active multi-role account (`SUPPLIER`, `BUYER`, `LABORATORY`)
+- `admin@revaloris.example`: Platform `ADMIN` + multi-role memberships (enforces `aal2` TOTP MFA via Supabase Auth on admin routes)
 
 ---
 
@@ -222,11 +229,34 @@ From `frontend/` (or via root workspace scripts):
 
 ```bash
 cd frontend
+npx astryx doctor   # Verify Astryx Design System CSS, theme, and props (24 checks)
 npm run lint        # ESLint
 npm run typecheck   # TypeScript (tsc -b --pretty)
-npm test            # Vitest unit & component suite
+npm test            # Vitest unit & component suite (51 tests)
 npm run build       # Production Vite bundle
 ```
+
+---
+
+## API Surface Overview (`/api/v1`)
+
+All business routes are served under `API_V1_PREFIX=/api/v1` (see `docs/API_CONTRACTS.md` and `contracts/openapi.json` for full schemas):
+
+- **Identity & Businesses**: `GET /users/me`, `POST /businesses`, `GET /businesses/me`, `GET /categories`
+- **Materials, AI Extraction & Evidence**: `POST /materials/ai/extract`, `POST /materials`, `GET /materials` (redacts `evidence` for unverified callers), `GET /materials/{passport_id}`, `PATCH /materials/{passport_id}` (resets `LAB_VERIFIED` on spec edits), `POST /materials/{passport_id}/publish`, `POST /materials/{passport_id}/evidence`, `GET /evidence/{evidence_id}/download-url`
+- **Grounded Applications**: `GET /applications`, `POST /applications/explain`
+- **Requirements & Deterministic Matching**: `GET /requirements`, `POST /requirements`, `POST /requirements/{requirement_id}/matches`, `GET /matches/{match_id}`, `POST /matches/{match_id}/explain` (persisted & cached unless `?regenerate=true`)
+- **Enquiries, Samples & Exchanges**: `POST /enquiries`, `GET /enquiries`, `PATCH /enquiries/{enquiry_id}`, `POST /enquiries/{enquiry_id}/samples`, `PATCH /samples/{sample_id}`, `POST /enquiries/{enquiry_id}/agreement`, `POST /enquiries/{enquiry_id}/complete`
+- **Laboratories**: `GET /labs/recommend`, `POST /labs/profile`, `POST /verification-requests`, `GET /lab/requests`, `PATCH /lab/requests/{id}/sample-received`, `PATCH /lab/requests/{id}/testing`, `POST /lab/requests/{id}/results`
+- **Circular Value & Analytics**: `POST /value/calculate`, `POST /value/explain`, `GET /analytics/dashboard`, `GET /analytics/impact`
+- **Admin Governance (`ADMIN` + `aal2` MFA)**: `GET /admin/businesses`, `PATCH /admin/businesses/{id}/verify`, `GET /admin/labs`, `PATCH /admin/labs/{id}/verify`, `GET /admin/verification-requests`, `POST /admin/verification-requests/{id}/assign`, `GET /admin/reports`, `PATCH /admin/reports/{id}`, `POST /admin/categories`, `PATCH /admin/categories/{code}`, `POST /admin/materials/{id}/suspend`, `POST /admin/materials/{id}/restore`, `GET /admin/audit-logs`
+
+---
+
+## CI/CD Workflows
+
+- **Backend CI (`.github/workflows/backend-ci.yml`)**: Runs on `backend/**` and `contracts/**` changes with a PostgreSQL 17 service (`127.0.0.1:5432/revaloris_test`), executing `ruff check .`, `ruff format --check .`, `mypy app`, Alembic migrations, and the full `pytest` unit, integration, and security suite.
+- **Frontend CI (`.github/workflows/frontend-ci.yml`)**: Runs on `frontend/**` changes with Node 22.12, executing ESLint, TypeScript `typecheck`, `vitest run`, and `vite build`.
 
 ---
 
