@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -15,6 +15,7 @@ from app.schemas.lab import (
     LabProfileCreateRequest,
     LabProfileResponse,
     LabProfileVerificationRequest,
+    LabRecommendationResponse,
     LabResultsSubmissionRequest,
     LabResultsSubmissionResponse,
     LabTestResultResponse,
@@ -30,6 +31,7 @@ from app.services.lab_verification_service import (
     create_lab_profile,
     create_verification_request,
     list_assigned_requests,
+    recommend_labs_for_attributes,
     start_testing,
     submit_lab_results,
     verify_lab_profile,
@@ -69,6 +71,31 @@ def _lab_result_response(result: LabTestResult) -> LabTestResultResponse:
         submitted_by=result.submitted_by,
         created_at=result.created_at,
         report_attached=result.report_path is not None,
+    )
+
+
+@router.get(
+    "/labs/recommend",
+    response_model=ApiSuccessResponse[LabRecommendationResponse],
+)
+def recommend_labs_endpoint(
+    current_user: CurrentUser,
+    db: DatabaseSession,
+    category_code: Annotated[str, Query(min_length=1, max_length=100)],
+    attributes: Annotated[list[str], Query(min_length=1)],
+) -> ApiSuccessResponse[LabRecommendationResponse]:
+    """Recommend approved active labs matching a category and missing attributes."""
+    _ = current_user
+    recs = recommend_labs_for_attributes(
+        db,
+        category_code=category_code,
+        attributes=attributes,
+    )
+    return ApiSuccessResponse(
+        data=LabRecommendationResponse(
+            category_code=category_code,
+            recommendations=recs,
+        )
     )
 
 

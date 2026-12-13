@@ -1591,6 +1591,79 @@
         }
       }
     },
+    "/api/v1/labs/recommend": {
+      "get": {
+        "tags": [
+          "laboratory verification"
+        ],
+        "summary": "Recommend Labs Endpoint",
+        "description": "Recommend approved active labs matching a category and missing attributes.",
+        "operationId": "recommend_labs_endpoint_api_v1_labs_recommend_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category_code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Category Code"
+            }
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Attributes"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse_LabRecommendationResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/labs/profile": {
       "post": {
         "tags": [
@@ -2951,6 +3024,63 @@
         ]
       }
     },
+    "/api/v1/value/explain": {
+      "post": {
+        "tags": [
+          "value"
+        ],
+        "summary": "Explain Value",
+        "description": "Summarize deterministic circular-value sensitivity without altering any numbers.",
+        "operationId": "explain_value_api_v1_value_explain_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValueCalculationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse_ValueExplanationResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/analytics/dashboard": {
       "get": {
         "tags": [
@@ -3899,6 +4029,24 @@
         ],
         "title": "ApiSuccessResponse[LabProfileResponse]"
       },
+      "ApiSuccessResponse_LabRecommendationResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/LabRecommendationResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiSuccessResponse[LabRecommendationResponse]"
+      },
       "ApiSuccessResponse_LabResultsSubmissionResponse_": {
         "properties": {
           "success": {
@@ -4204,6 +4352,24 @@
           "data"
         ],
         "title": "ApiSuccessResponse[ValueCalculationResponse]"
+      },
+      "ApiSuccessResponse_ValueExplanationResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ValueExplanationResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiSuccessResponse[ValueExplanationResponse]"
       },
       "ApiSuccessResponse_VerificationRequestListResponse_": {
         "properties": {
@@ -5633,6 +5799,91 @@
           "reason"
         ],
         "title": "LabProfileVerificationRequest"
+      },
+      "LabRecommendationItem": {
+        "properties": {
+          "lab_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lab Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "legal_name": {
+            "type": "string",
+            "title": "Legal Name"
+          },
+          "accreditation_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accreditation Reference"
+          },
+          "matched_attributes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Attributes"
+          },
+          "methods_by_attribute": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Methods By Attribute"
+          },
+          "uncovered_attributes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Uncovered Attributes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lab_id",
+          "business_id",
+          "legal_name",
+          "accreditation_reference",
+          "matched_attributes",
+          "methods_by_attribute",
+          "uncovered_attributes"
+        ],
+        "title": "LabRecommendationItem"
+      },
+      "LabRecommendationResponse": {
+        "properties": {
+          "category_code": {
+            "type": "string",
+            "title": "Category Code"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/LabRecommendationItem"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category_code",
+          "recommendations"
+        ],
+        "title": "LabRecommendationResponse"
       },
       "LabResultsSubmissionRequest": {
         "properties": {
@@ -7895,6 +8146,37 @@
         "title": "ValueCalculationResponse",
         "description": "Functional-unit costs, estimated savings, and calculation details."
       },
+      "ValueExplanationResponse": {
+        "properties": {
+          "calculation": {
+            "$ref": "#/components/schemas/ValueCalculationResponse"
+          },
+          "primary_cost_driver": {
+            "type": "string",
+            "title": "Primary Cost Driver"
+          },
+          "sensitivities": {
+            "items": {
+              "$ref": "#/components/schemas/ValueSensitivityScenario"
+            },
+            "type": "array",
+            "title": "Sensitivities"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calculation",
+          "primary_cost_driver",
+          "sensitivities",
+          "explanation"
+        ],
+        "title": "ValueExplanationResponse",
+        "description": "Deterministic sensitivity calculation paired with a read-only AI summary."
+      },
       "ValueInputEstimate": {
         "properties": {
           "value": {
@@ -7914,6 +8196,30 @@
         ],
         "title": "ValueInputEstimate",
         "description": "An input value whose evidence has not been independently verified."
+      },
+      "ValueSensitivityScenario": {
+        "properties": {
+          "scenario_name": {
+            "type": "string",
+            "title": "Scenario Name"
+          },
+          "estimated_savings_per_functional_unit": {
+            "type": "string",
+            "title": "Estimated Savings Per Functional Unit"
+          },
+          "delta_from_baseline": {
+            "type": "string",
+            "title": "Delta From Baseline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario_name",
+          "estimated_savings_per_functional_unit",
+          "delta_from_baseline"
+        ],
+        "title": "ValueSensitivityScenario",
+        "description": "Deterministic sensitivity delta computed from user-provided cost assumptions."
       },
       "VerificationRequestCreateRequest": {
         "properties": {

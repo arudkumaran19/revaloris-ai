@@ -78,3 +78,28 @@ class ValueCalculationResponse(BaseModel):
     currency: str
     status: Literal["ESTIMATE"] = "ESTIMATE"
     missing_assumptions: list[str]
+
+
+class ValueSensitivityScenario(BaseModel):
+    """Deterministic sensitivity delta computed from user-provided cost assumptions."""
+
+    scenario_name: str
+    estimated_savings_per_functional_unit: Decimal
+    delta_from_baseline: Decimal
+
+
+class LLMValueExplanationRaw(BaseModel):
+    """Raw structured explanation returned by Gemini for a value calculation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    explanation: str = Field(min_length=1, max_length=2000)
+
+
+class ValueExplanationResponse(BaseModel):
+    """Deterministic sensitivity calculation paired with a read-only AI summary."""
+
+    calculation: ValueCalculationResponse
+    primary_cost_driver: str
+    sensitivities: list[ValueSensitivityScenario]
+    explanation: str

@@ -234,3 +234,18 @@ class LabResultsSubmissionResponse(BaseModel):
     verification_request_id: UUID
     status: VerificationRequestStatus
     results: list[LabTestResultResponse]
+
+
+class LabRecommendationItem(BaseModel):
+    lab_id: UUID
+    business_id: UUID
+    legal_name: str
+    accreditation_reference: str | None
+    matched_attributes: list[str]
+    methods_by_attribute: dict[str, list[str]]
+    uncovered_attributes: list[str]
+
+
+class LabRecommendationResponse(BaseModel):
+    category_code: str
+    recommendations: list[LabRecommendationItem]
