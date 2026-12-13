@@ -31,6 +31,13 @@ class StorageClient(Protocol):
     ) -> str:
         """Generate a short-lived signed download URL for an existing object."""
 
+    def delete_object(
+        self,
+        *,
+        object_path: str,
+    ) -> None:
+        """Delete an object from the private bucket (used for rollback cleanup)."""
+
 
 class SupabaseStorageClient:
     """HTTP adapter targeting Supabase Storage private buckets with service-role auth."""
@@ -135,6 +142,21 @@ class SupabaseStorageClient:
         if normalized.startswith("/storage/v1/"):
             return f"{base_url}{normalized}"
         return f"{base_url}/storage/v1{normalized}"
+
+    def delete_object(
+        self,
+        *,
+        object_path: str,
+    ) -> None:
+        base_url, service_key, bucket = self._require_configured()
+        safe_key = quote(object_path, safe="/")
+        url = f"{base_url}/storage/v1/object/{quote(bucket, safe='')}/{safe_key}"
+        headers = {
+            "Authorization": f"Bearer {service_key}",
+            "apikey": service_key,
+        }
+        with httpx.Client(timeout=self._timeout) as client:
+            client.delete(url, headers=headers)
 
 
 def get_storage_client() -> StorageClient:

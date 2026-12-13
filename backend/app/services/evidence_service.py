@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -30,6 +31,8 @@ from app.models.verification_request import VerificationRequest
 from app.schemas.evidence import SignedDownloadUrlResponse
 from app.services.audit_service import write_audit_event
 from app.services.storage_service import StorageClient
+
+logger = logging.getLogger(__name__)
 
 ALLOWED_EVIDENCE_MIME_EXTENSIONS: dict[str, str] = {
     "application/pdf": "pdf",
@@ -232,6 +235,13 @@ def upload_material_evidence(
         db.refresh(evidence)
     except Exception:
         db.rollback()
+        try:
+            storage_client.delete_object(object_path=object_path)
+        except Exception:
+            logger.warning(
+                "Failed to delete orphaned evidence object after DB rollback",
+                extra={"object_path": object_path},
+            )
         raise
 
     return evidence

@@ -68,6 +68,9 @@ class InMemoryStorageClient:
             f"{object_path}?token=fake-signed-token&expires={expires_in_seconds}"
         )
 
+    def delete_object(self, *, object_path: str) -> None:
+        self.objects.pop(object_path, None)
+
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
