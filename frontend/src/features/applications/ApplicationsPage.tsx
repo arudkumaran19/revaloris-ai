@@ -1,14 +1,15 @@
-import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, Search } from 'lucide-react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { ChevronDown, Search, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { EmptyState, ErrorAlert, LoadingState } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
+import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { StatusBanner } from '../../components/ui/StatusBanner'
 import { formatCodeLabel } from '../../lib/formatters'
 import { useAuth } from '../auth/authContextStore'
 import { fetchMaterialCategories } from '../businesses/businessApi'
-import { fetchApplications } from './applicationsApi'
+import { explainApplications, fetchApplications } from './applicationsApi'
 
 export function ApplicationsPage() {
   const { accessToken, profile } = useAuth()
@@ -35,6 +36,14 @@ export function ApplicationsPage() {
       }),
     enabled: Boolean(accessToken),
     retry: false,
+  })
+
+  const explainMutation = useMutation({
+    mutationFn: () =>
+      explainApplications(accessToken!, {
+        category_code: categoryCode || undefined,
+        material: materialQuery.trim() || undefined,
+      }),
   })
 
   const uniqueApplications = useMemo(() => {
@@ -64,6 +73,19 @@ export function ApplicationsPage() {
               {uniqueApplications.length} grounded profiles
             </span>
           )
+        }
+        actions={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            isLoading={explainMutation.isPending}
+            disabled={!accessToken || uniqueApplications.length === 0}
+            onClick={() => explainMutation.mutate()}
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Summarize grounded routes</span>
+          </Button>
         }
       />
 
@@ -133,6 +155,28 @@ export function ApplicationsPage() {
 
       {appsQuery.data?.notice && (
         <StatusBanner tone="warning">{appsQuery.data.notice}</StatusBanner>
+      )}
+
+      {explainMutation.isError && <ErrorAlert error={explainMutation.error} />}
+
+      {explainMutation.data && (
+        <section
+          aria-label="Grounded AI application summary"
+          className="rv-card border-[#c8ddd1] bg-[#f7faf8] p-5 space-y-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold tracking-wide text-[#144a37] uppercase">
+              Source-grounded summary
+            </h2>
+            <span className="font-mono text-[11px] text-[#454b46]">
+              Cited sources:{' '}
+              {explainMutation.data.cited_source_ids.length > 0
+                ? explainMutation.data.cited_source_ids.join(', ')
+                : 'None'}
+            </span>
+          </div>
+          <p className="text-sm leading-relaxed text-[#151916]">{explainMutation.data.summary}</p>
+        </section>
       )}
 
       {appsQuery.data && uniqueApplications.length === 0 && (

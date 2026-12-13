@@ -26,6 +26,7 @@ EXPECTED_OPERATIONS = {
     ("GET", "/api/v1/evidence/{evidence_id}/download-url"),
     ("GET", "/api/v1/categories"),
     ("GET", "/api/v1/applications"),
+    ("POST", "/api/v1/applications/explain"),
     ("GET", "/api/v1/requirements"),
     ("POST", "/api/v1/requirements"),
     ("POST", "/api/v1/enquiries/{enquiry_id}/samples"),

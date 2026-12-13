@@ -206,6 +206,16 @@ class GroundedApplicationExplanation(BaseModel):
     cited_source_ids: list[str] = Field(default_factory=list)
 
 
+class ApplicationExplainRequest(BaseModel):
+    """Filter inputs for generating a source-grounded AI application summary."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    category_code: str | None = Field(default=None, max_length=100)
+    material: str | None = Field(default=None, max_length=200)
+    material_attributes: list[str] | None = Field(default=None, max_length=20)
+
+
 class LLMMatchExplanationRaw(BaseModel):
     """Raw structured explanation returned by Gemini for an existing match."""
 
