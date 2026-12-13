@@ -63,6 +63,7 @@ def test_create_enquiry_rejects_quantity_exceeding_available_stock() -> None:
         passport=SimpleNamespace(
             supplier_business_id=supplier_biz_id,
             listing_status=ListingStatus.PUBLISHED.value,
+            availability_frequency=AvailabilityFrequency.ONE_OFF.value,
             available_quantity=Decimal("50"),
             quantity_unit=QuantityUnit.KG.value,
             updated_at=now - timedelta(hours=1),

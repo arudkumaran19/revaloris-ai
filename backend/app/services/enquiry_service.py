@@ -138,17 +138,17 @@ def create_enquiry(
 
     match_created_at = getattr(match, "created_at", None)
     passport_updated_at = getattr(match.passport, "updated_at", None)
-    req_updated_at = getattr(match.requirement, "updated_at", None)
-    if match_created_at is not None and (
-        (passport_updated_at is not None and passport_updated_at > match_created_at)
-        or (req_updated_at is not None and req_updated_at > match_created_at)
+    if (
+        match_created_at is not None
+        and passport_updated_at is not None
+        and passport_updated_at > match_created_at
     ):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail={
                 "code": "STALE_MATCH",
                 "message": (
-                    "Match snapshot is stale after material or requirement updates; "
+                    "Match snapshot is stale after material updates; "
                     "recalculate matches before creating an enquiry."
                 ),
             },
@@ -156,7 +156,8 @@ def create_enquiry(
 
     available_qty = getattr(match.passport, "available_quantity", None)
     available_unit = getattr(match.passport, "quantity_unit", None)
-    if available_qty is not None and available_unit is not None:
+    freq = getattr(match.passport, "availability_frequency", None)
+    if freq == "ONE_OFF" and available_qty is not None and available_unit is not None:
         req_base = _to_base_quantity(request.requested_quantity, request.quantity_unit.value)
         avail_base = _to_base_quantity(Decimal(available_qty), available_unit)
         if req_base is not None and avail_base is not None and req_base[0] == avail_base[0]:
@@ -165,7 +166,7 @@ def create_enquiry(
                     status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail={
                         "code": "VALIDATION_ERROR",
-                        "message": "Requested quantity exceeds available listing quantity.",
+                        "message": "Requested quantity exceeds available ONE_OFF lot quantity.",
                     },
                 )
 
