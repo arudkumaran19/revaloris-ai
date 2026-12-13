@@ -1226,11 +1226,12 @@ def test_completion_requires_registered_passport_evidence_when_path_is_supplied(
 ) -> None:
     data = enquiry_api_data
     enquiry = _create_exchange_ready_enquiry(data)
-    with authenticated_as(data["supplier"]):
+    with authenticated_as(data["buyer"]):
         agreement_response = client.post(
             f"/api/v1/enquiries/{enquiry.id}/agreement",
             json=_agreement_payload(),
         )
+    with authenticated_as(data["supplier"]):
         invalid_evidence = client.post(
             f"/api/v1/enquiries/{enquiry.id}/complete",
             json=_completion_payload(completion_evidence_path="unknown/receipt.pdf"),
