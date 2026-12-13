@@ -1,15 +1,15 @@
 import { useMutation } from '@tanstack/react-query'
-import { Calculator } from 'lucide-react'
+import { Calculator, Sparkles } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { CompositorBar } from '../../components/EnterprisePrimitives'
 import { ErrorAlert } from '../../components/FeedbackStates'
 import { TrustBadge } from '../../components/TrustBadge'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { formatMoney } from '../../lib/formatters'
+import { formatCodeLabel, formatMoney } from '../../lib/formatters'
 import type { QuantityUnit } from '../../lib/types'
 import { useAuth } from '../auth/authContextStore'
-import { calculateCircularValue } from './valueApi'
+import { calculateCircularValue, explainCircularValue } from './valueApi'
 
 const UNITS: QuantityUnit[] = ['KG', 'TONNE', 'LITER', 'CUBIC_METER', 'UNIT']
 
@@ -82,6 +82,22 @@ export function ValueCalculatorPage() {
       }),
   })
 
+  const explainMutation = useMutation({
+    mutationFn: () =>
+      explainCircularValue(accessToken!, {
+        conventional_cost_per_unit: Number(conventionalCost),
+        material_cost: Number(materialCost),
+        transport_cost: Number(transportCost),
+        processing_cost: Number(processingCost),
+        testing_cost: Number(testingCost),
+        handling_cost: Number(handlingCost),
+        storage_cost: Number(storageCost),
+        usable_yield_ratio: Number(usableYieldRatio),
+        unit,
+        currency: currency.trim().toUpperCase(),
+      }),
+  })
+
   function applyScenario(s: (typeof VALUE_SCENARIOS)[number]) {
     setConventionalCost(s.conv)
     setMaterialCost(s.mat)
@@ -99,7 +115,7 @@ export function ValueCalculatorPage() {
     calcMutation.mutate()
   }
 
-  const res = calcMutation.data
+  const res = calcMutation.data ?? explainMutation.data?.calculation
 
   return (
     <div className="space-y-6">
@@ -319,7 +335,19 @@ export function ValueCalculatorPage() {
             </div>
           </fieldset>
 
-          <div className="flex justify-end border-t border-[#ede8df] pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[#ede8df] pt-4">
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              leftIcon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
+              isLoading={explainMutation.isPending}
+              loadingText="Analyzing…"
+              disabled={!accessToken}
+              onClick={() => explainMutation.mutate()}
+            >
+              Analyze sensitivity (AI)
+            </Button>
             <Button
               type="submit"
               variant="primary"
@@ -452,9 +480,42 @@ export function ValueCalculatorPage() {
               </dl>
 
               {res.calculation_breakdown.break_even_note && (
-                <p className="border-l-2 border-[#d99326] bg-[#faf3e6] py-2.5 pr-3 pl-3.5 text-xs leading-relaxed text-[#8c5412] break-words">
+                <p className="rounded-[6px] border border-[#e7cca1] bg-[#faf3e6] px-3.5 py-2.5 text-xs leading-relaxed text-[#8c5412] break-words">
                   {res.calculation_breakdown.break_even_note}
                 </p>
+              )}
+
+              {explainMutation.isError && <ErrorAlert error={explainMutation.error} />}
+
+              {explainMutation.data && (
+                <div className="rounded-[6px] border border-[#c8ddd1] bg-[#f7faf8] p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#144a37]">
+                      Sensitivity analysis
+                    </span>
+                    <span className="font-mono text-[11px] text-[#454b46]">
+                      Primary driver: {formatCodeLabel(explainMutation.data.primary_cost_driver)}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#151916]">
+                    {explainMutation.data.explanation}
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {explainMutation.data.sensitivities.map((s) => (
+                      <div
+                        key={s.scenario_name}
+                        className="rounded-[4px] border border-[#e2dcd1] bg-white px-3 py-2 text-xs"
+                      >
+                        <p className="text-[11px] font-medium text-[#696f68]">
+                          {formatCodeLabel(s.scenario_name)}
+                        </p>
+                        <p className="mt-0.5 font-semibold text-[#151916] tabular-nums">
+                          {formatMoney(s.estimated_savings_per_functional_unit, res.currency)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
 
               {res.missing_assumptions.length > 0 && (

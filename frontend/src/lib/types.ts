@@ -411,6 +411,19 @@ export interface ValueCalculationResult {
   missing_assumptions: string[]
 }
 
+export interface ValueSensitivityScenario {
+  scenario_name: string
+  estimated_savings_per_functional_unit: DecimalLike
+  delta_from_baseline: DecimalLike
+}
+
+export interface ValueExplanationResult {
+  calculation: ValueCalculationResult
+  primary_cost_driver: string
+  sensitivities: ValueSensitivityScenario[]
+  explanation: string
+}
+
 export type EnquiryStatus =
   | 'SUBMITTED'
   | 'RECEIVED'
