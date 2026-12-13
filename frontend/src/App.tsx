@@ -1,5 +1,7 @@
+import { Theme } from '@astryxdesign/core/theme'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { defaultThemeSlug, themes } from './astryx-themes'
 import { AppShell } from './components/AppShell'
 import { ErrorAlert, LoadingState } from './components/FeedbackStates'
 import { ToastProvider } from './components/ui/Toast'
@@ -105,15 +107,17 @@ function AuthenticatedWorkspace() {
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <AuthProvider>
-          <BrowserRouter>
-            <AuthenticatedWorkspace />
-          </BrowserRouter>
-        </AuthProvider>
-      </ToastProvider>
-    </QueryClientProvider>
+    <Theme theme={themes[defaultThemeSlug]}>
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <AuthenticatedWorkspace />
+            </BrowserRouter>
+          </AuthProvider>
+        </ToastProvider>
+      </QueryClientProvider>
+    </Theme>
   )
 }
 

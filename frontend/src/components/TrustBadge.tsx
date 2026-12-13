@@ -1,3 +1,5 @@
+import { Badge, type BadgeVariant } from '@astryxdesign/core/Badge'
+
 export type TrustVariant =
   | 'SUPPLIER_DECLARED'
   | 'AI_EXTRACTED'
@@ -17,69 +19,69 @@ export type TrustVariant =
 
 interface BadgeMeta {
   label: string
-  classes: string
+  variant: BadgeVariant
 }
 
 const BADGE_META: Record<TrustVariant, BadgeMeta> = {
   AI_EXTRACTED: {
     label: 'AI extracted (draft)',
-    classes: 'bg-[#faf3e6] text-[#8c5412]',
+    variant: 'yellow',
   },
   SUPPLIER_DECLARED: {
     label: 'Supplier declared (unverified)',
-    classes: 'bg-[#f1ede4] text-[#454b46]',
+    variant: 'neutral',
   },
   EVIDENCE_ATTACHED: {
     label: 'Evidence attached (not lab certified)',
-    classes: 'bg-[#f1ede4] text-[#454b46]',
+    variant: 'neutral',
   },
   PENDING_VERIFICATION: {
     label: 'Pending verification',
-    classes: 'bg-[#faf3e6] text-[#8c5412]',
+    variant: 'yellow',
   },
   INFO_REQUESTED: {
     label: 'Additional info requested',
-    classes: 'bg-[#faf3e6] text-[#8c5412]',
+    variant: 'yellow',
   },
   LAB_VERIFIED: {
     label: 'Laboratory verified',
-    classes: 'bg-[#edf4f0] text-[#144a37]',
+    variant: 'green',
   },
   PROVISIONAL: {
     label: 'Provisional (missing evidence)',
-    classes: 'bg-[#faf3e6] text-[#8c5412]',
+    variant: 'yellow',
   },
   ESTIMATE: {
     label: 'Estimate (unverified assumptions)',
-    classes: 'bg-[#faf3e6] text-[#8c5412]',
+    variant: 'yellow',
   },
   EXCHANGE_RECORDED: {
     label: 'Exchange recorded',
-    classes: 'bg-[#edf4f0] text-[#144a37]',
+    variant: 'green',
   },
   IMPACT_SUPPORTED: {
     label: 'Impact supported',
-    classes: 'bg-[#edf4f0] text-[#144a37]',
+    variant: 'green',
   },
   ELIGIBLE: {
     label: 'Eligible (gate passed)',
-    classes: 'bg-[#edf4f0] text-[#144a37]',
+    variant: 'green',
   },
   INELIGIBLE: {
     label: 'Ineligible',
-    classes: 'bg-[#fcf0f2] text-[#a11c36]',
+    variant: 'red',
   },
   ACTIVE: {
     label: 'Verified account',
-    classes: 'bg-[#edf4f0] text-[#144a37]',
+    variant: 'green',
   },
   SUSPENDED: {
     label: 'Suspended',
-    classes: 'bg-[#fcf0f2] text-[#a11c36]',
+    variant: 'red',
   },
   REJECTED: {
     label: 'Rejected',
-    classes: 'bg-[#fcf0f2] text-[#a11c36]',
+    variant: 'red',
   },
 }
 
@@ -93,11 +95,5 @@ export function TrustBadge({
   customLabel?: string
 }) {
   const meta = BADGE_META[variant]
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] px-2 py-0.5 font-mono text-[11px] font-medium tracking-[-0.01em] ${meta.classes}`}
-    >
-      {customLabel ?? meta.label}
-    </span>
-  )
+  return <Badge variant={meta.variant} label={customLabel ?? meta.label} />
 }
