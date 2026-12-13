@@ -1,5 +1,6 @@
 """Laboratory profile, assignment, and result workflows."""
 
+import re
 from datetime import UTC, datetime
 from typing import NoReturn
 from uuid import UUID
@@ -75,6 +76,10 @@ def _raise_invalid_attribute(message: str) -> NoReturn:
     )
 
 
+def _normalize_attribute_key(value: str) -> str:
+    return re.sub(r"[\s_-]+", "_", value.strip()).casefold()
+
+
 def _scope_entries(profile: LabProfile) -> list[LabScopeEntry]:
     return [LabScopeEntry.model_validate(entry) for entry in profile.approved_scope]
 
@@ -87,10 +92,11 @@ def _validate_test_scope(
 ) -> None:
     entries = _scope_entries(profile)
     for attribute_name in attribute_names:
+        normalized_attr = _normalize_attribute_key(attribute_name)
         matching_entries = [
             entry
             for entry in entries
-            if entry.attribute_name.casefold() == attribute_name.casefold()
+            if _normalize_attribute_key(entry.attribute_name) == normalized_attr
             and any(code.casefold() == category_code.casefold() for code in entry.category_codes)
         ]
         if not matching_entries:
@@ -578,11 +584,12 @@ def submit_lab_results(
         _raise_not_found()
 
     requested_tests = {
-        attribute_name.casefold() for attribute_name in verification_request.requested_tests
+        _normalize_attribute_key(attribute_name)
+        for attribute_name in verification_request.requested_tests
     }
     result_names = [result.attribute_name for result in request.results]
     for result in request.results:
-        if result.attribute_name.casefold() not in requested_tests:
+        if _normalize_attribute_key(result.attribute_name) not in requested_tests:
             _raise_invalid_attribute(
                 f"'{result.attribute_name}' was not included in the requested tests."
             )
@@ -594,30 +601,40 @@ def submit_lab_results(
     )
 
     report_path = request.report_path
-    if report_path is not None:
-        evidence_id = db.scalar(
-            select(MaterialEvidence.id)
-            .join(BusinessMember, BusinessMember.user_id == MaterialEvidence.uploaded_by)
-            .where(
-                MaterialEvidence.passport_id == passport.id,
-                MaterialEvidence.file_path == report_path,
-                MaterialEvidence.evidence_type == EvidenceType.LAB_CERTIFICATE.value,
-                BusinessMember.business_id == lab_profile.business_id,
-                BusinessMember.role == MembershipRole.LABORATORY.value,
-                BusinessMember.status == MembershipStatus.ACTIVE.value,
-            )
+    if not report_path:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={
+                "code": "INVALID_EVIDENCE",
+                "message": (
+                    "A registered private LAB_CERTIFICATE report_path is required "
+                    "when submitting lab results."
+                ),
+            },
         )
-        if evidence_id is None:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail={
-                    "code": "INVALID_EVIDENCE",
-                    "message": (
-                        "report_path must reference a registered private LAB_CERTIFICATE "
-                        "uploaded by an active member of the assigned laboratory."
-                    ),
-                },
-            )
+    evidence_id = db.scalar(
+        select(MaterialEvidence.id)
+        .join(BusinessMember, BusinessMember.user_id == MaterialEvidence.uploaded_by)
+        .where(
+            MaterialEvidence.passport_id == passport.id,
+            MaterialEvidence.file_path == report_path,
+            MaterialEvidence.evidence_type == EvidenceType.LAB_CERTIFICATE.value,
+            BusinessMember.business_id == lab_profile.business_id,
+            BusinessMember.role == MembershipRole.LABORATORY.value,
+            BusinessMember.status == MembershipStatus.ACTIVE.value,
+        )
+    )
+    if evidence_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={
+                "code": "INVALID_EVIDENCE",
+                "message": (
+                    "report_path must reference a registered private LAB_CERTIFICATE "
+                    "uploaded by an active member of the assigned laboratory."
+                ),
+            },
+        )
 
     normalized_names = [name.casefold() for name in result_names]
     existing_results = db.scalar(
