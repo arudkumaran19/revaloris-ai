@@ -1251,6 +1251,40 @@ def evaluate_match(
     )
 
 
+def _extract_verified_restricted_classification(material: MaterialPassport) -> bool | None:
+    """Derive restricted status only from lab-verified hazard attributes."""
+    restricted_tokens = {
+        "HAZARDOUS",
+        "RESTRICTED",
+        "TOXIC",
+        "FLAMMABLE",
+        "CORROSIVE",
+        "TRUE",
+        "YES",
+    }
+    safe_tokens = {
+        "NON_HAZARDOUS",
+        "NON-HAZARDOUS",
+        "SAFE",
+        "EXEMPT",
+        "NOT_RESTRICTED",
+        "FALSE",
+        "NO",
+    }
+    for attribute in material.attributes:
+        if attribute.verification_status != VerificationStatus.LAB_VERIFIED.value:
+            continue
+        name = attribute.attribute_name.strip().lower().replace(" ", "_")
+        if name not in {"hazard_classification", "restricted_classification", "hazardous"}:
+            continue
+        raw_text = (attribute.text_value or "").strip().upper()
+        if raw_text in restricted_tokens:
+            return True
+        if raw_text in safe_tokens:
+            return False
+    return None
+
+
 def _material_fact(material: MaterialPassport) -> MaterialFact:
     return MaterialFact(
         id=material.id,
@@ -1281,6 +1315,7 @@ def _material_fact(material: MaterialPassport) -> MaterialFact:
             for attribute in material.attributes
         ),
         evidence_types=frozenset(evidence.evidence_type for evidence in material.evidence),
+        restricted_classification=_extract_verified_restricted_classification(material),
     )
 
 

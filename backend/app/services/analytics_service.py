@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from decimal import Decimal
 from uuid import UUID
 
@@ -179,6 +180,35 @@ def get_dashboard_analytics(db: Session, current_user: User) -> DashboardAnalyti
     )
 
 
+def _sum_normalized_mass_kg(rows: Sequence[tuple[Decimal, str]]) -> Decimal:
+    """Sum mass quantities normalized to KG without mixing incompatible unit families."""
+    mass_to_kg: dict[str, Decimal] = {
+        "KG": Decimal("1"),
+        "TONNE": Decimal("1000"),
+    }
+    mass_total = Decimal("0")
+    has_mass = False
+    non_mass_units: set[str] = set()
+    non_mass_total = Decimal("0")
+
+    for qty, unit in rows:
+        if qty is None:
+            continue
+        unit_key = (unit or "").upper()
+        if unit_key in mass_to_kg:
+            has_mass = True
+            mass_total += Decimal(qty) * mass_to_kg[unit_key]
+        else:
+            non_mass_units.add(unit_key)
+            non_mass_total += Decimal(qty)
+
+    if has_mass:
+        return mass_total
+    if len(non_mass_units) == 1:
+        return non_mass_total
+    return Decimal("0")
+
+
 def get_impact_analytics(db: Session, current_user: User) -> ImpactAnalyticsResponse:
     """Return quantities strictly separated across registered, matched, completed, and supported."""
     is_admin = _is_admin(current_user)
@@ -191,12 +221,13 @@ def get_impact_analytics(db: Session, current_user: User) -> ImpactAnalyticsResp
             supported_diversion_quantity=Decimal("0"),
         )
 
-    reg_stmt = select(func.coalesce(func.sum(MaterialPassport.available_quantity), 0)).where(
+    reg_stmt = select(MaterialPassport.available_quantity, MaterialPassport.quantity_unit).where(
         MaterialPassport.listing_status.not_in(EXCLUDED_LISTING_STATUSES)
     )
     if not is_admin:
         reg_stmt = reg_stmt.where(MaterialPassport.supplier_business_id.in_(biz_ids))
-    registered_quantity = Decimal(str(db.scalar(reg_stmt) or 0))
+    reg_rows = [(row[0], row[1]) for row in db.execute(reg_stmt).all()]
+    registered_quantity = _sum_normalized_mass_kg(reg_rows)
 
     matched_passport_ids_stmt = (
         select(Match.passport_id)
@@ -218,15 +249,18 @@ def get_impact_analytics(db: Session, current_user: User) -> ImpactAnalyticsResp
     matched_ids = list(db.scalars(matched_passport_ids_stmt).all())
     matched_quantity = Decimal("0")
     if matched_ids:
-        matched_sum = db.scalar(
-            select(func.coalesce(func.sum(MaterialPassport.available_quantity), 0)).where(
-                MaterialPassport.id.in_(matched_ids)
-            )
-        )
-        matched_quantity = Decimal(str(matched_sum or 0))
+        matched_rows = [
+            (row[0], row[1])
+            for row in db.execute(
+                select(MaterialPassport.available_quantity, MaterialPassport.quantity_unit).where(
+                    MaterialPassport.id.in_(matched_ids)
+                )
+            ).all()
+        ]
+        matched_quantity = _sum_normalized_mass_kg(matched_rows)
 
     completed_stmt = (
-        select(func.coalesce(func.sum(Exchange.confirmed_quantity), 0))
+        select(Exchange.confirmed_quantity, Exchange.quantity_unit)
         .join(Enquiry, Enquiry.id == Exchange.enquiry_id)
         .where(Exchange.status == ExchangeStatus.COMPLETED.value)
     )
@@ -237,10 +271,11 @@ def get_impact_analytics(db: Session, current_user: User) -> ImpactAnalyticsResp
                 Enquiry.buyer_business_id.in_(biz_ids),
             )
         )
-    completed_exchange_quantity = Decimal(str(db.scalar(completed_stmt) or 0))
+    completed_rows = [(row[0], row[1]) for row in db.execute(completed_stmt).all()]
+    completed_exchange_quantity = _sum_normalized_mass_kg(completed_rows)
 
     supported_stmt = (
-        select(func.coalesce(func.sum(ImpactRecord.material_quantity), 0))
+        select(ImpactRecord.material_quantity, ImpactRecord.quantity_unit)
         .join(Exchange, Exchange.id == ImpactRecord.exchange_id)
         .join(Enquiry, Enquiry.id == Exchange.enquiry_id)
         .where(
@@ -255,7 +290,8 @@ def get_impact_analytics(db: Session, current_user: User) -> ImpactAnalyticsResp
                 Enquiry.buyer_business_id.in_(biz_ids),
             )
         )
-    supported_diversion_quantity = Decimal(str(db.scalar(supported_stmt) or 0))
+    supported_rows = [(row[0], row[1]) for row in db.execute(supported_stmt).all()]
+    supported_diversion_quantity = _sum_normalized_mass_kg(supported_rows)
 
     return ImpactAnalyticsResponse(
         registered_quantity=registered_quantity,
