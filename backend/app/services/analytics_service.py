@@ -159,7 +159,9 @@ def get_dashboard_analytics(db: Session, current_user: User) -> DashboardAnalyti
         elif (req_unit, exchange_unit) in unit_factors:
             # Convert conventional cost per req_unit into cost per exchange_unit
             # e.g. req_unit=TONNE -> exchange_unit=KG: 1 KG = 0.001 TONNE => divide by 1000
-            normalized_conventional = Decimal(conventional_cost) / unit_factors[(req_unit, exchange_unit)]
+            normalized_conventional = (
+                Decimal(conventional_cost) / unit_factors[(req_unit, exchange_unit)]
+            )
         else:
             continue
 
