@@ -345,7 +345,7 @@ def update_material(
     for field, value in changes.items():
         if hasattr(value, "value"):
             value = value.value
-        if field in spec_affecting_fields and getattr(material, field) != value:
+        if field in spec_affecting_fields and getattr(material, field, None) != value:
             spec_changed = True
         setattr(material, field, value)
 
@@ -358,9 +358,9 @@ def update_material(
     if material.unit_price is None:
         material.price_currency = None
 
-    previous_verification_status = material.verification_status
+    previous_verification_status = getattr(material, "verification_status", None)
     verification_reset = False
-    if spec_changed and material.verification_status == VerificationStatus.LAB_VERIFIED.value:
+    if spec_changed and previous_verification_status == VerificationStatus.LAB_VERIFIED.value:
         material.verification_status = VerificationStatus.SUPPLIER_DECLARED.value
         verification_reset = True
 
@@ -368,14 +368,14 @@ def update_material(
     write_audit_event(
         db,
         actor_id=user_id,
-        organisation_id=material.supplier_business_id,
+        organisation_id=getattr(material, "supplier_business_id", None),
         action="MATERIAL_PASSPORT_UPDATED",
         resource_type="MATERIAL_PASSPORT",
         resource_id=material.id,
         metadata={
             "updated_fields": updated_fields,
             "previous_verification_status": previous_verification_status,
-            "new_verification_status": material.verification_status,
+            "new_verification_status": getattr(material, "verification_status", None),
             "verification_reset": verification_reset,
         },
     )
