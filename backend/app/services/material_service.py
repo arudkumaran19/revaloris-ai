@@ -23,6 +23,7 @@ from app.models.material_category import MaterialCategory
 from app.models.material_passport import MaterialPassport
 from app.models.user import User
 from app.schemas.material import MaterialCreateRequest, MaterialUpdateRequest
+from app.services.evidence_service import _is_active_buyer, _is_assigned_lab_reviewer
 
 
 def _owned_material_statement(user_id: UUID):
@@ -203,11 +204,7 @@ def get_material(
     user_id: UUID,
     passport_id: UUID,
 ) -> MaterialPassport:
-    """Get material details only for its owner or an administrator.
-
-    Buyer and laboratory access will be added when their relationship
-    models are implemented.
-    """
+    """Get material details for its owner, admin, active buyer (published), or assigned lab."""
 
     statement = (
         select(MaterialPassport)
@@ -241,7 +238,13 @@ def get_material(
     )
     is_admin = db.scalar(admin_statement) is not None
 
-    if not is_owner and not is_admin:
+    is_authorized_viewer = is_owner or is_admin
+    if not is_authorized_viewer and material.listing_status == ListingStatus.PUBLISHED.value:
+        is_authorized_viewer = _is_active_buyer(db, user_id)
+    if not is_authorized_viewer:
+        is_authorized_viewer = _is_assigned_lab_reviewer(db, user_id, passport_id)
+
+    if not is_authorized_viewer:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Material passport not found",

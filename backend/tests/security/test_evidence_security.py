@@ -58,6 +58,10 @@ class _RecorderStorageClient:
     ) -> str:
         return f"https://example.supabase.co/signed/{object_path}?exp={expires_in_seconds}"
 
+    def delete_object(self, *, object_path: str) -> None:
+        if object_path in self.uploads:
+            self.uploads.remove(object_path)
+
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
