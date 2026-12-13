@@ -7,10 +7,13 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.database.enums import (
+    BusinessType,
     BusinessVerificationStatus,
+    LabVerificationStatus,
     ListingStatus,
     ReportResourceType,
     ReportStatus,
+    VerificationRequestStatus,
 )
 
 
@@ -147,4 +150,48 @@ class AuditLogResponse(BaseModel):
 
 class AuditLogListResponse(BaseModel):
     items: list[AuditLogResponse]
+    total: int
+
+
+class AdminBusinessQueueItem(BaseModel):
+    business_id: UUID
+    legal_name: str
+    business_type: BusinessType
+    registration_number: str
+    district: str
+    verification_status: BusinessVerificationStatus
+    created_at: datetime
+
+
+class AdminBusinessListResponse(BaseModel):
+    items: list[AdminBusinessQueueItem]
+    total: int
+
+
+class AdminLabQueueItem(BaseModel):
+    lab_id: UUID
+    business_id: UUID
+    legal_name: str
+    accreditation_reference: str | None
+    verification_status: LabVerificationStatus
+    created_at: datetime
+
+
+class AdminLabListResponse(BaseModel):
+    items: list[AdminLabQueueItem]
+    total: int
+
+
+class AdminVerificationRequestItem(BaseModel):
+    verification_request_id: UUID
+    passport_id: UUID
+    material_name: str
+    lab_id: UUID | None
+    requested_tests: list[str]
+    status: VerificationRequestStatus
+    created_at: datetime
+
+
+class AdminVerificationRequestListResponse(BaseModel):
+    items: list[AdminVerificationRequestItem]
     total: int

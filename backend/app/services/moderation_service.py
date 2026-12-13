@@ -6,19 +6,23 @@ from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.database.enums import (
     BusinessVerificationStatus,
+    LabVerificationStatus,
     ListingStatus,
     ReportResourceType,
     ReportStatus,
+    VerificationRequestStatus,
 )
 from app.models.business import Business
 from app.models.buyer_requirement import BuyerRequirement
+from app.models.lab_profile import LabProfile
 from app.models.material_passport import MaterialPassport
 from app.models.report import Report
 from app.models.user import User
+from app.models.verification_request import VerificationRequest
 from app.schemas.moderation import (
     BusinessVerificationRequest,
     MaterialSuspensionRequest,
@@ -248,3 +252,96 @@ def suspend_material(
         db.rollback()
         raise
     return material
+
+
+def restore_material(
+    db: Session,
+    current_user: User,
+    passport_id: UUID,
+    request: MaterialSuspensionRequest,
+) -> MaterialPassport:
+    """Restore a SUSPENDED material listing back to PAUSED and record audit event."""
+
+    require_platform_admin(current_user)
+    material = db.scalar(
+        select(MaterialPassport).where(MaterialPassport.id == passport_id).with_for_update()
+    )
+    if material is None:
+        _raise_not_found("Material passport not found")
+    if material.listing_status != ListingStatus.SUSPENDED.value:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only a suspended material listing can be restored",
+        )
+
+    material.listing_status = ListingStatus.PAUSED.value
+    try:
+        write_audit_event(
+            db,
+            actor_id=current_user.id,
+            organisation_id=material.supplier_business_id,
+            action="MATERIAL_LISTING_RESTORED",
+            resource_type="MATERIAL_PASSPORT",
+            resource_id=material.id,
+            metadata={
+                "previous_status": ListingStatus.SUSPENDED.value,
+                "listing_status": ListingStatus.PAUSED.value,
+                "reason": request.reason,
+            },
+        )
+        db.commit()
+        db.refresh(material)
+    except Exception:
+        db.rollback()
+        raise
+    return material
+
+
+def list_admin_businesses(
+    db: Session,
+    current_user: User,
+    verification_status: BusinessVerificationStatus | None = None,
+) -> list[Business]:
+    """List businesses for platform-admin verification queues."""
+
+    require_platform_admin(current_user)
+    statement = select(Business).order_by(Business.created_at.desc(), Business.id)
+    if verification_status is not None:
+        statement = statement.where(Business.verification_status == verification_status.value)
+    return list(db.scalars(statement).all())
+
+
+def list_admin_labs(
+    db: Session,
+    current_user: User,
+    verification_status: LabVerificationStatus | None = None,
+) -> list[LabProfile]:
+    """List laboratory profiles for platform-admin approval queues."""
+
+    require_platform_admin(current_user)
+    statement = (
+        select(LabProfile)
+        .options(selectinload(LabProfile.business))
+        .order_by(LabProfile.created_at.desc(), LabProfile.id)
+    )
+    if verification_status is not None:
+        statement = statement.where(LabProfile.verification_status == verification_status.value)
+    return list(db.scalars(statement).all())
+
+
+def list_admin_verification_requests(
+    db: Session,
+    current_user: User,
+    status_filter: VerificationRequestStatus | None = None,
+) -> list[VerificationRequest]:
+    """List verification requests for platform-admin assignment queues."""
+
+    require_platform_admin(current_user)
+    statement = (
+        select(VerificationRequest)
+        .options(selectinload(VerificationRequest.passport))
+        .order_by(VerificationRequest.created_at.desc(), VerificationRequest.id)
+    )
+    if status_filter is not None:
+        statement = statement.where(VerificationRequest.status == status_filter.value)
+    return list(db.scalars(statement).all())

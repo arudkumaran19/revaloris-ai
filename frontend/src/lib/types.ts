@@ -689,3 +689,47 @@ export interface ImpactAnalyticsData {
   completed_exchange_quantity: DecimalLike
   supported_diversion_quantity: DecimalLike
 }
+
+export interface AdminBusinessQueueItem {
+  business_id: string
+  legal_name: string
+  business_type: BusinessType
+  registration_number: string
+  district: string
+  verification_status: BusinessVerificationStatus
+  created_at: string
+}
+
+export interface AdminBusinessListData {
+  items: AdminBusinessQueueItem[]
+  total: number
+}
+
+export interface AdminLabQueueItem {
+  lab_id: string
+  business_id: string
+  legal_name: string
+  accreditation_reference: string | null
+  verification_status: LabVerificationStatus
+  created_at: string
+}
+
+export interface AdminLabListData {
+  items: AdminLabQueueItem[]
+  total: number
+}
+
+export interface AdminVerificationRequestItem {
+  verification_request_id: string
+  passport_id: string
+  material_name: string
+  lab_id: string | null
+  requested_tests: string[]
+  status: VerificationRequestStatus
+  created_at: string
+}
+
+export interface AdminVerificationRequestListData {
+  items: AdminVerificationRequestItem[]
+  total: number
+}

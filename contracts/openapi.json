@@ -2523,6 +2523,270 @@
         }
       }
     },
+    "/api/v1/admin/materials/{passport_id}/restore": {
+      "post": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Restore Material Listing",
+        "description": "Restore a suspended material listing back to PAUSED.",
+        "operationId": "restore_material_listing_api_v1_admin_materials__passport_id__restore_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "passport_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Passport Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialSuspensionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse_MaterialSuspensionResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/businesses": {
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "List Businesses For Admin",
+        "description": "List businesses for platform-admin verification queues.",
+        "operationId": "list_businesses_for_admin_api_v1_admin_businesses_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "verification_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/BusinessVerificationStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verification Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse_AdminBusinessListResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/labs": {
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "List Labs For Admin",
+        "description": "List laboratory profiles for platform-admin approval queues.",
+        "operationId": "list_labs_for_admin_api_v1_admin_labs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "verification_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LabVerificationStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verification Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse_AdminLabListResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/verification-requests": {
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "List Verification Requests For Admin",
+        "description": "List verification requests for platform-admin assignment queues.",
+        "operationId": "list_verification_requests_for_admin_api_v1_admin_verification_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/VerificationRequestStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse_AdminVerificationRequestListResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/audit-logs": {
       "get": {
         "tags": [
@@ -2789,6 +3053,70 @@
   },
   "components": {
     "schemas": {
+      "AdminBusinessListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBusinessQueueItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AdminBusinessListResponse"
+      },
+      "AdminBusinessQueueItem": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "legal_name": {
+            "type": "string",
+            "title": "Legal Name"
+          },
+          "business_type": {
+            "$ref": "#/components/schemas/BusinessType"
+          },
+          "registration_number": {
+            "type": "string",
+            "title": "Registration Number"
+          },
+          "district": {
+            "type": "string",
+            "title": "District"
+          },
+          "verification_status": {
+            "$ref": "#/components/schemas/BusinessVerificationStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "legal_name",
+          "business_type",
+          "registration_number",
+          "district",
+          "verification_status",
+          "created_at"
+        ],
+        "title": "AdminBusinessQueueItem"
+      },
       "AdminCategoryCreateRequest": {
         "properties": {
           "code": {
@@ -2932,6 +3260,74 @@
         "type": "object",
         "title": "AdminCategoryUpdateRequest"
       },
+      "AdminLabListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminLabQueueItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AdminLabListResponse"
+      },
+      "AdminLabQueueItem": {
+        "properties": {
+          "lab_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lab Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "legal_name": {
+            "type": "string",
+            "title": "Legal Name"
+          },
+          "accreditation_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accreditation Reference"
+          },
+          "verification_status": {
+            "$ref": "#/components/schemas/LabVerificationStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lab_id",
+          "business_id",
+          "legal_name",
+          "accreditation_reference",
+          "verification_status",
+          "created_at"
+        ],
+        "title": "AdminLabQueueItem"
+      },
       "AdminReportListResponse": {
         "properties": {
           "items": {
@@ -3048,6 +3444,101 @@
         ],
         "title": "AdminReportResponse"
       },
+      "AdminVerificationRequestItem": {
+        "properties": {
+          "verification_request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Verification Request Id"
+          },
+          "passport_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Passport Id"
+          },
+          "material_name": {
+            "type": "string",
+            "title": "Material Name"
+          },
+          "lab_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lab Id"
+          },
+          "requested_tests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requested Tests"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VerificationRequestStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verification_request_id",
+          "passport_id",
+          "material_name",
+          "lab_id",
+          "requested_tests",
+          "status",
+          "created_at"
+        ],
+        "title": "AdminVerificationRequestItem"
+      },
+      "AdminVerificationRequestListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminVerificationRequestItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AdminVerificationRequestListResponse"
+      },
+      "ApiSuccessResponse_AdminBusinessListResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminBusinessListResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiSuccessResponse[AdminBusinessListResponse]"
+      },
       "ApiSuccessResponse_AdminCategoryResponse_": {
         "properties": {
           "success": {
@@ -3065,6 +3556,24 @@
           "data"
         ],
         "title": "ApiSuccessResponse[AdminCategoryResponse]"
+      },
+      "ApiSuccessResponse_AdminLabListResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminLabListResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiSuccessResponse[AdminLabListResponse]"
       },
       "ApiSuccessResponse_AdminReportListResponse_": {
         "properties": {
@@ -3101,6 +3610,24 @@
           "data"
         ],
         "title": "ApiSuccessResponse[AdminReportResponse]"
+      },
+      "ApiSuccessResponse_AdminVerificationRequestListResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminVerificationRequestListResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiSuccessResponse[AdminVerificationRequestListResponse]"
       },
       "ApiSuccessResponse_ApplicationDiscoveryResponse_": {
         "properties": {
