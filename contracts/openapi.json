@@ -4879,6 +4879,18 @@
       },
       "LabProfileCreateRequest": {
         "properties": {
+          "business_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Id"
+          },
           "accreditation_reference": {
             "anyOf": [
               {
@@ -5461,6 +5473,18 @@
       },
       "MaterialCreateRequest": {
         "properties": {
+          "supplier_business_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Business Id"
+          },
           "material_name": {
             "type": "string",
             "maxLength": 255,

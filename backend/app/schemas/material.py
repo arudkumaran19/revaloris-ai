@@ -44,6 +44,7 @@ class MaterialCreateRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    supplier_business_id: UUID | None = None
     material_name: str = Field(min_length=2, max_length=255)
     category_code: str = Field(min_length=2, max_length=100)
     source_process: str = Field(min_length=2, max_length=255)

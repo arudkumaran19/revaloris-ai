@@ -40,6 +40,7 @@ class LabScopeEntry(BaseModel):
 class LabProfileCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    business_id: UUID | None = None
     accreditation_reference: str | None = Field(default=None, max_length=255)
     approved_scope: list[LabScopeEntry] = Field(min_length=1)
 

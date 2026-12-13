@@ -126,13 +126,23 @@ def create_lab_profile(
     ).all()
     if not memberships:
         _raise_permission_denied("An active LABORATORY membership is required.")
-    if len(memberships) != 1:
+    if request.business_id is not None:
+        selected = next(
+            (m for m in memberships if m.business_id == request.business_id),
+            None,
+        )
+        if selected is None:
+            _raise_permission_denied(
+                "An active LABORATORY membership is required for the selected business."
+            )
+        business_id = selected.business_id
+    elif len(memberships) != 1:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Select a single laboratory business before registering a profile.",
         )
-
-    business_id = memberships[0].business_id
+    else:
+        business_id = memberships[0].business_id
     if db.scalar(select(LabProfile.id).where(LabProfile.business_id == business_id)):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

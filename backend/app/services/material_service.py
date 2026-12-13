@@ -23,6 +23,7 @@ from app.models.material_category import MaterialCategory
 from app.models.material_passport import MaterialPassport
 from app.models.user import User
 from app.schemas.material import MaterialCreateRequest, MaterialUpdateRequest
+from app.services.audit_service import write_audit_event
 from app.services.evidence_service import _is_active_buyer, _is_assigned_lab_reviewer
 
 
@@ -75,13 +76,26 @@ def create_material(
             detail="An eligible active supplier business membership is required",
         )
 
-    if len(memberships) > 1:
+    if request.supplier_business_id is not None:
+        matched = next(
+            (pair for pair in memberships if pair[1].id == request.supplier_business_id),
+            None,
+        )
+        if matched is None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "An eligible active supplier membership is required for the selected business"
+                ),
+            )
+        _, business = matched
+    elif len(memberships) > 1:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Multiple eligible supplier businesses found; business selection is required",
         )
-
-    _, business = memberships[0]
+    else:
+        _, business = memberships[0]
 
     category = db.scalar(
         select(MaterialCategory).where(
@@ -289,6 +303,16 @@ def update_material(
         )
 
     changes = request.model_dump(exclude_unset=True)
+    updated_fields = sorted(changes.keys())
+    spec_affecting_fields = {
+        "material_name",
+        "category_code",
+        "source_process",
+        "description",
+        "storage_conditions",
+        "contamination_notes",
+    }
+    spec_changed = False
 
     if "category_code" in changes:
         category = db.scalar(
@@ -302,6 +326,8 @@ def update_material(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Invalid or inactive material category",
             )
+        if material.category_id != category.id:
+            spec_changed = True
         material.category_id = category.id
 
     for api_field, model_field in (
@@ -319,6 +345,8 @@ def update_material(
     for field, value in changes.items():
         if hasattr(value, "value"):
             value = value.value
+        if field in spec_affecting_fields and getattr(material, field) != value:
+            spec_changed = True
         setattr(material, field, value)
 
     if material.unit_price is not None and not material.price_currency:
@@ -329,6 +357,28 @@ def update_material(
 
     if material.unit_price is None:
         material.price_currency = None
+
+    previous_verification_status = material.verification_status
+    verification_reset = False
+    if spec_changed and material.verification_status == VerificationStatus.LAB_VERIFIED.value:
+        material.verification_status = VerificationStatus.SUPPLIER_DECLARED.value
+        verification_reset = True
+
+    db.flush()
+    write_audit_event(
+        db,
+        actor_id=user_id,
+        organisation_id=material.supplier_business_id,
+        action="MATERIAL_PASSPORT_UPDATED",
+        resource_type="MATERIAL_PASSPORT",
+        resource_id=material.id,
+        metadata={
+            "updated_fields": updated_fields,
+            "previous_verification_status": previous_verification_status,
+            "new_verification_status": material.verification_status,
+            "verification_reset": verification_reset,
+        },
+    )
 
     try:
         db.commit()
